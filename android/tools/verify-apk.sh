@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Inspect one installable APK. Requires the Android build-tools, NDK and Python 3.
 set -euo pipefail
+if (( $# < 1 || $# > 2 )); then
+    echo "Usage: $0 candidate.apk [previous-preview.apk]" >&2
+    exit 2
+fi
 apk=$1
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 tools="${ANDROID_BUILD_TOOLS:-$sdk/build-tools/35.0.0}"
@@ -14,9 +18,9 @@ reader="$ndk/toolchains/llvm/prebuilt/$host/bin/llvm-readelf"
 "$tools/apksigner" verify --verbose --print-certs "$apk"
 "$tools/zipalign" -c -P 16 4 "$apk"
 echo "zipalign -c -P 16 4 passed"
-python3 - "$apk" "$reader" "$tools/aapt" <<'PY'
-import hashlib, pathlib, struct, subprocess, sys, tempfile, zipfile
-apk, reader, aapt = sys.argv[1:]
+python3 - "$apk" "$reader" "$tools/aapt" "$tools/apksigner" "${2:-}" <<'PY'
+import hashlib, pathlib, re, struct, subprocess, sys, tempfile, zipfile
+apk, reader, aapt, signer, previous = sys.argv[1:]
 meta = subprocess.check_output([aapt, "dump", "badging", apk], text=True)
 required = ["package: name='dev.roy.vtuber'", "sdkVersion:'26'", "targetSdkVersion:'35'",
             "launchable-activity: name='dev.roy.vtuber.MainActivity'"]
@@ -29,6 +33,26 @@ for line in meta.splitlines():
         print(line)
 if "application-debuggable" in meta:
     raise SystemExit("Public preview must not be debuggable")
+if previous:
+    # A successful signature check alone cannot establish continuity with
+    # a previously installed preview. Compare both verified public identities.
+    def identity(path, badging):
+        match = re.search(r"^package: name='([^']+)' versionCode='([0-9]+)'", badging, re.M)
+        if not match:
+            raise SystemExit("Missing package identity in " + path)
+        verified = subprocess.check_output([signer, "verify", "--print-certs", path], text=True)
+        certs = sorted(re.findall(r"^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})$", verified, re.M))
+        if not certs:
+            raise SystemExit("Missing signing certificate for " + path)
+        return match[1], int(match[2]), certs
+    old_meta = subprocess.check_output([aapt, "dump", "badging", previous], text=True)
+    old_id, old_code, old_certs = identity(previous, old_meta)
+    new_id, new_code, new_certs = identity(apk, meta)
+    if old_id != new_id or old_certs != new_certs:
+        raise SystemExit("Package name or signing certificate changed")
+    if new_code <= old_code:
+        raise SystemExit(f"Candidate versionCode {new_code} must be higher than {old_code}")
+    print(f"Upgrade identity verified for {new_id}, versionCode {old_code} -> {new_code}")
 with zipfile.ZipFile(apk) as z, open(apk, "rb") as raw, tempfile.TemporaryDirectory() as tmp:
     names = set(z.namelist())
     if len(names) != len(z.infolist()):
