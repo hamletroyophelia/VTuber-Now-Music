@@ -12,6 +12,8 @@ pub struct Filter {
     pub all: bool,
     pub cursor: Option<Day>,
     pub playing: bool,
+    /// A view filter only. Never exclude channels while computing the timeline.
+    pub following: bool,
     /// Pausing a replay preserves movement relative to the previous sampled frame.
     pub sampled: bool,
 }
@@ -24,6 +26,7 @@ impl Filter {
             all: false,
             cursor: None,
             playing: false,
+            following: false,
             sampled: false,
         }
     }
@@ -52,6 +55,15 @@ pub struct Timeline {
     pub frames: Vec<Day>,
     pub data: BTreeMap<Day, Vec<Ranked>>,
     highest: i64,
+}
+
+/// A shortcut only. Neither the most recent frame nor the replay plan is
+/// changed when public channels finish updating at different times.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct Coverage {
+    pub day: Day,
+    pub count: usize,
+    pub latest: usize,
 }
 fn sample(days: &[Day]) -> Vec<Day> {
     const STEPS: usize = 30;
@@ -173,6 +185,29 @@ impl Timeline {
             .filter(|d| self.data.contains_key(d))
             .or_else(|| self.days.last().copied())
     }
+    pub fn coverage(&self, filter: &Filter) -> Option<Coverage> {
+        if filter.playing || filter.metric.activity() {
+            return None;
+        }
+        let end = *self.days.last()?;
+        let start = end.checked_sub_days(Days::new(29)).unwrap_or(Day::MIN);
+        // Pending MV rows represent yesterday. They must not turn a single
+        // new observation into an apparently complete daily snapshot.
+        let observed = |rows: &[Ranked]| rows.iter().filter(|r| !r.pending).count();
+        let latest = observed(&self.data[&end]);
+        let (count, day) = self
+            .data
+            .range(start..=end)
+            .map(|(&day, rows)| (observed(rows), day))
+            .max()?;
+        // Match the Now replay's 60% threshold. For a tie use the newer day.
+        let selected = self.current(filter)?;
+        (latest * 5 < count * 3 && (selected == end || selected == day)).then_some(Coverage {
+            day,
+            count,
+            latest,
+        })
+    }
     pub fn step(&self, filter: &mut Filter, offset: i32) {
         let Some(d) = self.current(filter) else {
             return;
@@ -257,6 +292,18 @@ fn movement(rows: &mut [Ranked], prev: &[Ranked]) {
     }
 }
 
+/// A comparison always uses the same metric, dates, scale and baseline day.
+/// Keep the second measurement inside its matching point so the UI cannot
+/// accidentally line up two different days by array position.
+#[derive(Serialize, Debug, PartialEq)]
+pub struct PeerDot {
+    pub value: i64,
+    pub delta: i64,
+    pub y: f32,
+    /// Primary minus peer, in the chart's current display mode.
+    pub difference: i64,
+}
+
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Dot {
     pub date: Day,
@@ -265,6 +312,8 @@ pub struct Dot {
     pub x: f32,
     pub y: f32,
     pub gap: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peer: Option<PeerDot>,
 }
 #[derive(Serialize, Debug, Default, PartialEq)]
 pub struct Trend {
@@ -274,6 +323,25 @@ pub struct Trend {
     pub zero: Option<f32>,
     pub index: usize,
 }
+
+fn window(end: Day, all: bool) -> std::ops::RangeInclusive<Day> {
+    let start = if all {
+        Day::MIN
+    } else {
+        // The detail plot includes its D-30 baseline, unlike the board.
+        end.checked_sub_days(Days::new(30)).unwrap_or(Day::MIN)
+    };
+    start..=end
+}
+
+pub fn common_days(a: &Series, b: &Series, end: Day, all: bool) -> usize {
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    short
+        .range(window(end, all))
+        .filter(|(day, _)| long.contains_key(day))
+        .count()
+}
+
 pub fn trend(
     series: &Series,
     end: Day,
@@ -281,27 +349,48 @@ pub fn trend(
     relative: bool,
     selection: Option<Day>,
 ) -> Trend {
-    let start = if all {
-        Day::MIN
-    } else {
-        // The detail plot includes its D-30 baseline, unlike the board.
-        end.checked_sub_days(Days::new(30)).unwrap_or(Day::MIN)
-    };
-    let mut rows = series.range(start..=end);
-    let Some((&first, base)) = rows.next() else {
+    aligned_trend(series, None, end, all, relative, selection)
+}
+
+/// Use actual observations only. In particular the delayed total displayed on
+/// the Originals board is not a second measurement on the following day.
+pub fn aligned_trend(
+    series: &Series,
+    peer: Option<&Series>,
+    end: Day,
+    all: bool,
+    relative: bool,
+    selection: Option<Day>,
+) -> Trend {
+    let rows: Vec<_> = series
+        .range(window(end, all))
+        .filter_map(|(&date, sample)| {
+            let other = match peer {
+                Some(s) => Some(s.get(&date)?.0),
+                None => None,
+            };
+            Some((date, sample.0, other))
+        })
+        .collect();
+    let Some(&(first, base, other_base)) = rows.first() else {
         return Trend::default();
     };
-    let last = rows.next_back().map(|(d, _)| *d).unwrap_or(first);
+    let last = rows.last().unwrap().0;
     let span = (last - first).num_days();
-    // A lone observation has no baseline for comparison.
     let relative = relative && span > 0;
-    let mut values = series
-        .range(first..=last)
-        .map(|(_, s)| s.0 - if relative { base.0 } else { 0 });
-    let first_value = values.next().unwrap_or_default();
-    let (min, max) = values.fold((first_value, first_value), |(low, high), v| {
-        (low.min(v), high.max(v))
-    });
+    let shown = |v, start| if relative { v - start } else { v };
+    let mut min = shown(base, base);
+    let mut max = min;
+    for &(_, value, other) in &rows {
+        let mut include = |n| {
+            min = min.min(n);
+            max = max.max(n);
+        };
+        include(shown(value, base));
+        if let Some((v, start)) = other.zip(other_base) {
+            include(shown(v, start));
+        }
+    }
     let y = |v: i64| {
         if max == min {
             0.5
@@ -310,29 +399,35 @@ pub fn trend(
         }
     };
     let mut prev = first;
-    let points: Vec<_> = series
-        .range(first..=last)
-        .map(|(&date, s)| {
+    let points: Vec<_> = rows
+        .into_iter()
+        .map(|(date, value, other)| {
             let gap = (date - prev).num_days() > 1;
             prev = date;
-            let delta = s.0 - base.0;
-            let x = if span == 0 {
-                0.5
-            } else {
-                (date - first).num_days() as f32 / span as f32
-            };
+            let displayed = shown(value, base);
+            let peer = other.zip(other_base).map(|(n, start)| PeerDot {
+                value: n,
+                delta: n - start,
+                y: y(shown(n, start)),
+                difference: displayed - shown(n, start),
+            });
             Dot {
                 date,
-                value: s.0,
-                delta,
-                x,
-                y: y(if relative { delta } else { s.0 }),
+                value,
+                delta: value - base,
+                x: if span == 0 {
+                    0.5
+                } else {
+                    (date - first).num_days() as f32 / span as f32
+                },
+                y: y(displayed),
                 gap,
+                peer,
             }
         })
         .collect();
     let index = selection
-        .and_then(|d| points.binary_search_by_key(&d, |p| p.date).ok())
+        .map(|d| points.partition_point(|p| p.date <= d).saturating_sub(1))
         .unwrap_or(points.len() - 1);
     Trend {
         points,

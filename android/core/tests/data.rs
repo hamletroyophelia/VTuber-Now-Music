@@ -467,3 +467,121 @@ fn paginated_repeated_page_is_incomplete() {
         Err(Problem::NoKey)
     ));
 }
+
+#[test]
+fn compare_dates_are_an_inner_join_not_two_independent_axes() {
+    let day = |n| today(NOW - n * DAY);
+    let a: Series = [(40, 1), (30, 100), (7, 400), (4, 120), (3, 115), (0, 190)]
+        .into_iter()
+        .map(|(n, v)| (day(n), Sample(v, None)))
+        .collect();
+    let b: Series = [(40, 30), (30, 180), (20, 700), (4, 100), (3, 110), (1, 220)]
+        .into_iter()
+        .map(|(n, v)| (day(n), Sample(v, None)))
+        .collect();
+    let t = rank::aligned_trend(&a, Some(&b), day(0), false, false, Some(day(6)));
+    assert_eq!(rank::common_days(&a, &b, day(0), false), 3);
+    assert_eq!(rank::common_days(&b, &a, day(0), true), 4);
+    assert_eq!(
+        t.points.iter().map(|p| p.date).collect::<Vec<_>>(),
+        [day(30), day(4), day(3)]
+    );
+    assert_eq!((t.index, t.min, t.max), (0, 100, 180));
+    assert_eq!(t.points[0].y, 1.);
+    assert_eq!(t.points[0].peer.as_ref().unwrap().y, 0.);
+    assert_eq!(t.points[2].peer.as_ref().unwrap().difference, 5);
+    assert!(t.points[1].gap && !t.points[2].gap);
+    assert_eq!(t.nearest(0.93), Some(day(4)));
+    // Both changes start at the first *shared* day. Missing days are never backfilled.
+    let relative = rank::aligned_trend(&a, Some(&b), day(0), false, true, None);
+    assert_eq!(
+        (relative.min, relative.max, relative.zero),
+        (-80, 20, Some(0.2))
+    );
+    let p = &relative.points[relative.index];
+    let q = p.peer.as_ref().unwrap();
+    assert_eq!((p.delta, q.delta, q.difference), (15, -70, 85));
+    let early = rank::aligned_trend(&a, Some(&b), day(7), false, true, None);
+    assert_eq!((early.min, early.max), (100, 180));
+    assert_eq!(early.points.len(), 1);
+    assert_eq!(early.points[0].peer.as_ref().unwrap().difference, -80);
+    assert!(
+        rank::aligned_trend(&a, Some(&Series::new()), day(0), true, false, None)
+            .points
+            .is_empty()
+    );
+}
+
+#[test]
+fn compare_handles_constant_totals_large_counts_and_ties() {
+    let day = today(NOW);
+    let both = Series::from([(day, Sample(MAX_COUNT, None))]);
+    let t = rank::aligned_trend(&both, Some(&both), day, true, true, None);
+    let p = &t.points[0];
+    let q = p.peer.as_ref().unwrap();
+    assert_eq!((p.x, p.y, q.y, q.difference), (0.5, 0.5, 0.5, 0));
+    let a = Series::from([
+        (day.pred_opt().unwrap(), Sample(0, None)),
+        (day, Sample(MAX_COUNT, None)),
+    ]);
+    let b = Series::from([
+        (day.pred_opt().unwrap(), Sample(MAX_COUNT, None)),
+        (day, Sample(0, None)),
+    ]);
+    let t = rank::aligned_trend(&a, Some(&b), day, true, true, None);
+    assert_eq!(t.points[1].peer.as_ref().unwrap().difference, 2 * MAX_COUNT);
+    assert_eq!((t.points[1].y, t.zero), (0., Some(0.5)));
+}
+
+#[test]
+fn coverage_suggests_the_newest_best_date_without_counting_pending_mv_totals() {
+    let day = |n| today(NOW - n * DAY);
+    let rows = |days: &[i64]| -> Series {
+        days.iter()
+            .map(|&n| (day(n), Sample(100 - n, None)))
+            .collect()
+    };
+    let a = rows(&[0, 1, 3, 30]);
+    let b = rows(&[1, 3, 30]);
+    let c = rows(&[30]);
+    let mut filter = Filter::new(Metric::Originals);
+    filter.all = true;
+    let timeline = Timeline::from_series([("a", &a), ("b", &b), ("c", &c)], &filter);
+    assert_eq!(timeline.rows(&filter).len(), 2);
+    let hint = rank::Coverage {
+        day: day(1),
+        count: 2,
+        latest: 1,
+    };
+    assert_eq!(timeline.coverage(&filter), Some(hint));
+    assert_eq!(timeline.current(&filter), Some(day(0)));
+    filter.cursor = Some(day(1));
+    assert_eq!(timeline.coverage(&filter), Some(hint));
+    filter.cursor = Some(day(3));
+    assert_eq!(timeline.coverage(&filter), None);
+    filter.cursor = None;
+    filter.playing = true;
+    assert_eq!(timeline.coverage(&filter), None);
+}
+
+#[test]
+fn adequate_or_empty_latest_day_needs_no_coverage_shortcut() {
+    let filter = Filter::new(Metric::Views);
+    let current = Series::from([
+        (today(NOW), Sample(108, None)),
+        (today(NOW - DAY), Sample(100, None)),
+    ]);
+    let old = Series::from([(today(NOW - DAY), Sample(72, None))]);
+    let timeline = Timeline::from_series(
+        [
+            ("a", &current),
+            ("b", &current),
+            ("c", &current),
+            ("d", &old),
+            ("e", &old),
+        ],
+        &filter,
+    );
+    assert_eq!(timeline.coverage(&filter), None); // Exactly 60%.
+    assert_eq!(Timeline::default().coverage(&filter), None);
+}

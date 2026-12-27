@@ -49,8 +49,11 @@ pub enum Action {
     Sort { value: String },
     Period { value: u32 },
     Range,
+    Following,
+    BoardAt,
     Step { value: i32 },
     Seek { value: usize },
+    SeekDay { value: Day },
     Toggle,
     Tick,
     Pause,
@@ -60,6 +63,8 @@ pub enum Action {
     Panel { value: Panel },
     TrendMetric { value: Metric },
     TrendRange,
+    CompareSearch { value: Option<String> },
+    Compare { value: Option<String> },
     Relative,
     Inspect { value: f32 },
     Move { value: i32 },
@@ -87,17 +92,81 @@ struct Detail {
     relative: bool,
     kind: Kind,
     page: usize,
+    peer: Option<String>,
+    picker: Option<String>,
 }
 impl Detail {
+    fn includes(&self, id: &str) -> bool {
+        self.id == id || (self.panel == Panel::Trend && self.peer.as_deref() == Some(id))
+    }
+
+    fn eligible(&self, artist: &Artist) -> bool {
+        self.id != artist.id
+            && match self.metric {
+                Metric::Listeners | Metric::Followers => !artist.spotify.is_empty(),
+                Metric::Originals => !artist.chart.is_empty() || artist.official.is_empty(),
+                Metric::Subs | Metric::Views => true,
+                _ => false,
+            }
+    }
+
+    fn end(&self, primary: &Series, now: i64) -> Day {
+        let today = today(now);
+        self.anchor
+            .or_else(|| primary.keys().next_back().copied())
+            .unwrap_or(today)
+            .min(today)
+    }
+
     fn trend(&self, s: &Store, now: i64) -> Trend {
         let Some(data) = s.series(&self.id, self.metric) else {
             return Trend::default();
         };
-        let Some(&last) = data.keys().next_back() else {
-            return Trend::default();
-        };
-        let end = self.anchor.unwrap_or(last).min(today(now));
+        let end = self.end(data, now);
+        if let Some(id) = &self.peer {
+            // No history is different from disabling the comparison.
+            let Some(peer) = s.series(id, self.metric) else {
+                return Trend::default();
+            };
+            return rank::aligned_trend(
+                data,
+                Some(peer),
+                end,
+                self.all,
+                self.relative,
+                self.cursor,
+            );
+        }
         rank::trend(data, end, self.all, self.relative, self.cursor)
+    }
+
+    fn candidates(&self, s: &Store, now: i64, query: &str) -> Value {
+        let query = norm(query);
+        let data = s.series(&self.id, self.metric);
+        let mut rows: Vec<_> = s
+            .artists
+            .iter()
+            .filter(|a| self.eligible(a) && a.matches(&query))
+            .map(|a| {
+                let peer = s.series(&a.id, self.metric);
+                let days = data.zip(peer).map_or(0, |(primary, other)| {
+                    rank::common_days(primary, other, self.end(primary, now), self.all)
+                });
+                (a, days, peer.is_some_and(|v| !v.is_empty()))
+            })
+            .collect();
+        // Preserve roster order for equally useful matches. Search is local only.
+        rows.sort_by_key(|(a, days, _)| {
+            (
+                !s.favorites.artists.contains(&a.id),
+                std::cmp::Reverse(*days),
+            )
+        });
+        Value::Array(
+            rows.into_iter()
+                .map(|(a, days, recorded)| json!({"artist":a, "days":days, "recorded":recorded}))
+                .collect(),
+        )
     }
 }
 
@@ -127,6 +196,7 @@ pub struct Session {
     now_filter: Filter,
     music_filter: Filter,
     query: String,
+    spotlight: Option<String>,
     detail: Option<Detail>,
     selection: Option<Selection>,
     extra: Extra,
@@ -160,6 +230,7 @@ impl Session {
                 Metric::Originals
             }),
             query: String::new(),
+            spotlight: None,
             detail: None,
             selection: None,
             extra: Extra::default(),
@@ -299,15 +370,28 @@ impl Session {
                     }
                 }
                 Panel::Trend if !d.metric.music() => {
-                    if need(p.history_at, DAY / 2) {
-                        work.push(Work::History(a.id.clone()))
+                    for id in std::iter::once(&d.id).chain(d.peer.iter()) {
+                        if need(self.store.profiles[id].history_at, DAY / 2) {
+                            work.push(Work::History(id.clone()))
+                        }
                     }
                 }
                 Panel::Trend | Panel::Songs => {
-                    if a.official.is_empty() && need(self.store.index.at, 7 * DAY) {
-                        work.push(Work::ChartIndex)
-                    } else if !a.chart.is_empty() && need(p.songs_at, DAY / 2) {
-                        work.push(Work::Songs(a.clone()))
+                    let peer = d
+                        .peer
+                        .as_deref()
+                        .filter(|_| d.panel == Panel::Trend)
+                        .and_then(|id| self.store.artist(id));
+                    for artist in std::iter::once(&a).chain(peer) {
+                        if artist.official.is_empty() && need(self.store.index.at, 7 * DAY) {
+                            if !work.contains(&Work::ChartIndex) {
+                                work.push(Work::ChartIndex)
+                            }
+                        } else if !artist.chart.is_empty()
+                            && need(self.store.profiles[&artist.id].songs_at, DAY / 2)
+                        {
+                            work.push(Work::Songs(artist.clone()))
+                        }
                     }
                     if d.panel == Panel::Songs && connected {
                         if self.extra.id != d.id
@@ -518,7 +602,7 @@ impl Session {
                 || (self.tab == Tab::Music && self.filter().metric == Metric::Originals))
         {
             for a in &self.store.artists {
-                if self.detail.as_ref().is_some_and(|d| d.id != a.id) || a.chart.is_empty() {
+                if self.detail.as_ref().is_some_and(|d| !d.includes(&a.id)) || a.chart.is_empty() {
                     continue;
                 }
                 if !fresh(self.store.profiles[&a.id].songs_at, now, DAY / 2)
@@ -575,8 +659,65 @@ impl Session {
         }
     }
 
+    /// Navigate to the total for exactly the observation selected in the plot.
+    /// The detail includes D−30, so the target can lie outside a 30-day board.
+    fn board_at(&mut self, now: i64) {
+        let Some(d) = &self.detail else { return };
+        if d.panel != Panel::Trend {
+            return;
+        }
+        let graph = d.trend(&self.store, now);
+        let Some(point) = graph.points.get(graph.index) else {
+            return;
+        };
+        let id = d.id.clone();
+        let metric = d.metric;
+        let all = d.all
+            || self
+                .store
+                .artists
+                .iter()
+                .filter_map(|a| {
+                    self.store
+                        .series(&a.id, metric)?
+                        .keys()
+                        .next_back()
+                        .copied()
+                })
+                .any(|last| (last - point.date).num_days() >= 30);
+        self.tab = if metric.music() { Tab::Music } else { Tab::Now };
+        let mut filter = Filter::new(metric);
+        filter.all = all;
+        filter.cursor = Some(point.date);
+        *self.filter_mut() = filter;
+        self.spotlight = Some(id);
+        self.query.clear();
+        self.detail = None;
+        self.dirty = true;
+        self.begin(now, false);
+    }
+
     fn action(&mut self, cmd: Action, now: i64) {
         use Action::*;
+        if matches!(
+            cmd,
+            Tab { .. }
+                | Metric { .. }
+                | Step { .. }
+                | Seek { .. }
+                | SeekDay { .. }
+                | Latest
+                | Toggle
+                | Sort { .. }
+                | Period { .. }
+                | Growth
+                | Range
+                | Following
+                | Query { .. }
+                | Org { .. }
+        ) {
+            self.spotlight = None;
+        }
         match cmd {
             View => {}
             Open => self.begin(now, false),
@@ -635,6 +776,18 @@ impl Session {
                 f.reset();
                 self.dirty = true
             }
+            Following
+                if self.detail.is_none()
+                    && matches!(
+                        self.tab,
+                        crate::session::Tab::Now | crate::session::Tab::Music
+                    ) =>
+            {
+                self.stop();
+                let f = self.filter_mut();
+                f.following = !f.following;
+            }
+            BoardAt => self.board_at(now),
             Range => {
                 let f = self.filter_mut();
                 f.all = !f.all;
@@ -660,6 +813,23 @@ impl Session {
                     self.stop();
                     self.filter_mut().sampled = false;
                     self.filter_mut().cursor = Some(d)
+                }
+            }
+            SeekDay { value }
+                if self.detail.is_none()
+                    && matches!(
+                        self.tab,
+                        crate::session::Tab::Now | crate::session::Tab::Music
+                    ) =>
+            {
+                // Jump to the date the user saw, even when a refresh has
+                // inserted older observations since the frame was rendered.
+                self.rebuild();
+                if self.timeline.data.contains_key(&value) {
+                    self.stop();
+                    let f = self.filter_mut();
+                    f.sampled = false;
+                    f.cursor = Some(value);
                 }
             }
             Toggle | Tick => {
@@ -706,15 +876,60 @@ impl Session {
             Panel { value } => {
                 if let Some(d) = &mut self.detail {
                     d.panel = value;
+                    d.picker = None;
                     self.begin(now, false)
                 }
             }
             TrendMetric { value } if !value.activity() => {
                 if let Some(d) = &mut self.detail {
+                    if d.metric == value
+                        || (value.audience()
+                            && self
+                                .store
+                                .artist(&d.id)
+                                .is_none_or(|a| a.spotify.is_empty()))
+                    {
+                        return;
+                    }
                     d.metric = value;
                     d.cursor = None;
                     d.anchor = None;
+                    d.picker = None;
+                    if d.peer
+                        .as_deref()
+                        .and_then(|id| self.store.artist(id))
+                        .is_some_and(|a| !d.eligible(a))
+                    {
+                        d.peer = None;
+                    }
                     self.begin(now, false)
+                }
+            }
+            CompareSearch { value } => {
+                if let Some(d) = self
+                    .detail
+                    .as_mut()
+                    .filter(|d| d.panel == crate::session::Panel::Trend)
+                {
+                    d.picker = value.map(|s| s.chars().take(120).collect());
+                }
+            }
+            Compare { value } => {
+                if let Some(d) = self
+                    .detail
+                    .as_mut()
+                    .filter(|d| d.panel == crate::session::Panel::Trend)
+                {
+                    if let Some(id) = &value {
+                        if !self.store.artist(id).is_some_and(|a| d.eligible(a)) {
+                            return;
+                        }
+                    }
+                    d.picker = None;
+                    if d.peer != value {
+                        d.peer = value;
+                        self.begin(now, false);
+                    }
                 }
             }
             TrendRange => {
@@ -877,6 +1092,12 @@ impl Session {
                 Panel::Releases => detail["releases"] = json!(data.releases),
                 Panel::Trend => {
                     let graph = d.trend(&self.store, now);
+                    if let Some(a) = d.peer.as_deref().and_then(|id| self.store.artist(id)) {
+                        detail["peer"] = json!(a);
+                    }
+                    if let Some(query) = d.picker.as_deref() {
+                        detail["picker"] = json!({"query":query, "candidates":d.candidates(&self.store, now, query)});
+                    }
                     // Preserve the user's preference for the next multi-point plot,
                     // while displaying the actual total on single-observation plots.
                     detail["relative"] = json!(d.relative && graph.points.len() > 1);
@@ -907,6 +1128,19 @@ impl Session {
             out["days"] = json!(self.timeline.days.len());
             out["playable"] = json!(self.timeline.frames.len() > 1);
             out["ranked"] = json!(rows.len());
+            let followed = &self.store.favorites.artists;
+            out["following"] = json!(f.following);
+            out["followed"] = json!(self
+                .store
+                .artists
+                .iter()
+                .filter(|a| followed.contains(&a.id))
+                .count());
+            out["followedRanked"] = json!(rows.iter().filter(|r| followed.contains(&r.id)).count());
+            out["spotlight"] = json!(self.spotlight);
+            if self.spotlight.is_none() {
+                out["coverage"] = json!(self.timeline.coverage(f));
+            }
             if metric == Metric::Duration {
                 out["missing"] = json!(rank::aggregate(&self.store.activity, f.period)
                     .values()
@@ -915,7 +1149,7 @@ impl Session {
             }
             out["rows"]=Value::Array(rows.iter().filter_map(|r|{
                 let a=lookup.get(&r.id)?;
-                if !a.matches(&query){return None}
+                if (f.following && !followed.contains(&r.id)) || !a.matches(&query){return None}
                 Some(json!({"artist":a,"total":r.total,"score":r.score,"rank":r.rank,"change":r.change,"published":r.published,"pending":r.pending,"movement":r.movement,"ratio":r.ratio}))
             }).collect());
         }

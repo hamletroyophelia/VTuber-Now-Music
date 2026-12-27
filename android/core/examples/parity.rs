@@ -94,8 +94,36 @@ fn run(input: Input) -> Value {
                 .collect::<Vec<_>>()
         })
         .collect::<Vec<_>>();
+    // The paired view is Android-specific. Exercise every neighboring pair
+    // in the same cases, including the optional public cache and sparse dates.
+    let pairs = observations
+        .windows(2)
+        .map(|entries| {
+            let (a, b) = (&entries[0].1, &entries[1].1);
+            let end = day(input.plot_end.unwrap_or(20071));
+            let trend = rank::aligned_trend(a, Some(b), end, input.all, input.growth, None);
+            let count = rank::common_days(a, b, end, input.all);
+            let points = trend
+                .points
+                .into_iter()
+                .map(|p| {
+                    let other = p.peer.unwrap();
+                    json!([
+                        number(p.date),
+                        p.value,
+                        other.value,
+                        p.delta,
+                        other.delta,
+                        other.difference,
+                        p.gap
+                    ])
+                })
+                .collect::<Vec<_>>();
+            json!([count, trend.min, trend.max, points])
+        })
+        .collect::<Vec<_>>();
     json!({
-        "manual": manual, "automatic":automatic, "plots": plots,
+        "manual": manual, "automatic":automatic, "plots": plots, "pairs":pairs,
         "plan": t.frames.into_iter().map(number).collect::<Vec<_>>(),
     })
 }

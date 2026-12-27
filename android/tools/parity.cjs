@@ -134,7 +134,7 @@ if (process.env.VTUBER_PUBLIC_CACHE) {
 }
 const fixtures = {cases,clock:at/1000,artist,streams,audience,pages,credits}
 const result = JSON.parse(execFileSync('cargo', ['run', '--quiet', '--locked', '--example', 'parity'], {
-  input: JSON.stringify(fixtures), cwd: path.join(root, 'android/core'), maxBuffer: 16 * 1024 * 1024,
+  input: JSON.stringify(fixtures), cwd: path.join(root, 'android/core'), maxBuffer: 48 * 1024 * 1024,
 }))
 function compare(fixture) {
   const {metric, all, growth, period, entries} = fixture
@@ -162,12 +162,35 @@ function compare(fixture) {
     }),
   }
 }
+// Scripting has single-artist plots. Use their actual output as independent
+// inputs to a date join, then check Android's baseline, difference and bounds.
+function comparePairs(plots, relative) {
+  return plots.slice(1).map((other, index) => {
+    const right = new Map(other.map(([day, n]) => [day, n]))
+    const dates = plots[index].filter(([day]) => right.has(day))
+    if (!dates.length) return [0, 0, 0, []]
+    const [first, a0] = dates[0]
+    const b0 = right.get(first)
+    const values = []
+    const points = dates.map(([day,a], i) => {
+      const b = right.get(day)
+      const [leftValue, rightValue] = relative && dates.length > 1 ? [a-a0, b-b0] : [a,b]
+      values.push(leftValue, rightValue)
+      return [day,a,b,a-a0,b-b0,leftValue-rightValue,i > 0 && day-dates[i-1][0] > 1]
+    })
+    return [points.length, Math.min(...values), Math.max(...values), points]
+  })
+}
 cases.forEach((fixture, i) => {
   const {metric, all, growth, period} = fixture
   const label = fixture.plot_end == null ? 'fixture' : 'public'
-  test([label, i, metric, all ? 'all' : 'month', growth ? 'growth' : 'total', period].join(' '), () => {
-    assert.deepEqual(result.ranks[i], compare(fixture))
-  })
+  const title = [label, i, metric, all ? 'all' : 'month', growth ? 'growth' : 'total', period].join(' ')
+  const {pairs, ...ranks} = result.ranks[i]
+  const expected = compare(fixture)
+  test(title, () => assert.deepEqual(ranks, expected))
+  if (fixture.entries.length > 1) {
+    test('paired ' + title, () => assert.deepEqual(pairs, comparePairs(expected.plots, growth)))
+  }
 })
 for (const [i, ttl] of [1800, 300, 600].entries()) {
   const source = i === 2 ? ['music', 'musicData.ts'] : ['now', 'activity.ts']

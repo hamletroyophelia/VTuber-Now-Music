@@ -87,9 +87,11 @@ pub struct Http {
 impl Default for Http {
     fn default() -> Self {
         let b = ureq::AgentBuilder::new()
-            .user_agent(
-                "VTuber-Android/0.1 (+https://github.com/hamletroyophelia/VTuber-Now-Music)",
-            )
+            .user_agent(concat!(
+                "VTuber-Android/",
+                env!("CARGO_PKG_VERSION"),
+                " (+https://github.com/hamletroyophelia/VTuber-Now-Music)"
+            ))
             .redirects(0)
             .timeout_connect(Duration::from_secs(6))
             .timeout(Duration::from_secs(14))

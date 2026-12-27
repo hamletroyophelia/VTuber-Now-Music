@@ -498,3 +498,266 @@ fn relative_mode_never_replaces_a_single_observation_with_zero() {
     let back = dispatch(&e, json!({"cmd":"trendMetric","value":"subs"}));
     assert_eq!(back["detail"]["relative"], true);
 }
+
+const OTHER: &str = "UCp6993wxpyDPHUpavwDFqgg";
+
+fn pair_setup(path: &Path) -> Engine<Reject> {
+    setup(path);
+    let mut store = Store::open(path, 0, NOW);
+    let other = store.profile_mut(OTHER).unwrap();
+    other.history_at = NOW;
+    other.songs_at = NOW;
+    for n in [0, 1, 7, 30] {
+        other.add(
+            Metric::Subs,
+            today(NOW - n * DAY),
+            Sample(140 - 2 * n, None),
+        );
+        other.add(Metric::Views, today(NOW - n * DAY), Sample(190 + n, None));
+    }
+    store.save_profile(OTHER).unwrap();
+    store
+        .update_audience(
+            NOW,
+            [(
+                OTHER.into(),
+                [(
+                    Metric::Listeners,
+                    [
+                        (today(NOW), Sample(105, None)),
+                        (today(NOW - 30 * DAY), Sample(80, None)),
+                    ]
+                    .into(),
+                )]
+                .into(),
+            )]
+            .into(),
+        )
+        .unwrap();
+    Engine::new(path, Reject(Problem::Offline), NOW)
+}
+
+#[test]
+fn following_is_a_view_on_the_whole_rank_and_is_independent_per_tab() {
+    let tmp = Scratch::new();
+    let e = pair_setup(&tmp.0);
+    let initial = e.dispatch(Action::View, NOW);
+    assert_eq!(initial["rows"][1]["artist"]["id"], ID);
+    let empty = e.dispatch(Action::Following, NOW);
+    assert_eq!(empty["ranked"], 2);
+    assert_eq!(empty["followed"], 0);
+    assert_eq!(empty["rows"], json!([]));
+    let only = e.dispatch(Action::Star { id: ID.into() }, NOW);
+    assert_eq!(only["rows"][0], initial["rows"][1]);
+    assert_eq!(only["followedRanked"], 1);
+    assert_eq!(only["days"], initial["days"]);
+    let none = e.dispatch(
+        Action::Query {
+            value: "Sora".into(),
+        },
+        NOW,
+    );
+    assert_eq!(none["rows"], json!([]));
+    assert_eq!(none["followedRanked"], 1);
+    assert_eq!(
+        e.dispatch(
+            Action::Query {
+                value: "sui".into()
+            },
+            NOW
+        )["rows"][0]["rank"],
+        2
+    );
+    e.dispatch(Action::Step { value: -1 }, NOW);
+    let music = dispatch(&e, json!({"cmd":"tab","value":"music"}));
+    assert_eq!(music["following"], false);
+    assert_eq!(music["rows"].as_array().unwrap().len(), 2);
+    let back = dispatch(&e, json!({"cmd":"tab","value":"now"}));
+    assert_eq!(back["following"], true);
+    assert_eq!(back["day"], today(NOW - DAY).to_string());
+    assert_eq!(back["rows"][0]["rank"], 2);
+    let other = e.dispatch(Action::Org { value: 1 }, NOW);
+    assert_eq!(other["following"], false);
+    assert_eq!(other["followed"], 0);
+    let again = e.dispatch(Action::Org { value: 0 }, NOW);
+    assert_eq!(again["followed"], 1);
+}
+
+#[test]
+fn comparison_picker_search_uses_cached_matches_and_keeps_board_query_private() {
+    let tmp = Scratch::new();
+    let e = pair_setup(&tmp.0);
+    e.dispatch(Action::Star { id: OTHER.into() }, NOW);
+    e.dispatch(
+        Action::Query {
+            value: "Suisei".into(),
+        },
+        NOW,
+    );
+    let before = e.dispatch(Action::Artist { id: ID.into() }, NOW);
+    let open = dispatch(&e, json!({"cmd":"compareSearch","value":""}));
+    let rows = open["detail"]["picker"]["candidates"].as_array().unwrap();
+    assert_eq!(rows[0]["artist"]["id"], OTHER);
+    assert_eq!(rows[0]["days"], 4);
+    assert!(rows.iter().all(|r| r["artist"]["id"] != ID));
+    let found = dispatch(
+        &e,
+        json!({"cmd":"compareSearch","value":"Ｔｏｋｉｎｏ　ＳＯＲＡ"}),
+    );
+    assert_eq!(found["detail"]["picker"]["candidates"], json!([rows[0]]));
+    assert_eq!(found["query"], "Suisei");
+    assert_eq!(found["epoch"], before["epoch"]);
+    let closed = dispatch(&e, json!({"cmd":"compareSearch"}));
+    assert!(closed["detail"]["picker"].is_null());
+    for invalid in [ID, "unknown"] {
+        let bad = dispatch(&e, json!({"cmd":"compare","value":invalid}));
+        assert!(bad["detail"]["peer"].is_null());
+        assert_eq!(bad["epoch"], before["epoch"]);
+    }
+    let pair = dispatch(&e, json!({"cmd":"compare","value":OTHER}));
+    assert_eq!(pair["detail"]["peer"]["id"], OTHER);
+    assert_eq!(
+        pair["detail"]["trend"]["points"][3]["peer"]["difference"],
+        -60
+    );
+    assert_eq!(pair["busy"], false);
+    let rel = e.dispatch(Action::Relative, NOW);
+    assert_eq!(
+        rel["detail"]["trend"]["points"][3]["peer"]["difference"],
+        -30
+    );
+    let one = dispatch(&e, json!({"cmd":"compare"}));
+    assert!(one["detail"]["peer"].is_null());
+    assert_eq!(
+        one["detail"]["trend"]["points"].as_array().unwrap().len(),
+        5
+    );
+    let back = e.dispatch(Action::Back, NOW);
+    assert_eq!(back["query"], "Suisei");
+    assert_eq!(back["rows"][0]["rank"], 2);
+}
+
+#[test]
+fn shared_cursor_and_cross_tab_drilldown_reach_the_exact_baseline_day() {
+    let tmp = Scratch::new();
+    let e = pair_setup(&tmp.0);
+    e.dispatch(Action::Following, NOW);
+    e.dispatch(
+        Action::Query {
+            value: "suisei".into(),
+        },
+        NOW,
+    );
+    e.dispatch(Action::Artist { id: ID.into() }, NOW);
+    dispatch(&e, json!({"cmd":"compare","value":OTHER}));
+    let music = dispatch(&e, json!({"cmd":"trendMetric","value":"listeners"}));
+    assert_eq!(music["detail"]["peer"]["id"], OTHER);
+    assert_eq!(
+        music["detail"]["trend"]["points"][1]["peer"]["difference"],
+        18
+    );
+    e.dispatch(Action::Move { value: -1 }, NOW);
+    let board = e.dispatch(Action::BoardAt, NOW);
+    assert_eq!(board["tab"], "music");
+    assert_eq!(board["day"], today(NOW - 30 * DAY).to_string());
+    assert_eq!(board["all"], true);
+    assert_eq!(board["growth"], false);
+    assert_eq!(board["rows"].as_array().unwrap().len(), 2);
+    assert_eq!(board["rows"][0]["total"], 99);
+    assert_eq!(board["spotlight"], ID);
+    assert_eq!(board["query"], "");
+    let latest = e.dispatch(Action::Latest, NOW);
+    assert_eq!(latest["day"], today(NOW).to_string());
+    assert!(latest["spotlight"].is_null());
+    let old = dispatch(&e, json!({"cmd":"tab","value":"now"}));
+    assert_eq!(old["following"], true);
+}
+
+#[test]
+fn comparison_respects_replay_anchor_and_cannot_fill_in_a_missing_artist() {
+    let tmp = Scratch::new();
+    let e = pair_setup(&tmp.0);
+    e.dispatch(Action::Step { value: -1 }, NOW);
+    e.dispatch(Action::Artist { id: ID.into() }, NOW);
+    let pair = dispatch(&e, json!({"cmd":"compare","value":OTHER}));
+    let points = pair["detail"]["trend"]["points"].as_array().unwrap();
+    assert_eq!(points.last().unwrap()["date"], today(NOW - DAY).to_string());
+    let missing = dispatch(
+        &e,
+        json!({"cmd":"compare","value":"UC-hM6YJuNYVAmUWxeIr9FeA"}),
+    );
+    assert_eq!(missing["detail"]["trend"]["points"], json!([]));
+    assert_eq!(missing["total"], 1);
+    assert!(e.work(missing["epoch"].as_u64().unwrap(), NOW));
+    let offline = e.dispatch(Action::BoardAt, NOW);
+    assert!(offline["message"].is_string());
+    assert!(offline["detail"]["peer"].is_object());
+    assert_eq!(offline["detail"]["trend"]["points"], json!([]));
+    let solo = dispatch(&e, json!({"cmd":"compare"}));
+    assert!(!solo["detail"]["trend"]["points"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+}
+
+#[test]
+fn two_channel_refreshes_run_once_each_and_do_not_leak_into_song_requests() {
+    let tmp = Scratch::new();
+    let e = pair_setup(&tmp.0);
+    e.dispatch(Action::Artist { id: ID.into() }, NOW);
+    dispatch(&e, json!({"cmd":"compare","value":OTHER}));
+    let refresh = e.dispatch(Action::Refresh, NOW);
+    assert_eq!(refresh["total"], 2);
+    let songs = dispatch(&e, json!({"cmd":"panel","value":"songs"}));
+    assert_eq!(songs["detail"]["count"], 4);
+    assert!(!e.work(refresh["epoch"].as_u64().unwrap(), NOW));
+    assert_eq!(e.dispatch(Action::Refresh, NOW)["total"], 1);
+    dispatch(&e, json!({"cmd":"panel","value":"trend"}));
+    dispatch(&e, json!({"cmd":"trendMetric","value":"listeners"}));
+    assert_eq!(e.dispatch(Action::Refresh, NOW)["total"], 1);
+    let org = e.dispatch(Action::Org { value: 2 }, NOW);
+    assert!(org["detail"].is_null());
+    assert_eq!(org["rows"], json!([]));
+}
+
+#[test]
+fn sparse_day_shortcut_keeps_follows_and_search_and_has_a_round_trip() {
+    let tmp = Scratch::new();
+    setup(&tmp.0);
+    let mut store = Store::open(&tmp.0, 0, NOW);
+    let yesterday = today(NOW - DAY);
+    store
+        .profile_mut(OTHER)
+        .unwrap()
+        .add(Metric::Subs, yesterday, Sample(180, None));
+    store.save_profile(OTHER).unwrap();
+    let engine = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let initial = engine.dispatch(Action::View, NOW);
+    assert_eq!(
+        initial["coverage"],
+        json!({"day":yesterday,"count":2,"latest":1})
+    );
+    engine.dispatch(Action::Star { id: OTHER.into() }, NOW);
+    engine.dispatch(Action::Following, NOW);
+    let empty = dispatch(&engine, json!({"cmd":"query","value":"sora"}));
+    assert_eq!(empty["rows"], json!([]));
+    let missing = engine.dispatch(
+        Action::SeekDay {
+            value: today(NOW - 2 * DAY),
+        },
+        NOW,
+    );
+    assert_eq!(missing["day"], today(NOW).to_string());
+    let back = dispatch(
+        &engine,
+        json!({"cmd":"seekDay","value":initial["coverage"]["day"]}),
+    );
+    assert_eq!(back["rows"][0]["artist"]["id"], OTHER);
+    assert_eq!(back["query"], "sora");
+    assert_eq!(back["following"], true);
+    assert_eq!(back["coverage"]["day"], back["day"]);
+    let latest = engine.dispatch(Action::Latest, NOW);
+    assert_eq!(latest["day"], initial["day"]);
+    assert_eq!(latest["following"], true);
+    assert_eq!(latest["rows"], json!([]));
+}
