@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val engine by viewModels<EngineViewModel>()
@@ -96,11 +97,12 @@ fun VTuberApp(ui: Ui, send: Send) {
     val musicState = rememberLazyListState()
     val liveState = rememberLazyListState()
     val libraryState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     var recent by rememberSaveable { mutableStateOf(false) }
     var lastQuery by remember { mutableStateOf(ui.query) }
     val focus = LocalFocusManager.current
     LaunchedEffect(ui.query) {
-        if (lastQuery != ui.query) {
+        if (lastQuery != ui.query && ui.spotlight == null) {
             lastQuery = ui.query
             when (ui.tab) {
                 "music" -> musicState
@@ -112,8 +114,16 @@ fun VTuberApp(ui: Ui, send: Send) {
     LaunchedEffect(ui.org) {
         if (ui.query.isEmpty()) searching = false
     }
+    LaunchedEffect(ui.spotlight) {
+        if (ui.spotlight != null) {
+            lastQuery = ui.query
+            searching = false
+            focus.clearFocus()
+        }
+    }
     val back = {
         when {
+            ui.detail?.picker != null -> send("compareSearch")
             ui.detail != null -> send("back")
             searching -> { searching = false; send("query", "") }
             else -> send("tab", "now")
@@ -125,6 +135,15 @@ fun VTuberApp(ui: Ui, send: Send) {
             searching = false
             focus.clearFocus()
             send("tab", key)
+        } else {
+            scope.launch {
+                when (key) {
+                    "music" -> musicState
+                    "library" -> libraryState
+                    "live" -> liveState
+                    else -> nowState
+                }.animateScrollToItem(0)
+            }
         }
     }
     fun openSources() { send("pause"); showSources = true }
@@ -132,6 +151,7 @@ fun VTuberApp(ui: Ui, send: Send) {
     val selection = ui.selection
     if (showSources) SourceSheet(ui, send) { showSources = false }
     if (showTrack && selection != null) TrackSheet(selection, ui.canPrevious, ui.canNext, send) { showTrack = false }
+    if (ui.detail?.picker != null) ComparisonSheet(ui.detail, ui.detail.picker, ui.favorites, send)
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.surface)) {
         val rail = maxWidth >= 700.dp
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
@@ -202,7 +222,11 @@ fun VTuberApp(ui: Ui, send: Send) {
                                     recent = it
                                     if (searching) { searching = false; send("query", "") }
                                 }
-                                else -> Board(page, if (page.tab == "music") musicState else nowState, send, ::openSources)
+                                else -> Board(page, if (page.tab == "music") musicState else nowState, send, ::openSources) {
+                                    recent = false
+                                    navigate("library")
+                                    scope.launch { libraryState.scrollToItem(0) }
+                                }
                             }
                         }
                     }
@@ -241,7 +265,11 @@ private fun Header(ui: Ui, send: Send, searching: Boolean, back: () -> Unit, sou
                 if (searching) "退出搜索" else "搜索艺人", action = search)
         } else {
             ActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", action = back)
-            Text(when (d.panel) { "trend" -> "个人趋势"; "songs" -> "艺人歌曲"; else -> "官方发行" },
+            Text(when (d.panel) {
+                "trend" -> if (d.peer != null) "同日对比" else "个人趋势"
+                "songs" -> "艺人歌曲"
+                else -> "官方发行"
+            },
                 fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.weight(1f).semantics { heading() })
             val followed = d.artist.id in ui.favorites
             ActionIcon(if (followed) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,

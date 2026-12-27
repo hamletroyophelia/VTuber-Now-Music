@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,7 +36,12 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
     val context = LocalContext.current
     val a = d.artist
     val list = rememberLazyListState()
-    LaunchedEffect(d.panel) { list.scrollToItem(0) }
+    val hasNotice = ui.message != null || ui.warning || ui.partial
+    LaunchedEffect(d.panel, d.peer?.id) {
+        // Put the metric and both values in view together, even on short screens.
+        val compare = d.panel == "trend" && d.peer != null
+        list.scrollToItem(if (compare) { if (hasNotice) 3 else 2 } else 0)
+    }
     val tabs = listOf("trend" to "趋势", "songs" to "歌曲", "releases" to "发行")
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("detail-list"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
@@ -55,10 +61,14 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
                         Text(a.alias, color = muted, fontSize = 13.sp, maxLines = 2, lineHeight = 18.sp)
                     }
                 }
+                if (d.panel == "trend") {
+                    Spacer(Modifier.width(6.dp))
+                    CompareButton(d, send)
+                }
             }
         }
         item(key = "panel") { Selector(tabs, d.panel) { send("panel", it) } }
-        if (ui.message != null || ui.warning || ui.partial) item { Notice(ui, send) }
+        if (hasNotice) item { Notice(ui, send) }
         when (d.panel) {
             "trend" -> {
                 item(key = "metric") {
@@ -72,7 +82,7 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
                 item(key = "note") {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         val source = when {
-                            d.metric == "originals" && d.originals > 0 -> sourceFor(d.metric) + " · " + d.originals + " 支 MV"
+                            d.metric == "originals" && d.originals > 0 && d.peer == null -> sourceFor(d.metric) + " · " + d.originals + " 支 MV"
                             else -> sourceFor(d.metric)
                         }
                         Text(source, color = muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -82,6 +92,9 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
                             d.metric == "listeners" -> "每月听众为各观测日的月听众快照。"
                             else -> "拖动图表或使用左右按钮逐日查看。"
                         }
+                        if (d.peer != null) Text(
+                            "仅比较双方都有记录的日期，增减以首个共同日期为准。圆点和方块共用同一刻度，虚线跨越缺测日期。",
+                            color = muted, style = MaterialTheme.typography.bodySmall)
                         Text(note, color = muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -168,26 +181,56 @@ private fun MetricChips(keys: List<String>, selected: String, choose: (String) -
 private fun ChartCard(ui: Ui, d: Detail, send: Send) {
     val graph = d.trend
     val dot = graph.points.getOrNull(graph.index)
+    val other = d.peer
     Surface(color = card, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().testTag("chart-card")) {
         Column(Modifier.padding(horizontal = 17.dp, vertical = 10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(metricNames[d.metric].orEmpty() + if (graph.points.isEmpty()) "" else "  ·  " + graph.points.size + " 条记录", Modifier.weight(1f), color = muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                val summary = when {
+                    graph.points.isEmpty() -> ""
+                    other != null -> " · 共同 " + graph.points.size + " 天"
+                    else -> " · " + graph.points.size + " 条记录"
+                }
+                Text(metricNames[d.metric].orEmpty() + summary, Modifier.weight(1f), color = muted,
+                    fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
                 SmallMenu(if (d.all) "全部日期" else "近 30 天",
                     listOf("month" to "近 30 天", "all" to "全部日期"),
                     if (d.all) "all" else "month") { if ((it == "all") != d.all) send("trendRange") }
             }
+            if (other != null) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = { send("compareSearch", "") }, modifier = Modifier.testTag("compare-change")) {
+                        Glyph("compare", Modifier.size(18.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("更换艺人")
+                    }
+                    TextButton(onClick = { send("compare") }, modifier = Modifier.testTag("compare-end")) {
+                        Text("结束对比")
+                    }
+                }
+            }
             if (dot == null) {
-                EmptyState(if (ui.busy) "正在读取趋势" else "暂无观测值", "没有数据的日期不会记为零。", ui.busy)
+                val empty = when {
+                    ui.busy -> "正在读取趋势"
+                    other != null -> "暂无共同日期"
+                    else -> "暂无观测值"
+                }
+                EmptyState(empty, if (other != null) {
+                    d.artist.name + " 与 " + other.name + " 在此时段没有同日记录。请切换指标、日期范围或更换艺人。"
+                } else "没有数据的日期不会记为零。", ui.busy)
                 return@Column
             }
-            Text(if (d.relative) signed(dot.delta, false) else exact(dot.value),
-                color = if (d.relative) deltaColor(dot.delta) else ink, style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp, modifier = Modifier.testTag("chart-value"))
-            if (graph.points.size > 1) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(if (d.relative) "总量" else "较 " + graph.points.first().date, color = muted, fontSize = 13.sp)
-                    Text(if (d.relative) exact(dot.value) else signed(dot.delta, false),
-                        color = if (d.relative) ink else deltaColor(dot.delta), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (other != null) {
+                ComparisonValues(d, dot)
+            } else {
+                Text(if (d.relative) signed(dot.delta, false) else exact(dot.value),
+                    color = if (d.relative) deltaColor(dot.delta) else ink, style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp, modifier = Modifier.testTag("chart-value"))
+                if (graph.points.size > 1) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(if (d.relative) "总量" else "较 " + graph.points.first().date, color = muted, fontSize = 13.sp)
+                        Text(if (d.relative) exact(dot.value) else signed(dot.delta, false),
+                            color = if (d.relative) ink else deltaColor(dot.delta), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -206,6 +249,14 @@ private fun ChartCard(ui: Ui, d: Detail, send: Send) {
                 Selector(listOf("total" to "总量", "delta" to "较首日增减"), if (d.relative) "delta" else "total",
                     modifier = Modifier.padding(top = 4.dp)) { send("relative") }
             } else Text("仅有一个观测日", color = muted, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            OutlinedButton(onClick = { send("boardAt") }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                .heightIn(min = 48.dp).testTag("board-at").semantics {
+                    contentDescription = "查看 " + dot.date + " 的全榜，定位到" + d.artist.name
+                }) {
+                Glyph(if (d.metric in listOf("subs", "views")) "now" else "music", Modifier.size(19.dp))
+                Spacer(Modifier.width(7.dp))
+                Text("查看当日全榜")
+            }
         }
     }
 }
@@ -213,7 +264,9 @@ private fun ChartCard(ui: Ui, d: Detail, send: Send) {
 @Composable
 private fun Plot(graph: Trend, d: Detail, send: Send) {
     val selected = graph.points[graph.index]
-    val color = if (d.relative) deltaColor(selected.delta) else accent
+    val paired = d.peer != null
+    val color = if (!paired && d.relative) deltaColor(selected.delta) else accent
+    val secondary = peerColor
     val grid = palette.outlineVariant
     val bg = card
     val shade = Brush.verticalGradient(listOf(color.copy(alpha = .26f), color.copy(alpha = .015f)))
@@ -221,14 +274,20 @@ private fun Plot(graph: Trend, d: Detail, send: Send) {
     val latestIndex by rememberUpdatedState(graph.index)
     val points = graph.points
     val count = points.size
-    var appear by remember(d.metric, d.all, d.relative) { mutableStateOf(false) }
-    LaunchedEffect(d.metric, d.all, d.relative) { appear = true }
+    var appear by remember(d.metric, d.all, d.relative, d.peer?.id) { mutableStateOf(false) }
+    LaunchedEffect(d.metric, d.all, d.relative, d.peer?.id) { appear = true }
     val fraction by animateFloatAsState(if (appear) 1f else 0f, tween(450), label = "trend reveal")
     val mode = if (d.relative) "较首日增减" else "总量"
     Canvas(Modifier.fillMaxWidth().height(128.dp).testTag("trend-plot")
         .semantics {
-            contentDescription = metricNames[d.metric] + "趋势图，共" + count + "条记录"
-            stateDescription = selected.date + "，" + mode + (if (d.relative) signed(selected.delta, false) else exact(selected.value))
+            contentDescription = metricNames[d.metric] + (if (paired) "同日对比，共" else "趋势图，共") + count + "条记录"
+            val value = if (d.relative) signed(selected.delta, false) else exact(selected.value)
+            val peer = selected.peer
+            stateDescription = selected.date + "，" + mode + if (d.peer != null && peer != null) {
+                "，" + d.artist.name + " " + value + "，" + d.peer.name + " " +
+                    (if (d.relative) signed(peer.delta, false) else exact(peer.value)) +
+                    "，差值 " + signed(peer.difference, false)
+            } else value
             customActions = listOf(
                 CustomAccessibilityAction("上一条观测") {
                     if (latestIndex > 0) { latestSend("move", -1); true } else false
@@ -238,10 +297,10 @@ private fun Plot(graph: Trend, d: Detail, send: Send) {
                 }
             )
         }
-        .pointerInput(d.metric, d.all) {
+        .pointerInput(d.metric, d.all, d.peer?.id) {
             detectTapGestures { latestSend("inspect", ((it.x - 7.dp.toPx()) / (size.width - 14.dp.toPx())).coerceIn(0f, 1f)) }
         }
-        .pointerInput(d.metric, d.all) {
+        .pointerInput(d.metric, d.all, d.peer?.id) {
             var previous = 0L
             detectHorizontalDragGestures { change, _ ->
                 if (change.uptimeMillis - previous > 40) {
@@ -255,50 +314,68 @@ private fun Plot(graph: Trend, d: Detail, send: Send) {
         val height = size.height - 2 * pad
         val base = graph.zero ?: 1f
         fun y(v: Float) = pad + height * v
-        fun pos(p: Dot) = Offset(pad + width * p.x, y(base + (p.y - base) * fraction))
+        fun pos(p: Dot, second: Boolean = false): Offset {
+            val ordinate = if (second) requireNotNull(p.peer).y else p.y
+            return Offset(pad + width * p.x, y(base + (ordinate - base) * fraction))
+        }
         for (i in 0..3) {
             val at = y(i / 3f)
             drawLine(grid.copy(alpha = .7f), Offset(pad, at), Offset(size.width - pad, at), 1.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
         }
         if (d.relative) graph.zero?.let { drawLine(grid, Offset(pad, y(it)), Offset(size.width - pad, y(it)), 1.5.dp.toPx()) }
-        var start = 0
-        while (start < count) {
-            var end = start
-            while (end + 1 < count && !points[end + 1].gap) end++
-            val first = pos(points[start])
-            if (end == start) drawCircle(color, 2.5.dp.toPx(), first)
-            else {
-                val path = Path().apply {
-                    moveTo(first.x, first.y)
-                    for (i in start + 1..end) {
-                        val p = pos(points[i])
-                        lineTo(p.x, p.y)
+        fun square(at: Offset, radius: Float, tint: Color) {
+            drawRect(tint, at - Offset(radius, radius), Size(2f * radius, 2f * radius))
+        }
+        val dashed = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx()))
+        fun series(tint: Color, second: Boolean) {
+            var start = 0
+            while (start < count) {
+                var end = start
+                while (end + 1 < count && !points[end + 1].gap) end++
+                val first = pos(points[start], second)
+                if (end == start) {
+                    if (second) square(first, 2.8.dp.toPx(), tint)
+                    else drawCircle(tint, 2.5.dp.toPx(), first)
+                } else {
+                    val path = Path().apply {
+                        moveTo(first.x, first.y)
+                        for (i in start + 1..end) {
+                            val p = pos(points[i], second)
+                            lineTo(p.x, p.y)
+                        }
                     }
+                    if (!paired) {
+                        drawPath(Path().apply {
+                            addPath(path)
+                            lineTo(pos(points[end]).x, y(base))
+                            lineTo(first.x, y(base))
+                            close()
+                        }, shade)
+                    }
+                    drawPath(path, tint, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
-                val fill = Path().apply {
-                    addPath(path)
-                    lineTo(pos(points[end]).x, y(base))
-                    lineTo(first.x, y(base))
-                    close()
-                }
-                drawPath(fill, shade)
-                drawPath(path, color, style = Stroke(2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                if (start > 0) drawLine(tint.copy(alpha = .65f), pos(points[start - 1], second), first,
+                    strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round, pathEffect = dashed)
+                start = end + 1
             }
-            start = end + 1
+            if (count <= 36) for (p in points) {
+                val at = pos(p, second)
+                val radius = if (count <= 15) 3.3.dp.toPx() else 2.1.dp.toPx()
+                if (second) square(at, radius, tint) else drawCircle(tint, radius, at)
+                if (count <= 15) drawCircle(bg, 1.3.dp.toPx(), at)
+            }
         }
-        for (i in 1 until count) {
-            if (points[i].gap) drawLine(color.copy(alpha = .6f), pos(points[i - 1]), pos(points[i]),
-                strokeWidth = 1.8.dp.toPx(), cap = StrokeCap.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
-        }
-        if (count <= 36) for (p in points) {
-            drawCircle(color, if (count <= 15) 3.3.dp.toPx() else 2.1.dp.toPx(), pos(p))
-            if (count <= 15) drawCircle(bg, 1.3.dp.toPx(), pos(p))
-        }
+        if (paired) series(secondary, true)
+        series(color, false)
         val focus = pos(selected)
         drawLine(color.copy(alpha = .42f), Offset(focus.x, pad), Offset(focus.x, y(1f)), 1.dp.toPx())
-        drawCircle(color, 6.dp.toPx(), focus)
+        if (paired) {
+            val at = pos(selected, true)
+            square(at, 7.dp.toPx(), secondary)
+            square(at, 4.dp.toPx(), bg)
+        }
+        drawCircle(color, if (paired) 5.dp.toPx() else 6.dp.toPx(), focus)
         drawCircle(bg, 3.dp.toPx(), focus)
     }
 }

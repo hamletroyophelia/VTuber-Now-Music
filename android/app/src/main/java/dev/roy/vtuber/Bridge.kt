@@ -54,8 +54,11 @@ data class Release(val slug: String, val title: String, val cover: String)
 @Serializable
 data class Event(val video: String, val title: String, val artist: String, val start: Long, val live: Boolean)
 @Serializable
+data class PeerDot(val value: Long, val delta: Long, val y: Float, val difference: Long)
+@Serializable
 data class Dot(
     val date: String, val value: Long, val delta: Long, val x: Float, val y: Float, val gap: Boolean,
+    val peer: PeerDot? = null,
 )
 @Serializable
 data class Trend(
@@ -63,11 +66,18 @@ data class Trend(
     val zero: Float? = null, val index: Int = 0,
 )
 @Serializable
+data class CompareCandidate(val artist: Artist, val days: Int, val recorded: Boolean)
+@Serializable
+data class ComparePicker(val query: String, val candidates: List<CompareCandidate>)
+@Serializable
 data class Detail(
     val artist: Artist, val metric: String, val panel: String, val all: Boolean, val relative: Boolean,
     val kind: String, val page: Int, val pages: Int, val count: Int, val more: Boolean, val originals: Int,
     val trend: Trend = Trend(), val songs: List<Track> = emptyList(), val releases: List<Release> = emptyList(),
+    val peer: Artist? = null, val picker: ComparePicker? = null,
 )
+@Serializable
+data class Coverage(val day: String, val count: Int, val latest: Int)
 @Serializable
 data class Ui(
     val tab: String = "now", val org: Int = 0, val groups: List<String> = emptyList(),
@@ -82,6 +92,8 @@ data class Ui(
     val favorites: Set<String> = emptySet(), val artists: List<Artist> = emptyList(),
     val recent: List<Selection> = emptyList(), val selection: Selection? = null,
     val canPrevious: Boolean = false, val canNext: Boolean = false,
+    val following: Boolean = false, val followed: Int = 0, val followedRanked: Int = 0,
+    val spotlight: String? = null, val coverage: Coverage? = null,
 )
 internal val snapshotJson = Json { ignoreUnknownKeys = true }
 

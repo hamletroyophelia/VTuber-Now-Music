@@ -91,7 +91,7 @@ class ComposeTest {
     @Test fun largeFiltersKeepCoverageAndBothMenusReadable() {
         show(board.copy(tab = "music", metric = "listeners", ranked = 51, roster = 79,
             growth = true, period = 30, all = true), 1.6f)
-        assertIntactLine(rule.onNodeWithText("入榜 51 / 79").performScrollTo())
+        assertIntactLine(rule.onNodeWithText("入榜 51 / 79", useUnmergedTree = true).performScrollTo())
         assertIntactLine(rule.onNodeWithText("全部日期").performScrollTo())
         assertIntactLine(rule.onNodeWithText("30 天增量").performScrollTo())
         rule.onNodeWithText("全部日期").performClick()
@@ -140,6 +140,95 @@ class ComposeTest {
         rule.onNodeWithContentDescription("下一条观测").assertIsNotEnabled()
         rule.onNodeWithTag("choice-delta").performScrollTo().performClick()
         assertEquals(listOf("inspect", "move", "relative"), commands.map { it.first })
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun sparseCoverageNamesTheDateAndReturnsToLatest() {
+        val hint = Coverage("2026-02-08", 76, 1)
+        var state by mutableStateOf(board.copy(coverage = hint, index = 2, roster = 76))
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.6f)) {
+                VTuberTheme(false) { VTuberApp(state, send) }
+            }
+        }
+        val link = rule.onNodeWithTag("coverage")
+        link.performScrollTo().assert(hasText("最新仅 1 人有记录")).assert(hasText("查看 02.08 · 76 人"))
+        assertIntactLine(rule.onNodeWithText("查看 02.08 · 76 人", useUnmergedTree = true))
+        link.performClick()
+        rule.runOnIdle { state = state.copy(day = hint.day, ranked = hint.count, index = 0) }
+        link.performScrollTo().assert(hasText("近月最多 · 76 人")).assert(hasText("回到最新")).performClick()
+        assertEquals(listOf("seekDay" to hint.day, "latest" to null), commands)
+    }
+
+    @Test fun followingAndSpotlightKeepGlobalRank() {
+        val onList = board.copy(followed = 2, followedRanked = 1, following = true, favorites = setOf(artist.id),
+            rows = listOf(board.rows.single().copy(rank = 18)), ranked = 20, roster = 20)
+        var state by mutableStateOf(onList)
+        rule.setContent { VTuberTheme(false) { VTuberApp(state, send) } }
+        rule.onNodeWithTag("following").assertIsOn().assert(hasText("入榜 1 / 2")).performClick()
+        rule.onNodeWithTag("rank-18").assert(hasContentDescription("第18名", substring = true))
+            .assert(hasContentDescription("已关注", substring = true))
+        rule.runOnIdle { state = onList.copy(following = false, spotlight = artist.id) }
+        rule.onNodeWithTag("board-spotlight").assertIsDisplayed()
+        rule.onNodeWithText("测试频道 · 第18名").assertIsDisplayed()
+        rule.onNodeWithText("回到最新").performClick()
+        assertEquals(listOf("following", "latest"), commands.map { it.first })
+    }
+
+    @Test fun emptyFollowingOffersLibraryAndSearchRecovery() {
+        var state by mutableStateOf(board.copy(following = true, rows = emptyList()))
+        rule.setContent { VTuberTheme(false) { VTuberApp(state, send) } }
+        rule.onNodeWithText("去关注艺人").performScrollTo().performClick()
+        rule.runOnIdle { state = state.copy(followed = 2, followedRanked = 0) }
+        rule.onNodeWithText("查看全榜").performScrollTo().performClick()
+        rule.runOnIdle { state = state.copy(followedRanked = 1, query = "其他") }
+        rule.onNodeWithText("搜索全榜").performScrollTo().performClick()
+        assertEquals(listOf("tab" to "library", "following" to null, "following" to null), commands)
+    }
+
+    private val other = Artist("peer", "另一频道")
+    private val paired = detail.copy(peer = other, relative = true, trend = Trend(listOf(
+        Dot("2026-02-01", 128, 0, 0f, .4f, false, PeerDot(100, 0, .4f, 0)),
+        Dot("2026-02-03", 92, -36, 1f, 1f, true, PeerDot(124, 24, 0f, -60))
+    ), -36, 24, .4f, 1))
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun comparisonPickerHasLocalSearchAndDayCounts() {
+        var state by mutableStateOf(detail)
+        rule.setContent { VTuberTheme(false) { VTuberApp(board.copy(detail = state), send) } }
+        rule.onNodeWithTag("compare-open").assertIsDisplayed().performClick()
+        rule.runOnIdle { state = detail.copy(picker = ComparePicker("", listOf(CompareCandidate(other, 2, true)))) }
+        rule.onNodeWithTag("compare-search").performTextInput("peer")
+        rule.onNodeWithTag("compare-peer").performScrollTo().assert(hasText("共同记录 2 天")).performClick()
+        rule.onNodeWithContentDescription("关闭艺人选择").performClick()
+        assertEquals(listOf("compareSearch" to "", "compareSearch" to "peer", "compare" to "peer",
+            "compareSearch" to null), commands)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun narrowComparisonHasBothValuesScrubbingAndBoardAction() {
+        show(board.copy(detail = paired), 1.6f)
+        val plot = rule.onNodeWithTag("trend-plot").performScrollTo()
+            .assertContentDescriptionEquals("视频播放同日对比，共2条记录")
+        assertEquals("2026-02-03，较首日增减，测试频道 −36，另一频道 +24，差值 −60",
+            plot.fetchSemanticsNode().config[SemanticsProperties.StateDescription])
+        plot.performTouchInput { click(centerLeft) }
+        rule.onNodeWithTag("chart-difference").performScrollTo().assertTextEquals("增减差（上方 − 下方） −60")
+        rule.onNodeWithContentDescription("上一条观测").performScrollTo().performClick()
+        rule.onNodeWithTag("board-at").performScrollTo()
+            .assert(hasContentDescription("2026-02-03", substring = true)).performClick()
+        assertEquals(listOf("inspect", "move", "boardAt"), commands.map { it.first })
+    }
+
+    @Config(qualifiers = "w860dp-h640dp-normal-land-night")
+    @Test fun missingPeerDatesNeverPresentTheSoloSeriesAsAComparison() {
+        show(board.copy(detail = paired.copy(relative = false, trend = Trend())))
+        rule.onNodeWithText("暂无共同日期").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("trend-plot").assertDoesNotExist()
+        rule.onNodeWithTag("board-at").assertDoesNotExist()
+        rule.onNodeWithTag("compare-change").performScrollTo().performClick()
+        rule.onNodeWithTag("compare-end").performScrollTo().performClick()
+        assertEquals(listOf("compareSearch" to "", "compare" to null), commands)
     }
 
     @Test fun loadingCancelAndOfflineRetry() {

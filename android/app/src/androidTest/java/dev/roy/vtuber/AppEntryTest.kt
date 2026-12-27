@@ -128,6 +128,54 @@ class AppEntryTest {
         awaitTag("rank-list")
     }
 
+    /** Uses actual same-day metadata. Never assumes a particular artist is #1. */
+    @Test fun followFilterAndCompareTwoArtists() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("publicCache") == "true")
+        awaitTag("nav-now")
+        rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("choice-views")
+        rule.onNodeWithTag("choice-views").performClick()
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasTestTag("choice-views") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        awaitTag("following")
+        rule.onNodeWithTag("following").assertIsOff().performClick()
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasTestTag("following") and isOn()).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithTag("following").performClick()
+        awaitTag("rank-1")
+        rule.onNodeWithTag("rank-1").performScrollTo().performClick()
+        awaitTag("compare-open")
+        rule.onNodeWithTag("compare-open").performClick()
+        awaitTag("compare-list")
+        val valid = hasText("共同记录 ", substring = true) and hasClickAction()
+        rule.waitUntil(60_000) { rule.onAllNodes(valid).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(valid).onFirst().performScrollTo().performClick()
+        awaitTag("chart-difference")
+        rule.onNodeWithTag("trend-plot").performScrollTo().assert(hasContentDescription("同日对比", substring = true))
+        rule.onNodeWithTag("choice-delta").performScrollTo().performClick()
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasText("增减差", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val chartDay = rule.onNodeWithTag("chart-day").performScrollTo()
+        fun selectedDate() = chartDay.fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+        val latest = selectedDate()
+        rule.onNodeWithContentDescription("上一条观测").performClick()
+        rule.waitUntil(60_000) { selectedDate() != latest }
+        val previous = selectedDate()
+        rule.onNodeWithTag("board-at").performScrollTo().performClick()
+        awaitTag("board-spotlight")
+        rule.onNode(hasText(previous, substring = true) and hasAnyAncestor(hasTestTag("board-spotlight")))
+            .assertIsDisplayed()
+        rule.onNodeWithText("回到最新").performClick()
+        awaitTag("board-day")
+        rule.onNodeWithTag("choice-subs").performClick()
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasTestTag("choice-subs") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     // Capture ACTION_VIEW at the system boundary. Do not load external media.
     private fun checkPlaybackHandoff() {
         val taps = CopyOnWriteArrayList<Intent>()

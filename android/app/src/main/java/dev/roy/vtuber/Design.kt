@@ -147,6 +147,11 @@ fun Glyph(name: String, modifier: Modifier = Modifier, color: Color = LocalConte
                 line(8, 6, 4, 6); line(4, 6, 4, 20); line(4, 20, 18, 20); line(18, 20, 18, 16)
             }
             "trend" -> { line(3, 18, 9, 10); line(9, 10, 14, 14); line(14, 14, 21, 5); line(16, 5, 21, 5); line(21, 5, 21, 10) }
+            "compare" -> {
+                line(3, 17, 8, 12); line(8, 12, 12, 16); line(12, 16, 21, 7)
+                line(3, 9, 8, 4); line(8, 4, 13, 9)
+                drawCircle(color, 2.1f * k, p(20, 17))
+            }
             else -> drawRoundRect(color, cornerRadius = CornerRadius(k * 5), style = stroke)
         }
     }

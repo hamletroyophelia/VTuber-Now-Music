@@ -3,6 +3,7 @@ package dev.roy.vtuber
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
@@ -10,6 +11,8 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
@@ -30,11 +33,48 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
 @Composable
-fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
+fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit, artists: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val target = ui.spotlight?.let { id -> ui.rows.indexOfFirst { it.artist.id == id } } ?: -1
+    Column(Modifier.fillMaxSize()) {
+        if (target >= 0) {
+            // Only the explicit drill-down changes scroll position. A normal Back
+            // keeps the previous board, filters and row in place.
+            LaunchedEffect(ui.spotlight, ui.day) {
+                state.scrollToItem(target + HEADER_COUNT)
+            }
+            Surface(color = palette.primaryContainer, shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()
+                    .testTag("board-spotlight")) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 14.dp, end = 4.dp)) {
+                    Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
+                        Text(ui.day.orEmpty() + " · " + metricNames[ui.metric], fontSize = 12.sp,
+                            lineHeight = 16.sp, color = palette.onPrimaryContainer)
+                        Text(ui.rows[target].artist.name + " · 第" + ui.rows[target].rank + "名",
+                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
+                            color = palette.onPrimaryContainer)
+                    }
+                    TextButton(onClick = {
+                        send("latest")
+                        scope.launch { state.scrollToItem(0) }
+                    }) { Text("回到最新", color = palette.onPrimaryContainer) }
+                }
+            }
+        }
+        BoardList(ui, state, send, sources, artists)
+    }
+}
+
+// The metric selector and replay/filter controls precede all ranking rows.
+private const val HEADER_COUNT = 2
+
+@Composable
+private fun BoardList(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit, artists: () -> Unit) {
     val activity = ui.metric == "streams" || ui.metric == "duration"
     val metrics = when {
         ui.tab == "music" && ui.org == 0 -> listOf("listeners", "followers", "originals")
@@ -53,9 +93,7 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
             Column(side) {
                 RaceControls(ui, send, activity)
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (ui.busy) "更新 " + ui.done + " / " + ui.total else "入榜 " + ui.ranked + " / " + ui.roster,
-                        Modifier.align(Alignment.CenterVertically).padding(vertical = 4.dp),
-                        color = muted, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 18.sp)
+                    FollowingToggle(ui, send)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (!activity) {
                             SmallMenu(if (ui.all) "全部日期" else "近 30 天",
@@ -71,6 +109,7 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
                         }
                     }
                 }
+                ui.coverage?.let { CoverageHint(it, ui.day, send) }
                 Notice(ui, send)
                 if (ui.message != null || ui.partial || ui.warning || ui.missing > 0) Spacer(Modifier.height(8.dp))
             }
@@ -78,8 +117,14 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
         if (ui.rows.isEmpty()) {
             item(key = "empty") {
                 when {
+                    ui.following && ui.followed == 0 -> EmptyState("还没有关注艺人",
+                        "在艺人页点爱心，就能在这里查看他们的全榜名次。", action = "去关注艺人", retry = artists)
                     ui.busy -> EmptyState("正在读取排行", "首次加载时，会按已核实的记录逐步显示", true)
-                    ui.query.isNotEmpty() -> EmptyState("没有匹配的艺人", "换一个名称，或到艺人页查找未上榜的成员")
+                    ui.following && ui.followedRanked > 0 && ui.query.isNotEmpty() ->
+                        EmptyState("关注中没有匹配的艺人", "可在全榜继续搜索。", action = "搜索全榜") { send("following") }
+                    ui.query.isNotEmpty() && !ui.following -> EmptyState("没有匹配的艺人", "换一个名称，或到艺人页查找未上榜的成员")
+                    ui.following && ui.ranked > 0 -> EmptyState("这一期没有关注的艺人上榜",
+                        "可切换日期或指标。缺失记录不会记为零。", action = "查看全榜") { send("following") }
                     ui.growth -> EmptyState("暂无 " + ui.period + " 天增量",
                         when {
                             ui.metric == "originals" -> "从首次完整采集开始记录。需要相隔 30 天的两次实测。"
@@ -112,6 +157,61 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit) {
                 if (ui.tab == "now" && !ui.connected) {
                     TextButton(onClick = sources) { Text("连接 Holodex 查看直播场次与时长") }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverageHint(info: Coverage, selected: String?, send: Send) {
+    val atBest = info.day == selected
+    val title = if (atBest) "近月最多 · " + info.count + " 人" else "最新仅 " + info.latest + " 人有记录"
+    val action = if (atBest) "回到最新" else "查看 " + info.day.takeLast(5).replace('-', '.') + " · " + info.count + " 人"
+    Surface(onClick = { if (atBest) send("latest") else send("seekDay", info.day) },
+        color = palette.secondaryContainer, shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 7.dp).heightIn(min = 48.dp)
+            .testTag("coverage").semantics {
+                role = Role.Button
+                onClick(label = if (atBest) "回到最新一期" else "查看近 30 天内记录人数最多的 " + info.day, action = null)
+            }) {
+        Row(Modifier.fillMaxWidth().padding(start = 13.dp, end = 9.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(title, Modifier.padding(end = 5.dp), fontSize = 13.sp, lineHeight = 18.sp,
+                    color = palette.onSecondaryContainer)
+                Text(action, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp,
+                    color = palette.onSecondaryContainer)
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = palette.onSecondaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun FollowingToggle(ui: Ui, send: Send) {
+    val label = when {
+        ui.following -> "入榜 " + ui.followedRanked + " / " + ui.followed
+        ui.busy -> "更新 " + ui.done + " / " + ui.total
+        else -> "入榜 " + ui.ranked + " / " + ui.roster
+    }
+    val active = ui.following
+    val tone = if (active) palette.onPrimaryContainer else muted
+    Surface(checked = active, onCheckedChange = { send("following") },
+        color = if (active) palette.primaryContainer else Color.Transparent,
+        shape = RoundedCornerShape(14.dp), modifier = Modifier.heightIn(min = 48.dp)
+            .testTag("following").semantics {
+                role = Role.Switch
+                stateDescription = if (active) "仅显示关注的艺人，保留全榜名次" else "显示全榜"
+            }) {
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
+            Icon(if (active) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null,
+                Modifier.size(18.dp), tint = if (active) tone else accent)
+            Column {
+                Text("只看关注", color = if (active) tone else ink, fontSize = 13.sp,
+                    lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(label, color = tone, fontSize = 11.sp, lineHeight = 15.sp)
             }
         }
     }
@@ -233,6 +333,8 @@ private fun RaceButtons(ui: Ui, send: Send, bg: Color) {
 @Composable
 private fun RankItem(row: RankRow, ui: Ui, modifier: Modifier, open: () -> Unit) {
     val a = row.artist
+    val favorite = a.id in ui.favorites
+    val highlighted = a.id == ui.spotlight
     val delta = row.change
     val primary = displayScore(row.score, ui.metric, ui.growth)
     val secondary = if (row.pending) "昨日数据" else if (ui.growth) compact(row.total) else delta?.let { signed(it) }
@@ -242,13 +344,16 @@ private fun RankItem(row: RankRow, ui: Ui, modifier: Modifier, open: () -> Unit)
     val progress by animateFloatAsState(row.ratio, tween(470), label = "rank bar")
     val large = LocalDensity.current.fontScale > 1.30f
     val summary = buildString {
+        if (ui.following) append("全榜")
         append("第" + row.rank + "名，" + a.name + "，" + metricNames[ui.metric])
         append(if (ui.metric == "duration") primary else exact(row.total))
+        if (favorite) append("，已关注")
         if (row.pending) append("，昨日数据，等待更新")
         if (delta != null) append("，" + ui.period + "天变化" + signed(delta, false))
         if (movement != 0) append(if (movement > 0) "，上升" + movement + "名" else "，下降" + (-movement) + "名")
     }
     Surface(onClick = open, shape = RoundedCornerShape(19.dp), color = card,
+        border = if (highlighted) BorderStroke(1.6.dp, accent) else null,
         modifier = modifier.fillMaxWidth().testTag("rank-" + row.rank).semantics { role = Role.Button }) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 11.dp)
             .clearAndSetSemantics { contentDescription = summary },
@@ -259,7 +364,12 @@ private fun RankItem(row: RankRow, ui: Ui, modifier: Modifier, open: () -> Unit)
                 if (movement != 0) Text(if (movement > 0) "↑$movement" else "↓" + (-movement), color = deltaColor(movement.toLong()),
                     fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold)
             }
-            Portrait(a, 44.dp)
+            Box {
+                Portrait(a, 44.dp)
+                if (favorite) Icon(Icons.Rounded.Favorite, null,
+                    Modifier.align(Alignment.BottomEnd).size(17.dp).background(card, CircleShape).padding(2.dp),
+                    tint = accent)
+            }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(a.name, Modifier.weight(1f), color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp,

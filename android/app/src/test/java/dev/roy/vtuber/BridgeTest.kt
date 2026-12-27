@@ -24,8 +24,24 @@ class BridgeTest {
         val detail = dispatch("""{"cmd":"artist","id":"$CHANNEL"}""").detail!!
         assertEquals(artist, detail.artist)
         assertTrue(detail.trend.points.isEmpty())
+        val picker = dispatch("""{"cmd":"compareSearch","value":"$OTHER"}""").detail!!.picker!!
+        assertEquals(OTHER, picker.query)
+        assertEquals(OTHER, picker.candidates.single().artist.id)
+        assertEquals(0, picker.candidates.single().days)
+        assertFalse(picker.candidates.single().recorded)
+        val paired = dispatch("""{"cmd":"compare","value":"$OTHER"}""").detail!!
+        assertEquals(OTHER, paired.peer?.id)
+        assertNull(paired.picker)
+        assertTrue(paired.trend.points.isEmpty())
+        assertNull(dispatch("""{"cmd":"compare"}""").detail!!.peer)
         assertEquals("original", dispatch("""{"cmd":"panel","value":"songs"}""").detail!!.kind)
         assertEquals("listeners", dispatch("""{"cmd":"tab","value":"music"}""").metric)
+        dispatch("""{"cmd":"star","id":"$CHANNEL"}""")
+        val following = dispatch("""{"cmd":"following"}""")
+        assertTrue(following.following)
+        assertEquals(1, following.followed)
+        assertEquals(0, following.followedRanked)
+        assertFalse(dispatch("""{"cmd":"tab","value":"now"}""").following)
         assertTrue(dispatch("""{"cmd":"oops"}""").fatal)
         assertFalse(dispatch("""{"cmd":"view"}""").fatal)
     }
@@ -46,5 +62,8 @@ class BridgeTest {
         assertEquals("https://www.youtube.com/watch?v=abcd1234_ef&t=85", youtube("abcd1234_ef", 85))
         assertEquals("https://music.youtube.com/watch?v=abcd1234_ef", youtube("abcd1234_ef", 0, true))
     }
-    companion object { const val CHANNEL = "UC5CwaMl1eIgY8h02uZw7u8A" }
+    companion object {
+        const val CHANNEL = "UC5CwaMl1eIgY8h02uZw7u8A"
+        const val OTHER = "UCp6993wxpyDPHUpavwDFqgg"
+    }
 }
