@@ -210,14 +210,22 @@ private fun ChartCard(ui: Ui, d: Detail, send: Send) {
     val other = d.peer
     Surface(color = card, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().testTag("chart-card")) {
         Column(Modifier.padding(horizontal = 17.dp, vertical = 10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 val summary = when {
                     graph.points.isEmpty() -> ""
-                    other != null -> " · 共同 " + graph.points.size + " 天"
-                    else -> " · " + graph.points.size + " 条记录"
+                    other != null -> "共同 " + graph.points.size + " 天"
+                    else -> graph.points.size.toString() + " 条记录"
                 }
-                Text(metricNames[d.metric].orEmpty() + summary, Modifier.weight(1f), color = muted,
-                    fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                val separate = LocalDensity.current.fontScale > 1.30f
+                Column(Modifier.align(Alignment.CenterVertically)) {
+                    Text(metricNames[d.metric].orEmpty() + if (separate || summary.isEmpty()) "" else " · $summary",
+                        color = muted, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.testTag("chart-metric"))
+                    if (separate && summary.isNotEmpty()) {
+                        Text(summary, fontSize = 13.sp, lineHeight = 18.sp, color = muted,
+                            modifier = Modifier.testTag("chart-count"))
+                    }
+                }
                 SmallMenu(if (d.all) "全部日期" else "近 30 天",
                     listOf("month" to "近 30 天", "all" to "全部日期"),
                     if (d.all) "all" else "month") { if ((it == "all") != d.all) send("trendRange") }

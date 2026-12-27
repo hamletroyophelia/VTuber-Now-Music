@@ -50,25 +50,55 @@ fun Board(ui: Ui, state: LazyListState, send: Send, sources: () -> Unit, artists
             LaunchedEffect(ui.spotlight, ui.day) {
                 state.scrollToItem(target + HEADER_COUNT)
             }
-            Surface(color = palette.primaryContainer, shape = RoundedCornerShape(18.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()
-                    .testTag("board-spotlight")) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 14.dp, end = 4.dp)) {
-                    Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
-                        Text(ui.day.orEmpty() + " · " + metricNames[ui.metric], fontSize = 12.sp,
-                            lineHeight = 16.sp, color = palette.onPrimaryContainer)
-                        Text(ui.rows[target].artist.name + " · 第" + ui.rows[target].rank + "名",
-                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold,
-                            color = palette.onPrimaryContainer)
-                    }
-                    TextButton(onClick = {
-                        send("latest")
-                        scope.launch { state.scrollToItem(0) }
-                    }) { Text("回到最新", color = palette.onPrimaryContainer) }
-                }
+            BoardSpotlight(ui.day.orEmpty(), metricNames[ui.metric].orEmpty(), ui.rows[target]) {
+                send("latest")
+                scope.launch { state.scrollToItem(0) }
             }
         }
         BoardList(ui, state, send, sources, artists)
+    }
+}
+
+@Composable
+private fun BoardSpotlight(day: String, metric: String, row: RankRow, latest: () -> Unit) {
+    val ink = palette.onPrimaryContainer
+    val rank = "第" + row.rank + "名"
+    Surface(color = palette.primaryContainer, shape = RoundedCornerShape(18.dp),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth()
+            .testTag("board-spotlight")) {
+        BoxWithConstraints {
+            // Keep the date, metric and rank intact when the return button needs more room.
+            val stacked = maxWidth < 270.dp * LocalDensity.current.fontScale
+            Column {
+                Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(vertical = 7.dp)) {
+                        Text(if (stacked) day else "$day · $metric", fontSize = 12.sp, lineHeight = 16.sp,
+                            color = ink, modifier = Modifier.testTag("spotlight-day"))
+                        if (stacked) {
+                            Text(metric, fontSize = 12.sp, lineHeight = 16.sp, color = ink,
+                                modifier = Modifier.testTag("spotlight-metric"))
+                        } else {
+                            Text(row.artist.name + " · " + rank, fontSize = 14.sp, lineHeight = 19.sp,
+                                fontWeight = FontWeight.Bold, color = ink)
+                        }
+                    }
+                    TextButton(onClick = latest, contentPadding = if (stacked) PaddingValues(8.dp)
+                        else ButtonDefaults.TextButtonContentPadding) {
+                        Text("回到最新", color = ink)
+                    }
+                }
+                if (stacked) {
+                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 12.dp, bottom = 8.dp)
+                        .semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(row.artist.name, fontSize = 14.sp, lineHeight = 19.sp, color = ink,
+                            fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f))
+                        Text(rank, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = ink,
+                            modifier = Modifier.testTag("spotlight-rank"))
+                    }
+                }
+            }
+        }
     }
 }
 

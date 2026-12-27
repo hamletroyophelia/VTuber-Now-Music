@@ -241,6 +241,22 @@ class ComposeTest {
         assertEquals(listOf("following", "latest"), commands.map { it.first })
     }
 
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun spotlightKeepsDateMetricAndRankIntactAtDoubleType() {
+        val name = "这是一个很长很长的频道名称"
+        val selected = board.rows.single().copy(artist = artist.copy(name = name), rank = 76)
+        show(board.copy(tab = "music", metric = "originals", period = 30, spotlight = artist.id,
+            rows = listOf(selected), ranked = 76, roster = 76), 2f)
+        listOf("spotlight-day" to "2026-02-10", "spotlight-metric" to "原创曲播放",
+            "spotlight-rank" to "第76名").forEach { (tag, expected) ->
+                assertIntactLine(rule.onNodeWithTag(tag, useUnmergedTree = true).assertTextEquals(expected))
+            }
+        rule.onNodeWithTag("rank-76").assert(hasContentDescription(name, substring = true))
+        assertIntactLine(rule.onNodeWithText("回到最新", useUnmergedTree = true))
+        rule.onNodeWithText("回到最新").performClick()
+        assertEquals("latest" to null, commands.single())
+    }
+
     @Test fun emptyFollowingOffersLibraryAndSearchRecovery() {
         var state by mutableStateOf(board.copy(following = true, rows = emptyList()))
         rule.setContent { VTuberTheme(false) { VTuberApp(state, send) } }
@@ -272,8 +288,18 @@ class ComposeTest {
     }
 
     @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun doubleTypeKeepsComparisonCountAndMetricIntact() {
+        show(board.copy(detail = paired.copy(metric = "originals")), 2f)
+        assertIntactLine(rule.onNodeWithTag("chart-metric").performScrollTo().assertTextEquals("原创曲播放"))
+        assertIntactLine(rule.onNodeWithTag("chart-count").performScrollTo().assertTextEquals("共同 2 天"))
+        rule.onNodeWithTag("board-at").performScrollTo().assertIsDisplayed().performClick()
+        assertEquals("boardAt" to null, commands.single())
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
     @Test fun narrowComparisonHasBothValuesScrubbingAndBoardAction() {
         show(board.copy(detail = paired), 1.6f)
+        assertIntactLine(rule.onNodeWithTag("chart-count").performScrollTo().assertTextEquals("共同 2 天"))
         val plot = rule.onNodeWithTag("trend-plot").performScrollTo()
             .assertContentDescriptionEquals("视频播放同日对比，共2条记录")
         assertEquals("2026-02-03，较首日增减，测试频道 −36，另一频道 +24，差值 −60",
