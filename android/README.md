@@ -4,6 +4,21 @@
 
 同一个原生应用里有四个入口。**Now** 看频道规模与变化，**Music** 看音乐听众和作品，**日程** 找直播与预告，**艺人** 搜索、关注和回到最近选择的曲目。底部导航在 700 dp 及以上的窗口变为侧栏。当前界面为简体中文，作品名保留原文。
 
+<a id="preview-020"></a>
+## 0.2.0-preview · 当前分支
+
+本分支构建版本代码为 `3`，应用 ID 为 `dev.roy.vtuber`。已发布的 0.1.1 下载地址保留在下方。新功能需使用本分支的安装包，或按[构建步骤](#构建)编译。
+
+- **只看关注**　点榜单日期下的爱心可筛选关注的艺人。Now 和 Music 分开记住本次使用的筛选，搜索在筛选结果内生效。数字、名次、升降与进度条仍取自全榜。没有关注时可从空白页进入艺人列表。
+- **选定榜期**　点日期卡片上的日期，按月浏览当前指标与排序下可查看的日期和全榜实测人数。左右箭头直接前往有记录的上一个月或下一个月。没有记录的日期不会出现，昨日沿用值单列。选择日期会保留搜索和关注筛选。若要查看更早的月份，请先将榜单范围切到「全部日期」。
+- **近期覆盖**　公开数据可能分批更新。若最新一期实际有记录的人数不足近 30 天峰值的 60%，日期区下方会显示人数，可点按查看记录人数最多的一期。相同时选最近一天。再次点按回到最新一期。只统计此指标和排序方式可用的实际观测，不把沿用的昨日 MV 播放数计入当天人数。不会重写回放或把历史标成今天。
+- **同日对比**　点开艺人，在趋势页点「对比」。选择器按本地共同记录天数排序，已关注的艺人优先。搜索可用名称、别名或频道 ID。选择后按需更新来源。切换「总量」与「较首日增减」，拖动或点左右键查看同一天的数值及差值。上方圆点代表当前艺人，下方方块代表对比艺人。差值为上方减下方。
+- **查看当日全榜**　选定观测日后点图表下方的按钮，即可打开对应 Now 或 Music 的总量榜并定位到当前艺人。此操作会清除目标榜的搜索和只看关注，必要时展开全部日期。若想保留原榜筛选和位置，请用返回键。
+
+Music 的每月听众和关注者数据已[迁到 GitHub Pages](https://kunesj.github.io/holo-spotify-stats/)。0.1.1 的旧地址会跳转到网页，无法再更新这两项。新版本直接请求新的 JSON 地址。来源已预告将停止采集，未公布确切日期。榜期和趋势均以实际观测日为准，历史数据仍可查看。
+
+[版本测试](TESTING.md#preview-020) · [模拟器原图](verification/0.2.0/README.md)
+
 ## 安装与操作
 
 1. 从[Android 预览版](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)顶部的下载区获取 APK 和 `SHA256SUMS`，核对哈希。发布文件位于[该版本标签的 android/distribution](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/android-v0.1.1-preview/android/distribution)，只打算编译的开发者请选 Source ZIP。要求 Android 8.0 及以上，设备支持 `arm64-v8a` 或 `x86_64`。可直接用系统安装器打开，或运行 `adb install -r VTuber-Now-Music-0.1.1-preview.apk`。
@@ -13,7 +28,7 @@
 4. 切到 Music，打开艺人后选「歌曲」。可筛选原创、翻唱、歌回、全部。每页 3 条。选择作品会打开播放选项，可以收起为底栏、换曲或关闭。只有点击官方入口才会打开外部应用或浏览器。播放、全屏、可用曲目、起播时间及地区限制由平台决定。底栏只记录选曲，不显示未经确认的播放状态。
 5. 默认 Hololive 的公开页面不需要密钥。只有在需要其他组织、直播场次/时长或更多带时间点的演出时，才需在右上角「组织与数据源」输入自己的 Holodex API 密钥。密钥仅用于当前应用进程，支持主动清除。部分接口可用性取决于账号权限。不要在 Issue、日志或截图中公开密钥。
 
-`dev.roy.vtuber` 是 Android 应用 ID。版本号 `0.1.1-preview`，版本代码 `2`。预览构建启用 R8 和资源压缩，关闭调试，使用 Android Debug 证书签名。当前没有配置正式签名。不同签名无法原地更新，卸载或清除应用数据会移除本地历史与关注。请先核对所装版本的签名。
+`dev.roy.vtuber` 是 Android 应用 ID。已发布的 `0.1.1-preview` 版本代码为 `2`。预览构建启用 R8 和资源压缩，关闭调试，使用 Android Debug 证书签名。当前没有配置正式签名。不同签名无法原地更新，卸载或清除应用数据会移除本地历史与关注。请先核对所装版本的签名。
 
 ## 指标与时间
 
@@ -24,10 +39,11 @@
 | Music | Spotify 每月听众、关注者、原创 MV 累计播放数 | 30 天差值。听众是观测日的滚动月听众。关注者是 Android 增加的独立序列。原创只计显式分类的作品，含合作，按视频 ID 去重。 |
 | 艺人趋势 | 所选指标的逐日观测或相对首条的差值 | 选中排行日期时以该日为截止日。近月图包括第 30 天前的基准点。虚线表示中间没有观测，选择会吸附到有值的日期。 |
 
+- 对比图沿用当前艺人的趋势截止日和指标，两条线仅保留双方同日实测的交集，使用共同的纵轴刻度。相对增减按各自在第一个共同日期的实测值计算。只有一个共同日期时显示总量，无共同日期时不画线。跨越缺测日的连线使用虚线。频道订阅、视频播放、每月听众、音乐关注者和原创 MV 可分别比较。没有相应艺人标识时无法选择该来源。
 - 统计日使用来源的日历日期。设备新采集的日快照按 UTC 归档。日程把带时区的时间解析为绝对时刻，再用设备时区显示。榜单近月覆盖最新日及之前 29 天，全部日期保留可用历史。
 - 缺少基准日时不计算增量。原创新采集的首日只有一个点。分批刷新时只有最新一期的原创总量榜可以标明并沿用昨日实测值，这一行没有增量。
 - 分数降序，同分按频道 ID 排列。只在相邻两期都有数据的艺人之间计算名次变化。搜索显示原榜名次。自动回放与原脚本一致，最多取 31 帧，每步 850 毫秒。太稀疏的中间日期仍可手动访问。
-- 榜单和个人趋势复用了原项目的指标定义。[Rust 实现](core/src/rank.rs)和[跨语言测试](tools/parity.cjs)分别对照 [Now 排行](../scripts/vtuber-now/ranking.tsx)、[Now 趋势](../scripts/vtuber-now/trend.tsx)、[Music 排行](../scripts/vtuber-music/ranking.tsx)及 [Music 趋势](../scripts/vtuber-music/musicTrend.tsx)。Android 默认先显示最新一期总量，点击播放才启动回放。
+- 榜单和个人趋势复用了原项目的指标定义。[Rust 实现](core/src/rank.rs)和[跨语言测试](tools/parity.cjs)分别对照 [Now 排行](../scripts/vtuber-now/ranking.tsx)、[Now 趋势](../scripts/vtuber-now/trend.tsx)、[Music 排行](../scripts/vtuber-music/ranking.tsx)及 [Music 趋势](../scripts/vtuber-music/musicTrend.tsx)。Android 默认先显示最新一期总量，点击播放才启动回放。查看艺人详情时，向上滚动让头像离开屏幕，顶栏会显示当前艺人，点标题可回到资料区。
 
 <a id="data"></a>
 ## 数据与缓存
@@ -35,7 +51,7 @@
 | 来源 | 使用范围 | 正常刷新间隔 |
 |---|---|---|
 | [DigitalCreators](https://digitalcreators.jp/) | 频道概览 `/channel/ja/{channelId}/` 的日期、订阅、播放及月报。仅接受同 ID 的站内规范地址跳转。校验页面身份、数组长度及日期。 | 12 小时 |
-| [Hololive Spotify Stats](https://holo-spotify-stats.jirikunes.eu/) 的 [stats.json](https://holo-spotify-stats.jirikunes.eu/stats.json) | 第三方公开观测，按 Spotify artist ID 匹配。缺失或未核实的艺人不纳入。 | 24 小时 |
+| [Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/) 的 [stats.json](https://kunesj.github.io/holo-spotify-stats/stats.json) | 第三方公开观测，按 Spotify artist ID 匹配。缺失或未核实的艺人不纳入。 | 24 小时 |
 | [VTUBER CHART LOG](https://vtuber.lunaety.com/v/) | 艺人页及歌曲列表，校验频道、分类、分页和计数。最多 10 页，分页不完整不生成当日累计。歌回条目为整场录播。 | 目录 7 天，曲目 12 小时 |
 | [hololive 公式艺人页](https://hololive.hololivepro.com/en/talents/) 与[官方日程](https://schedule.hololive.tv/) | 成员身份、公开头像地址、发行页面及正在直播或即将开播的场次。 | 发行 24 小时，日程 55 秒，直播标记超过 30 分钟失效 |
 | [Holodex](https://holodex.net/) 及 [Musicdex](https://github.com/HolodexNet/Musicdex) | 可选 v2 接口 `channels`、`live`、`videos`、`songs/latest` 与 `musicdex/elasticsearch/search`。后两项按原项目的公开客户端协议实现，服务方可能调整。 | 名单 24 小时，完整直播记录 30 分钟，部分记录 5 分钟，演出 10 分钟 |
@@ -46,7 +62,7 @@
 
 ## 构建
 
-如需复现 0.1.1，请下载[发布时的独立源码包](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip)。对比[首发版](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.0-preview)，本版修正窄屏下的页标题、回放日期和歌曲播放次数，大字号下的筛选与回放操作会按宽度分行。[升级实测和验包结果](TESTING.md#preview-011)包含原始截图和校验步骤。
+如需复现 0.1.1，请下载[发布时的独立源码包](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview-source.zip)。对比[首发版](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.0-preview)，0.1.1 修正窄屏下的页标题、回放日期和歌曲播放次数，大字号下的筛选与回放操作会按宽度分行。[升级实测和验包结果](TESTING.md#preview-011)包含原始截图和校验步骤。
 
 Linux x86-64 或 macOS，Bash、JDK 17、Android SDK 命令行工具、Rust ≥ 1.88 和 Python 3。实测版本见[测试记录](TESTING.md)。先从 [Android 官方下载页](https://developer.android.com/studio#command-tools)安装命令行工具，用 [rustup](https://rustup.rs/) 安装 Rust，并按本机实际路径设置 `JAVA_HOME` 和 `ANDROID_HOME`。
 
@@ -60,6 +76,12 @@ cd android
 ./gradlew :app:assemblePreview
 ./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
 adb install -r app/build/outputs/apk/preview/app-preview.apk
+```
+
+测试覆盖升级前，可以给验包脚本传入已核实的上一个版本作为第二个参数。它会检查两个包的应用 ID 和签名证书相同，并确认新版本代码更大。请使用同一签名身份构建的安装包，另一台机器自动生成的 Debug 证书通常不相同。
+
+```bash
+./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk /path/to/previous-preview.apk
 ```
 
 GitHub 下载的 ZIP 若丢失执行位，可先在 `android/` 下执行 `chmod +x gradlew tools/*.sh`。Gradle Wrapper 使用 8.11.1 并校验发行包哈希。`assembleDebug` 生成可调试版本。`assembleRelease` 使用独立的未签名配置，仓库中没有生产密钥。构建会下载 AndroidX、Rust 和 JVM 依赖，无需 Node 或 Holodex 密钥。运行 TypeScript 对照测试时另需 Node 和 TypeScript。

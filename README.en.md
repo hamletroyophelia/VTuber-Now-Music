@@ -11,12 +11,17 @@ Replay channel rankings in **Now** and open an artist’s trend at a specific da
 | Entry points | Separate Now and Music scripts | One app with four destinations |
 | Now rankings and trends | Subscribers, views, 7-day and 30-day changes, stream statistics | Channel totals, changes and replay. Stream statistics require Holodex |
 | Music rankings and trends | Monthly listeners, total original MV views and 30-day changes | Same measures plus a separate follower series |
+| Following and comparisons | Select an artist to view a personal trend | The [0.2.0 branch](android/README.md#preview-020) filters by follows, compares shared dates and links back to the selected day's full ranking |
 | Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
 | Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
 | System features | Widgets, stream alerts and a Mac menu bar view, depending on platform | Adaptive navigation, system theme and dynamic colors on Android 12+. No widgets or notifications yet |
 
 <a id="android"></a>
 ## Android preview
+
+**Development branch · 0.2.0-preview** adds a following filter that preserves global ranks in Now and Music. Tap the date to browse by month. If the latest board is sparse, jump to the best-covered date in the past 30 days. From an artist's trend, choose 对比 to compare two artists on dates they both have observations. Select a date to locate the artist on that day's full board. [Usage](android/README.md#preview-020) · [Test results](android/TESTING.md#preview-020) · [Screenshots](android/verification/0.2.0/README.md)
+
+The published download below is 0.1.1. Its Music audience endpoint no longer returns data. Build this branch to use the [relocated public archive](https://kunesj.github.io/holo-spotify-stats/). Its maintainer plans to stop collection. Check the observation date in the app.
 
 **[Download APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)
 
@@ -30,6 +35,12 @@ The app needs a network connection on first use. Public Hololive sources work wi
 
 <a id="android-gallery"></a>
 ### Android screenshots
+
+**0.2.0-preview · Development branch** running on Android 9 (720 × 1560). The emulator used a cache of public metadata collected by the Rust client. The app calculated and rendered the ranks and comparisons. [See the full walkthrough](android/verification/0.2.0/README.md).
+
+| Now · follows | Now · channel view gains | Music · monthly listeners | Music · change on shared dates |
+|---|---|---|---|
+| [<img src="android/verification/0.2.0/now-following.png" width="173" alt="Now · follows">](android/verification/0.2.0/now-following.png) | [<img src="android/verification/0.2.0/now-compare.png" width="173" alt="Now · channel view gains">](android/verification/0.2.0/now-compare.png) | [<img src="android/verification/0.2.0/music-rank.png" width="173" alt="Music · monthly listeners">](android/verification/0.2.0/music-rank.png) | [<img src="android/verification/0.2.0/music-compare.png" width="173" alt="Music · change on shared dates">](android/verification/0.2.0/music-compare.png) |
 
 **0.1.1-preview** running after an in-place upgrade on Android 8.0 x86_64 at 320 dp (480 × 960). The Rust client collected public metadata on the host. The cache persisted on the test emulator across the upgrade. No rankings ship with the APK.
 
@@ -60,7 +71,7 @@ cd android
 ./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
 ```
 
-Android reads public metadata from [DigitalCreators](https://digitalcreators.jp/), [Hololive Spotify Stats](https://holo-spotify-stats.jirikunes.eu/), [VTUBER CHART LOG](https://vtuber.lunaety.com/), official hololive pages and optionally [Holodex](https://docs.holodex.net/#section/LICENSE). Playback stays with the original platform. This is an independent project. Rights to images and works remain with their respective owners. Components keep their own licenses. There is no repository-wide license grant. [Data and caching](android/README.md#data) · [Privacy](android/PRIVACY.md#english) · [Android licenses](android/app/src/main/assets/third-party.txt) · [Scripting notices](THIRD_PARTY_NOTICES.md)
+Android reads public metadata from [DigitalCreators](https://digitalcreators.jp/), [Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/), [VTUBER CHART LOG](https://vtuber.lunaety.com/), official hololive pages and optionally [Holodex](https://docs.holodex.net/#section/LICENSE). Playback stays with the original platform. This is an independent project. Rights to images and works remain with their respective owners. Components keep their own licenses. There is no repository-wide license grant. [Data and caching](android/README.md#data) · [Privacy](android/PRIVACY.md#english) · [Android licenses](android/app/src/main/assets/third-party.txt) · [Scripting notices](THIRD_PARTY_NOTICES.md)
 
 ## Scripting for iOS, iPadOS and macOS
 

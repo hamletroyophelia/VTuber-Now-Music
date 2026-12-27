@@ -38,6 +38,17 @@
 | 作品卡片和日程 | Apple Music 的方形封面、YouTube 的视频层级，对应 [Player.kt](app/src/main/java/dev/roy/vtuber/Player.kt) 和 [Library.kt](app/src/main/java/dev/roy/vtuber/Library.kt) | 在艺人页切换原创、翻唱、歌回或全部。展开作品才显示完整播放入口。日程按直播状态显示独立的外链。[分类](screenshots/music-cover.png) · [日程](screenshots/android15-live.png) |
 | 收起、切换、交给官方播放 | YouTube 的独立关闭操作、YouTube Music 的作品面板、Jetcaster 和 PixelPlayer 的状态分层，对应 `MiniPlayer` 与 `TrackSheet` | 从[播放选项](screenshots/play-options.png)收起到[选曲栏](screenshots/mini-player.png)，仍可换曲或关闭。选择播放平台后，[设备测试](app/src/androidTest/java/dev/roy/vtuber/AppEntryTest.kt)在系统边界核对官方 URL。全屏播放页由外部服务提供。 |
 
+## 0.2.0 的榜期选择和对比
+
+榜期和对比沿用原有的 Material 3 和 Compose Foundation 依赖。没有引入第三方播放器或绘图引擎。可对照[本版实拍](verification/0.2.0/README.md)与下列实现。
+
+| 场景 | 组件选择 | 交互 |
+|---|---|---|
+| 想看人数较多的一期 | [CalendarSheet.kt](app/src/main/java/dev/roy/vtuber/CalendarSheet.kt) 使用 [ModalBottomSheet](https://developer.android.com/develop/ui/compose/components/bottom-sheets) 和 [LazyColumn](https://developer.android.com/develop/ui/compose/lists) | 单月只列有记录的日期，每行标出人数。若某月没有记录，翻页直接跳过。返回时保留原榜的关注筛选 |
+| 想选一位有同期数据的艺人 | [Comparison.kt](app/src/main/java/dev/roy/vtuber/Comparison.kt) 的搜索框与按频道 ID 区分的列表 | 关注置顶，显示共同记录天数，区分本地缺数据和日期不重合。搜索不影响榜单原有关键字 |
+| 两条曲线如何区分 | [ArtistPage.kt](app/src/main/java/dev/roy/vtuber/ArtistPage.kt) 使用 Compose Canvas 与[无障碍语义](https://developer.android.com/develop/ui/compose/accessibility/semantics) | 用圆形、方形和姓名标识两组数值。每次移动同步更新双方的日期和值，支持拖动、逐条切换和无障碍操作。由 Rust 负责实测交集和统一坐标范围 |
+| 如何回到榜单 | [Board.kt](app/src/main/java/dev/roy/vtuber/Board.kt) 使用列表定位与选中行高亮 | 查看当日全榜时选择对应指标及总量，展开必要的日期范围，定位艺人。仅查看关注时仍显示全榜名次 |
+
 ## 界面复测与差异
 
 1. 第一轮 Android 9 实拍中，白色进度轨占用了过多视觉空间，副数值缺少时间说明。第二轮使用 4 dp 轨道和 48 dp 操作高度，补上当前日期序号与变化周期。[Now 排行](screenshots/now-rank.png)

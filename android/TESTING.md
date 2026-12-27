@@ -1,4 +1,107 @@
-# Android · 0.1.1-preview
+# Android · 0.2.0-preview
+
+<a id="preview-020"></a>
+## 关注筛选、按日回看和同日对比
+
+[功能与构建](README.md#preview-020) · [实际界面](verification/0.2.0/README.md) · [复现命令](#复现) · [上一版记录](#preview-011)
+
+2026-12-27 在 Linux x86_64 上验证。测试用 Android 应用 ID 为 `dev.roy.vtuber`。旧版预览下载仍指向 0.1.1，下面的校验值仅对应本次测试用的构建。
+
+### 如何核对数字
+
+- 先在主机用仓库中的 `public_cache` 和 `public_art` 读取公开元数据与头像。通过 `tools/seed-emulator.py` 导入专用模拟器中的可调试应用，再覆盖安装预览包。导入文件不含关注、密钥、选曲历史或预设排行。滚动、关注、选期与对比均在应用内操作。
+- 同一批记录覆盖 76 位频道艺人的频道指标、73 位艺人的每月听众和关注者、62 位艺人的原创 MV 总量。数据分批到达，各个日期的可用人数不同。图中名次只反映当期有数据的目录成员，不能当作全平台榜。
+- 实测旧的听众 JSON 地址返回 HTTP 302，落点是 HTML 首页。Android 已切到[来源当前发布的 JSON](https://kunesj.github.io/holo-spotify-stats/stats.json)。按 Spotify ID、指标、日期和数值比较两次下载，目录中 73 个匹配 ID 的 24,811 条听众和 24,579 条关注者记录完全相同。最后观测日为 2026-12-24。[维护者](https://kunesj.github.io/holo-spotify-stats/)已预告会停止采集，已存历史仍然可用。
+- 切换地址后再次运行 Rust 联网测试，读取到 30 次订阅及播放观测、73 条听众序列、46 条可见日程、19 条官方发行记录和 219 条榜站目录记录。星街すいせい的 46 个原创 MV 合计 603,843,398 次播放。实时日程会变化，测试使用当时的响应。
+- 模拟器到公开站点的直连受云环境限制。使用主机联网和设备缓存分别验证，未移除 TLS 验证，未将观测数据打进 APK。没有使用个人 Holodex 密钥或测试受限账号。外部播放仅验证系统跳转请求，未播放、下载或提取音频。
+
+### 自动化检查
+
+| 范围 | 结果与边界 |
+|---|---|
+| Rust 1.91.1 | `cargo fmt --all --check` 与 Clippy 全目标零警告，25 项数据测试、23 项会话测试通过。另 1 项依赖真实网络的测试单独运行并通过 |
+| TypeScript 和 Rust | Node 24.22.3、TypeScript 5.9.3，`VTUBER_PUBLIC_CACHE` 模式 104 项通过。40 项固定输入和 14 项公开数据分别检查单人趋势与榜单，额外 28 项固定输入和 14 项实采数据按双方 TypeScript 观测的日期交集核对双人趋势。另 8 项覆盖缓存过期、直播场次和时长、UTC 日期、作品去重与分类 |
+| Scripting 回归 | 仓库 `tests/*.cjs` 的 112 项测试通过。没有改动脚本或使用 iOS 设备验证 |
+| 时区切换 | 在 `Asia/Tokyo`、`America/Los_Angeles`、`Pacific/Kiritimati` 三个主机时区分别重跑上面 48 项 Rust 和 104 项对照测试，结果相同 |
+| Android 主机 | 3 项 Kotlin 桥接与 29 项 Compose / Robolectric 测试通过，包含 320 dp 小屏、1.6 倍字号、双倍字号下日期与名次分行、对比人数与指标完整性、多种无数据状态、共同观测、榜期选择与外链限制。Android Lint 报告无问题 |
+| 设备测试 | Android 8.0 上用同源 debug 和 AndroidJUnitRunner 运行 4 项，指定 `publicCache=true`，没有跳过真实缓存分支。测试用拦截器核对 YouTube 和 YouTube Music 的 HTTPS 地址、视频 ID 和 `ACTION_VIEW`，没有打开媒体 |
+| 无障碍 | 在 320 dp 屏幕实测 1.6 倍、2 倍字号和分行布局。在 Android 9 用 UI Automator 检查双人趋势的两个人名、日期、数值、差值和前后切换语义。该屏 18 个已启用的可点击节点，宽高均至少为 90 px（300 dpi 下的 48 dp）。未做真人 TalkBack 听读评估 |
+| 第三方声明 | 从锁定的两套 Android Rust 依赖树重建许可清单，121 个依赖包、75 个不同的声明文件。与源码及 APK 的 `assets/third-party.txt` 逐字节相同 |
+
+### 安装包和升级检查
+
+| 项目 | 结果 |
+|---|---|
+| 工具链 | Gradle Wrapper 8.11.1、JDK 17.0.21.1、AGP 8.9.2、Kotlin 2.1.21、Compose BOM 2025.05.01、SDK 35、Build Tools 35.0.0、NDK 28.2.13676358 |
+| 构建 | `:app:clean :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug :app:assemblePreview` 在已准备依赖的环境离线完成。AGP 提示 SDK 元数据 XML 版本差异，资源处理与构建均成功 |
+| 安装包 | `VTuber-Now-Music-0.2.0-preview.apk`，13,333,762 字节，`versionCode=3`，最低 API 26、目标 API 35。R8 压缩，关闭调试 |
+| APK SHA-256 | `6120856187812acb6024c355cf5bd1fe0f18516d7780fcac777c682962405acf` |
+| 签名 | `apksigner verify --verbose --print-certs` 通过，签名方案 v2。使用现有 Android Debug 证书，供预览测试，尚无生产签名。证书 SHA-256 为 `89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239` |
+| 兼容性 | `arm64-v8a` 和 `x86_64` 各含 Rust 核心及 AndroidX 图形库，全部 ELF LOAD 段对齐为 16,384 字节。`zipalign -c -P 16 4` 通过。两套核心库都含新听众数据文件地址，均不含旧域名 |
+| 上一版 | [公开 0.1.1](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) 原包 SHA-256 为 `0d75e7fb08479d3f49a37b2c62bf2fe5832d04814c0a71814dd9278edf0467ee`。传入前后两包运行 `tools/verify-apk.sh`，应用 ID、证书和 2 → 3 通过。交换参数时拒绝 3 → 2 |
+
+### 应用入口和模拟器范围
+
+所有设备均使用 Android SDK 官方模拟器，通过 `MAIN` / `LAUNCHER` 进入 `dev.roy.vtuber/.MainActivity`。每次核对安装包时，从系统的 `pm path` 找到安装后的 APK，使用 `adb pull` 拉回后与本页列出的文件逐字节比较。四台模拟器上的五次回读（含两种 Android 15 ABI）全部匹配。调试用 APK 仅用于准备缓存与执行 AndroidJUnitRunner。
+
+| 设备 | 覆盖内容 |
+|---|---|
+| Android 8.0 · API 26 · `OSR1.180418.004` | 480 × 960、240 dpi、x86_64，最小支持版本。320 dp 窄屏上查看最新日期、近期覆盖、日期选择器、同日比较和榜单定位。分别检查标准、1.6 倍及 2 倍字体，完成后恢复原值 |
+| Android 8.0 · API 26 · `OSR1.180418.004` | 1200 × 900、240 dpi、x86_64。单独使用空白系统数据分区，确认此前未安装目标包。全新安装，不导入缓存，验证加载、失败、重试、侧栏、空关注和内置目录 |
+| Android 9 · API 28 · `PSR1.180720.012` | 720 × 1560、300 dpi、x86_64。新建独立模拟器，导入公开数据后覆盖为公开的 0.1.1 包，在旧版界面关注三人，直接升级 0.2.0。首次安装时间和应用 UID 未变，关注仍可用于两张榜。停止应用进程并重启后，关注和最近选曲都在。逐页回归见[截图](verification/0.2.0/README.md) |
+| Android 15 · API 35 · `AE3A.240806.043` | 720 × 1560、300 dpi。使用 `adb install -r --abi` 分别指定 `x86_64` 和 `arm64-v8a`，核验 `primaryCpuAbi`、前台页面及加载的历史记录。ARM64 通过 `libndk_translation.so` 执行，切到深色后能看到完整的缓存曲线，已恢复系统原先的浅色设置 |
+
+Android 15 使用 [16 KB 系统映像](https://developer.android.com/guide/practices/page-sizes)。`getconf PAGE_SIZE` 报告 16384，x86_64 内核的 `KernelPageSize` 仍为 4 kB。上述检查覆盖 APK、ELF、模拟的 16 KB 用户空间和原生桥接，尚未在 ARM64 真机或 16 KB 内核上测试。
+
+云端没有 KVM 加速。模拟器启动时出现过 System UI 无响应，选择等待后继续。Android 15 的系统进程在测试期间多次无响应，系统媒体服务进程有一条终止记录。核查到的应用进程在打开 ARM64 榜单及切换深浅色后仍为同一个 PID，所查日志中未见该应用崩溃。运行完 `adb emu kill` 后，Android 15 模拟器宿主进程以 139 退出。以上结果只用于验证功能和兼容性，无法说明真机性能或稳定性。
+
+### 操作回归
+
+- 频道播放全榜筛选后保留第 1、2、5 名。对比在 2026-12-23 截止，双方有 28 个共同日期。对照两份源序列，12 月 23 日的总量差为 −698,360,130，从 11 月 26 日算起的增量差为 −12,067,422。定位 12 月 22 日第 2 名后，可回到最新一期，也可以跨月选 11 月 29 日。
+- 每月听众近 30 天有 10 个可回放日期，个人趋势另含基准日。连续回放从 11 月 27 日走到 12 月 24 日，10 期日期、首位艺人数值和第 5 名变化与公开缓存一致，结束后停在最新一期。对比的 11 次共同观测中，12 月 24 日总量差为 444,963，增量差为 147,811。选到上一条观测，确认 12 月 21 日的当日榜和趋势均显示 934,579。用代称搜索两位艺人后，切换到订阅数，确认能从 Music 回到 Now 并选中 12 月 25 日第 3 名。
+- 原创 MV 总量与月听众、关注者各使用独立的记录。在作品页检查原创、翻唱、歌回、全部及分页。选择第 2 页一首作品，打开并收起播放选项，切换页面后关闭选曲栏。在进程重启后验证关注和最近选曲。
+
+### 从提交重新构建
+
+在单独的工作目录从[代码提交 d0d3b57](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/d0d3b57014be31f147daff8e39a9db13667233a8/android)的 Git 归档解压源码，复用相同的 Android 工具链、离线依赖和现有测试签名。比较 APK 内每个路径对应的未压缩内容、签名块前后的字节、签名方案及证书。Android Gradle 插件默认将[加密的 SDK 依赖信息](https://developer.android.com/build/dependencies#dependency-info-play-console)写进签名块。本次重建的 116 个文件内容相同，签名块前后的字节相同，APK v2 签名者块相同。两次打包的差异仅出现在 `0x504b4453`，该项的 5,154 字节各自与对应构建的 `sdkDependencyData.pb` 完全相同。因此整包 SHA-256 不同。安装前应以收到的那份 APK 对应的校验文件为准。
+
+还可以在相同的 SDK / NDK 环境用下列命令核对两份相同版本构建的内容。两次验签都应成功。比较内容不能替代证书核验。
+
+```bash
+./tools/verify-apk.sh "$FIRST_APK"
+./tools/verify-apk.sh "$SECOND_APK"
+python3 - "$FIRST_APK" "$SECOND_APK" <<'PY'
+from hashlib import sha256
+from sys import argv
+from zipfile import ZipFile
+
+def entries(path):
+    with ZipFile(path) as apk:
+        if len(apk.namelist()) != len(set(apk.namelist())):
+            raise SystemExit("Duplicate APK entry")
+        return {name: sha256(apk.read(name)).digest() for name in apk.namelist()}
+
+a, b = map(entries, argv[1:])
+if a != b:
+    raise SystemExit("Different APK contents")
+print(len(a), "matching entries")
+PY
+```
+
+### 复测 0.2.0
+
+下方的[编译、对照、模拟器与公开缓存命令](#复现)同样适用本分支。对照时设置 `VTUBER_PUBLIC_CACHE` 才会运行公开数据分支。`publicCache=true` 只传给准备好真实缓存的模拟器。可以用自有的同一测试签名依次构建两版，或在已有仓库预览版的设备上使用与它同签名的新包。请勿在有个人记录的设备上运行导入脚本。
+
+1. 先在旧版手动关注三位具有两种指标的艺人。记录 `adb shell dumpsys package dev.roy.vtuber` 的 `firstInstallTime` 和应用 UID。用 `./tools/verify-apk.sh "$APK" "$OLDER_APK"` 检查两包，运行 `adb install -r "$APK"`，再核对时间、UID 和已关注名单。
+2. 从最新一期点近期人数提示，或点日期选一条人较全的记录。确认只看关注后保留全榜的名次、增量和进度。切换至另一张榜，确认不会带入筛选。
+3. 在详情选择另一位艺人，核对两个原始序列的日期交集。先看总量差，再算各自相对第一个共同日期的增量并相减。点前一条观测再打开当日全榜。查看的日期应相同，名次对应当日的全榜总量。榜单的 7 天或 30 天增量基准可能与趋势图首日不同。
+4. 在 Music 比较不同指标，进入原创、翻唱、歌回和全部。翻到下一页后点作品，收起选项、切换页面、关闭底栏。复查最近选曲。外部 Intent 的验证由 AndroidJUnitRunner 拦截完成。
+
+每次公开数据采集的时间不同，具体姓名、日期、数值和排序都可能变化。说明中的数值示例与[截图](verification/0.2.0/README.md)使用同一批缓存。
+
+---
+
+# Android · 0.1.1-preview（历史）
 
 <a id="preview-011"></a>
 ## 0.1.0 → 0.1.1 覆盖升级
