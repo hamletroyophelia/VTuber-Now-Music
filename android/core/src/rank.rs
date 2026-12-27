@@ -1,6 +1,6 @@
 //! Ranking, animation planning and trend geometry. Android only renders this result.
 use crate::model::*;
-use chrono::Days;
+use chrono::{Datelike, Days};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -64,6 +64,21 @@ pub struct Coverage {
     pub day: Day,
     pub count: usize,
     pub latest: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CalendarDay {
+    pub date: Day,
+    pub observed: usize,
+    pub pending: usize,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Calendar {
+    pub month: String,
+    pub previous: Option<Day>,
+    pub next: Option<Day>,
+    pub days: Vec<CalendarDay>,
 }
 fn sample(days: &[Day]) -> Vec<Day> {
     const STEPS: usize = 30;
@@ -206,6 +221,37 @@ impl Timeline {
             day,
             count,
             latest,
+        })
+    }
+    /// Only expose the requested month. The entries and navigation targets
+    /// are actual dates from the filtered timeline, with no timezone shift.
+    pub fn calendar(&self, anchor: Day) -> Option<Calendar> {
+        let month = |day: Day| (day.year(), day.month());
+        let first = self.days.partition_point(|&day| month(day) < month(anchor));
+        let after = self
+            .days
+            .partition_point(|&day| month(day) <= month(anchor));
+        if first == after {
+            return None;
+        }
+        let days = self.days[first..after]
+            .iter()
+            .rev()
+            .map(|&date| {
+                let rows = &self.data[&date];
+                let pending = rows.iter().filter(|r| r.pending).count();
+                CalendarDay {
+                    date,
+                    observed: rows.len() - pending,
+                    pending,
+                }
+            })
+            .collect();
+        Some(Calendar {
+            month: anchor.format("%Y-%m").to_string(),
+            previous: first.checked_sub(1).map(|i| self.days[i]),
+            next: self.days.get(after).copied(),
+            days,
         })
     }
     pub fn step(&self, filter: &mut Filter, offset: i32) {

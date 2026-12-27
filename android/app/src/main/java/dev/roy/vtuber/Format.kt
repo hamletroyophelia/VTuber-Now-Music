@@ -62,14 +62,19 @@ fun youtube(video: String, start: Int = 0, music: Boolean = false): String {
 }
 fun thumbnail(video: String) = "https://i.ytimg.com/vi/$video/mqdefault.jpg"
 
+internal const val STATS_HOME = "https://kunesj.github.io/holo-spotify-stats/"
+internal const val STATS_NOTICE = "来源已预告将停止采集，历史记录仍可查看。"
+internal fun isAudience(metric: String) = metric == "listeners" || metric == "followers"
+
 private val allowedHosts = setOf(
     "www.youtube.com", "music.youtube.com", "open.spotify.com", "hololive.hololivepro.com",
     "holodex.net", "docs.holodex.net", "vtuber.lunaety.com", "digitalcreators.jp",
-    "holo-spotify-stats.jirikunes.eu", "schedule.hololive.tv", "github.com",
+    "schedule.hololive.tv", "github.com",
 )
 fun Context.openSite(url: String) {
     val uri = url.toUri()
-    if (uri.scheme != "https" || uri.host !in allowedHosts || uri.userInfo != null || uri.port != -1) return
+    if (uri.scheme != "https" || (uri.host !in allowedHosts && url != STATS_HOME)
+        || uri.userInfo != null || uri.port != -1) return
     try {
         startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
     } catch (_: ActivityNotFoundException) {

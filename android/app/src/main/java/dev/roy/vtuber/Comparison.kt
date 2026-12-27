@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
@@ -31,25 +30,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-internal fun CompareButton(d: Detail, send: Send) {
-    val compact = LocalDensity.current.fontScale > 1.35f
+internal fun CompareButton(d: Detail, send: Send, standalone: Boolean) {
     val title = if (d.peer == null) "选择对比艺人" else "更换对比艺人"
     FilledTonalButton(onClick = { send("compareSearch", "") },
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = palette.primaryContainer, contentColor = palette.onPrimaryContainer),
         contentPadding = PaddingValues(horizontal = 10.dp),
-        modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).testTag("compare-open")
+        modifier = (if (standalone) Modifier.fillMaxWidth() else Modifier)
+            .heightIn(min = 48.dp).widthIn(min = 48.dp).testTag("compare-open")
             .semantics { contentDescription = title }) {
         Glyph("compare", Modifier.size(19.dp))
-        if (!compact) {
-            Spacer(Modifier.width(4.dp))
-            Text(if (d.peer == null) "对比" else "更换", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        }
+        Spacer(Modifier.width(4.dp))
+        Text(if (standalone) title else if (d.peer == null) "对比" else "更换",
+            fontWeight = FontWeight.Bold, fontSize = 13.sp)
     }
 }
 
-/** Search is scoped to this sheet. No HTTP request is made while typing. */
+/** Filter locally. Only artist artwork can load while browsing results. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ComparisonSheet(
@@ -161,7 +159,11 @@ internal fun ComparisonValues(d: Detail, dot: Dot) {
     ComparisonRow(d.artist, if (d.relative) signed(dot.delta, false) else exact(dot.value), primary = true)
     ComparisonRow(d.peer ?: return, if (d.relative) signed(peer.delta, false) else exact(peer.value), primary = false)
     val difference = signed(peer.difference, false)
-    Text((if (d.relative) "增减差" else "总量差") + "（上方 − 下方） " + difference,
-        color = muted, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 18.sp,
-        modifier = Modifier.padding(top = 5.dp).testTag("chart-difference"))
+    FlowRow(Modifier.fillMaxWidth().padding(top = 5.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(dot.date, color = muted, fontSize = 12.sp, lineHeight = 18.sp,
+            modifier = Modifier.padding(end = 7.dp).testTag("comparison-date"))
+        Text((if (d.relative) "增减差" else "总量差") + "（上方 − 下方） " + difference,
+            color = muted, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 18.sp,
+            modifier = Modifier.testTag("chart-difference"))
+    }
 }

@@ -105,14 +105,14 @@ class AppEntryTest {
         rule.waitUntil(60_000) {
             rule.onAllNodes(hasContentDescription("下一期") and isNotEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
-        rule.onNodeWithTag("rank-1").performClick()
+        rule.onNodeWithTag("rank-1").performScrollTo().performClick()
         awaitTag("trend-plot")
         rule.onNodeWithTag("chart-value").assertIsDisplayed()
         rule.onNodeWithContentDescription("上一条观测").performScrollTo().performClick()
         rule.onNodeWithTag("nav-music").performClick()
         awaitTag("choice-listeners")
         awaitTag("rank-1")
-        rule.onNodeWithTag("rank-1").performClick()
+        rule.onNodeWithTag("rank-1").performScrollTo().performClick()
         awaitTag("trend-plot")
         rule.onNodeWithTag("trend-listeners").assertIsSelected()
         rule.onNodeWithTag("choice-songs").performClick()
@@ -169,7 +169,13 @@ class AppEntryTest {
         rule.onNode(hasText(previous, substring = true) and hasAnyAncestor(hasTestTag("board-spotlight")))
             .assertIsDisplayed()
         rule.onNodeWithText("回到最新").performClick()
-        awaitTag("board-day")
+        awaitTag("calendar-open")
+        val date = rule.onNodeWithTag("board-day", useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsProperties.Text].single().text.replace('.', '-')
+        rule.onNodeWithTag("calendar-open").performClick()
+        awaitTag("calendar-$date")
+        rule.onNodeWithTag("calendar-$date").assertIsSelected().performClick()
+        rule.waitUntil(60_000) { rule.onAllNodesWithTag("calendar-sheet").fetchSemanticsNodes().isEmpty() }
         rule.onNodeWithTag("choice-subs").performClick()
         rule.waitUntil(60_000) {
             rule.onAllNodes(hasTestTag("choice-subs") and isSelected()).fetchSemanticsNodes().isNotEmpty()

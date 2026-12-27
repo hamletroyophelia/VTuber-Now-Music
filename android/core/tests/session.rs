@@ -538,6 +538,32 @@ fn pair_setup(path: &Path) -> Engine<Reject> {
 }
 
 #[test]
+fn audience_redirect_preserves_cached_date_and_paired_values() {
+    struct Relocated;
+    impl Transport for Relocated {
+        fn request(&self, url: &str, key: Option<&str>, body: Option<&str>) -> Result<String> {
+            assert_eq!(url, AUDIENCE);
+            assert_eq!((key, body), (None, None));
+            Err(Problem::Http(302))
+        }
+    }
+    let tmp = Scratch::new();
+    drop(pair_setup(&tmp.0));
+    let e = Engine::new(&tmp.0, Relocated, NOW);
+    dispatch(&e, json!({"cmd":"tab","value":"music"}));
+    e.dispatch(Action::Artist { id: ID.into() }, NOW);
+    let before = dispatch(&e, json!({"cmd":"compare","value":OTHER}));
+    let epoch = e.dispatch(Action::Refresh, NOW)["epoch"].as_u64().unwrap();
+    assert!(e.work(epoch, NOW));
+    let after = e.dispatch(Action::View, NOW);
+    assert_eq!(after["message"], Problem::Http(302).message());
+    assert_eq!(after["detail"]["trend"], before["detail"]["trend"]);
+    let last = &after["detail"]["trend"]["points"][1];
+    assert_eq!(last["date"], today(NOW).to_string());
+    assert_eq!(last["peer"]["difference"], 18);
+}
+
+#[test]
 fn following_is_a_view_on_the_whole_rank_and_is_independent_per_tab() {
     let tmp = Scratch::new();
     let e = pair_setup(&tmp.0);
@@ -666,6 +692,10 @@ fn shared_cursor_and_cross_tab_drilldown_reach_the_exact_baseline_day() {
     assert_eq!(board["rows"][0]["total"], 99);
     assert_eq!(board["spotlight"], ID);
     assert_eq!(board["query"], "");
+    e.dispatch(Action::Artist { id: OTHER.into() }, NOW);
+    let browse = e.dispatch(Action::Back, NOW);
+    assert_eq!(browse["day"], board["day"]);
+    assert!(browse["spotlight"].is_null());
     let latest = e.dispatch(Action::Latest, NOW);
     assert_eq!(latest["day"], today(NOW).to_string());
     assert!(latest["spotlight"].is_null());
@@ -760,4 +790,43 @@ fn sparse_day_shortcut_keeps_follows_and_search_and_has_a_round_trip() {
     assert_eq!(latest["day"], initial["day"]);
     assert_eq!(latest["following"], true);
     assert_eq!(latest["rows"], json!([]));
+}
+
+#[test]
+fn calendar_browses_only_observed_months_and_seeks_by_date() {
+    let tmp = Scratch::new();
+    setup(&tmp.0);
+    let engine = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    engine.dispatch(Action::Range, NOW);
+    let replay = engine.dispatch(Action::Toggle, NOW);
+    assert_eq!(replay["playing"], true);
+    let at = today(NOW);
+    let page = dispatch(&engine, json!({"cmd":"calendar","value":at}));
+    let january = &page["calendar"];
+    assert_eq!(page["playing"], false);
+    assert_eq!(page["day"], replay["day"]);
+    assert_eq!(january["month"], "2025-01");
+    assert_eq!(january["days"].as_array().unwrap().len(), 4);
+    assert_eq!(
+        january["days"][0],
+        json!({"date":at,"observed":1,"pending":0})
+    );
+    assert!(january["next"].is_null());
+    let dec = dispatch(
+        &engine,
+        json!({"cmd":"calendar","value":january["previous"]}),
+    );
+    assert_eq!(dec["calendar"]["month"], "2024-12");
+    assert_eq!(dec["calendar"]["next"], today(NOW - 9 * DAY).to_string());
+    let cancel = dispatch(&engine, json!({"cmd":"calendar"}));
+    assert!(cancel["calendar"].is_null());
+    assert_eq!(cancel["day"], replay["day"]);
+    dispatch(&engine, json!({"cmd":"calendar","value":at}));
+    let date = today(NOW - DAY);
+    let seek = dispatch(&engine, json!({"cmd":"seekDay","value":date}));
+    assert!(seek["calendar"].is_null());
+    assert_eq!(seek["day"], date.to_string());
+    dispatch(&engine, json!({"cmd":"calendar","value":date}));
+    let music = dispatch(&engine, json!({"cmd":"tab","value":"music"}));
+    assert!(music["calendar"].is_null());
 }

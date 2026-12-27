@@ -170,6 +170,9 @@ fun SourceSheet(ui: Ui, send: Send, dismiss: () -> Unit) {
             Text("公开元数据", fontWeight = FontWeight.Bold)
             Text("频道历史来自 DigitalCreators。听众与关注者来自 Hololive Spotify Stats。原创曲及演出来自 VTUBER CHART LOG。发行和日程来自 hololive 官方网站。",
                 style = MaterialTheme.typography.bodyMedium, color = muted)
+            Text("每月听众和关注者按观测日期显示。$STATS_NOTICE",
+                style = MaterialTheme.typography.bodySmall, color = muted)
+            TextButton(onClick = { context.openSite(STATS_HOME) }) { Text("查看听众数据来源与公告") }
             Text("本应用由社区独立开发，与艺人、所属团体及 Holodex 无官方关联。所有权利归原权利人。",
                 style = MaterialTheme.typography.bodySmall, color = muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

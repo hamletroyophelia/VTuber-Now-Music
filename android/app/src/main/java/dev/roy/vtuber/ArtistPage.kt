@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -32,41 +34,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: () -> Unit) {
+fun ArtistPage(ui: Ui, d: Detail, list: LazyListState, send: Send, pick: (Track) -> Unit, sources: () -> Unit) {
     val context = LocalContext.current
     val a = d.artist
-    val list = rememberLazyListState()
     val hasNotice = ui.message != null || ui.warning || ui.partial
-    LaunchedEffect(d.panel, d.peer?.id) {
-        // Put the metric and both values in view together, even on short screens.
+    val section = d.panel + ":" + d.peer?.id.orEmpty()
+    var shown by rememberSaveable(a.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(section) {
+        // Let a restored screen retain its scroll position. A new comparison
+        // brings the metric and both values into view, even on short screens.
+        if (shown == section) return@LaunchedEffect
         val compare = d.panel == "trend" && d.peer != null
         list.scrollToItem(if (compare) { if (hasNotice) 3 else 2 } else 0)
+        shown = section
     }
     val tabs = listOf("trend" to "趋势", "songs" to "歌曲", "releases" to "发行")
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("detail-list"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        item(key = "artist") {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp)).background(
-                    Brush.linearGradient(listOf(lerp(card, personColor(a), .19f), card))
-                ).padding(horizontal = 15.dp, vertical = 8.dp)) {
-                Box(Modifier.clip(CircleShape).background(card).padding(3.dp)) { Portrait(a, 52.dp) }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(a.name, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 25.sp,
-                        color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() })
-                    if (a.name != a.alias && a.alias.isNotBlank()) {
-                        Text(a.alias, color = muted, fontSize = 13.sp, maxLines = 2, lineHeight = 18.sp)
-                    }
-                }
-                if (d.panel == "trend") {
-                    Spacer(Modifier.width(6.dp))
-                    CompareButton(d, send)
-                }
-            }
-        }
+        item(key = "artist") { ArtistHeader(d, send) }
         item(key = "panel") { Selector(tabs, d.panel) { send("panel", it) } }
         if (hasNotice) item { Notice(ui, send) }
         when (d.panel) {
@@ -88,7 +74,7 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
                         Text(source, color = muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                         val note = when {
                             d.metric == "originals" -> "从首次完整采集起按日记录，不补算采集前的播放历史。"
-                            d.trend.points.any { it.gap } -> "圆点为实际观测，虚线跨越缺失日期。可拖动查看各日数值。"
+                            d.peer == null && d.trend.points.any { it.gap } -> "圆点为实际观测，虚线跨越缺失日期。可拖动查看各日数值。"
                             d.metric == "listeners" -> "每月听众为各观测日的月听众快照。"
                             else -> "拖动图表或使用左右按钮逐日查看。"
                         }
@@ -96,6 +82,8 @@ fun ArtistPage(ui: Ui, d: Detail, send: Send, pick: (Track) -> Unit, sources: ()
                             "仅比较双方都有记录的日期，增减以首个共同日期为准。圆点和方块共用同一刻度，虚线跨越缺测日期。",
                             color = muted, style = MaterialTheme.typography.bodySmall)
                         Text(note, color = muted, style = MaterialTheme.typography.bodySmall)
+                        if (isAudience(d.metric)) Text(STATS_NOTICE, color = muted,
+                            style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -173,6 +161,44 @@ private fun MetricChips(keys: List<String>, selected: String, choose: (String) -
                 label = { Text(metricNames.getValue(key)) }, shape = CircleShape,
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = accent, selectedLabelColor = palette.onPrimary),
                 modifier = Modifier.testTag("trend-$key"))
+        }
+    }
+}
+
+@Composable
+private fun ArtistHeader(d: Detail, send: Send) {
+    val artist = d.artist
+    BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(
+        Brush.linearGradient(listOf(lerp(card, personColor(artist), .19f), card))
+    )) {
+        val scale = LocalDensity.current.fontScale
+        val compare = d.panel == "trend"
+        val narrow = compare && maxWidth < 325.dp * scale
+        val separate = compare && maxWidth < 268.dp * scale
+        Column(Modifier.padding(horizontal = if (narrow) 11.dp else 15.dp, vertical = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.clip(CircleShape).background(card).padding(3.dp)) {
+                    Portrait(artist, if (narrow) 44.dp else 52.dp)
+                }
+                Spacer(Modifier.width(if (narrow) 9.dp else 14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(artist.name, fontWeight = FontWeight.Bold, fontSize = if (narrow) 18.sp else 20.sp,
+                        lineHeight = if (narrow) 22.sp else 25.sp, color = ink, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                    if (artist.name != artist.alias && artist.alias.isNotBlank()) {
+                        Text(artist.alias, color = muted, fontSize = if (narrow) 12.sp else 13.sp,
+                            maxLines = 2, lineHeight = 18.sp, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (compare && !separate) {
+                    Spacer(Modifier.width(6.dp))
+                    CompareButton(d, send, standalone = false)
+                }
+            }
+            if (separate) {
+                Spacer(Modifier.height(6.dp))
+                CompareButton(d, send, standalone = true)
+            }
         }
     }
 }

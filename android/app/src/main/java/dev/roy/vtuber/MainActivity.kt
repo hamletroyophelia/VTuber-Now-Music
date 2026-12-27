@@ -14,7 +14,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -97,6 +99,7 @@ fun VTuberApp(ui: Ui, send: Send) {
     val musicState = rememberLazyListState()
     val liveState = rememberLazyListState()
     val libraryState = rememberLazyListState()
+    val artistState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var recent by rememberSaveable { mutableStateOf(false) }
     var lastQuery by remember { mutableStateOf(ui.query) }
@@ -123,13 +126,14 @@ fun VTuberApp(ui: Ui, send: Send) {
     }
     val back = {
         when {
+            ui.calendar != null -> send("calendar")
             ui.detail?.picker != null -> send("compareSearch")
             ui.detail != null -> send("back")
             searching -> { searching = false; send("query", "") }
             else -> send("tab", "now")
         }
     }
-    BackHandler(enabled = ui.detail != null || searching || ui.tab != "now", onBack = back)
+    BackHandler(enabled = ui.calendar != null || ui.detail != null || searching || ui.tab != "now", onBack = back)
     fun navigate(key: String) {
         if (key != ui.tab || ui.detail != null) {
             searching = false
@@ -152,6 +156,7 @@ fun VTuberApp(ui: Ui, send: Send) {
     if (showSources) SourceSheet(ui, send) { showSources = false }
     if (showTrack && selection != null) TrackSheet(selection, ui.canPrevious, ui.canNext, send) { showTrack = false }
     if (ui.detail?.picker != null) ComparisonSheet(ui.detail, ui.detail.picker, ui.favorites, send)
+    if (ui.calendar != null) CalendarSheet(ui, ui.calendar, send)
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.surface)) {
         val rail = maxWidth >= 700.dp
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
@@ -189,7 +194,7 @@ fun VTuberApp(ui: Ui, send: Send) {
             ) { inset ->
                 Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().imePadding()) {
-                        Header(ui, send, searching, back, ::openSources) {
+                        Header(ui, send, searching, artistState, back, ::openSources) {
                             searching = !searching
                             if (searching && ui.tab == "library") recent = false
                             send("pause")
@@ -216,7 +221,7 @@ fun VTuberApp(ui: Ui, send: Send) {
                         ArtistTransition(ui) { page ->
                             val detail = page.detail
                             when {
-                                detail != null -> ArtistPage(page, detail, send, ::pick, ::openSources)
+                                detail != null -> ArtistPage(page, detail, artistState, send, ::pick, ::openSources)
                                 page.tab == "live" -> LivePage(page, liveState, send, ::openSources)
                                 page.tab == "library" -> LibraryPage(page, libraryState, send, ::pick, recent) {
                                     recent = it
@@ -243,7 +248,10 @@ private fun BrandMark() {
 }
 
 @Composable
-private fun Header(ui: Ui, send: Send, searching: Boolean, back: () -> Unit, sources: () -> Unit, search: () -> Unit) {
+private fun Header(
+    ui: Ui, send: Send, searching: Boolean, artistState: LazyListState,
+    back: () -> Unit, sources: () -> Unit, search: () -> Unit
+) {
     val d = ui.detail
     Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = if (d == null) 17.dp else 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
@@ -265,12 +273,22 @@ private fun Header(ui: Ui, send: Send, searching: Boolean, back: () -> Unit, sou
                 if (searching) "退出搜索" else "搜索艺人", action = search)
         } else {
             ActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", action = back)
-            Text(when (d.panel) {
+            val title = when (d.panel) {
                 "trend" -> if (d.peer != null) "同日对比" else "个人趋势"
                 "songs" -> "艺人歌曲"
                 else -> "官方发行"
-            },
-                fontWeight = FontWeight.Bold, fontSize = 19.sp, modifier = Modifier.weight(1f).semantics { heading() })
+            }
+            val collapsed by remember(artistState) { derivedStateOf { artistState.firstVisibleItemIndex > 0 } }
+            val scope = rememberCoroutineScope()
+            val target = if (!collapsed) Modifier else Modifier.clip(RoundedCornerShape(12.dp))
+                .clickable(onClickLabel = "回到艺人信息") { scope.launch { artistState.animateScrollToItem(0) } }
+            Column(Modifier.weight(1f).heightIn(min = 48.dp).then(target).semantics { heading() },
+                verticalArrangement = Arrangement.Center) {
+                Text(title, fontWeight = FontWeight.Bold, lineHeight = 22.sp,
+                    fontSize = if (LocalDensity.current.fontScale > 1.35f) 17.sp else 19.sp)
+                if (collapsed) Text(d.artist.name, color = muted, fontSize = 12.sp, lineHeight = 16.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("header-artist"))
+            }
             val followed = d.artist.id in ui.favorites
             ActionIcon(if (followed) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 if (followed) "取消关注" else "关注艺人", tint = if (followed) accent else ink) { send("star", d.artist.id) }

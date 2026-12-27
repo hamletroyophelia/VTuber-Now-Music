@@ -69,18 +69,19 @@ class ComposeTest {
     @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
     @Test fun narrowMusicBoardFitsTitlePeriodAndDate() {
         show(board.copy(tab = "music", metric = "listeners", index = 2, period = 30))
-        assertIntactLine(rule.onNodeWithText("30 天变化", substring = true))
-        assertIntactLine(rule.onNodeWithTag("board-day"))
+        assertIntactLine(rule.onNodeWithText("30 天变化", substring = true, useUnmergedTree = true))
+        assertIntactLine(rule.onNodeWithTag("board-day", useUnmergedTree = true))
         assertIntactLine(rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
         rule.onNodeWithTag("race").performClick()
         assertEquals("toggle", commands.single().first)
+        rule.onNodeWithTag("audience-notice").performScrollTo().assertTextEquals(STATS_NOTICE)
     }
 
     @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
     @Test fun narrowBoardWithLargeTypeKeepsDateAndPlaybackUsable() {
         show(board.copy(playing = true), 1.6f)
-        assertIntactLine(rule.onNodeWithText("7 天变化", substring = true))
-        assertIntactLine(rule.onNodeWithTag("board-day"))
+        assertIntactLine(rule.onNodeWithText("7 天变化", substring = true, useUnmergedTree = true))
+        assertIntactLine(rule.onNodeWithTag("board-day", useUnmergedTree = true))
         assertIntactLine(rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
         rule.onNodeWithContentDescription("暂停排行回放").performClick()
         rule.onNodeWithContentDescription("下一期").performClick()
@@ -111,6 +112,30 @@ class ComposeTest {
         }
     }
 
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun calendarSelectsARealDayAndLabelsCarryovers() {
+        val feb = RankCalendar("2026-02", "2025-12-31", null, listOf(
+            CalendarDay("2026-02-10", 1, 3), CalendarDay("2026-02-08", 4, 0)))
+        var state by mutableStateOf(board.copy(tab = "music", metric = "originals"))
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.6f)) {
+                VTuberTheme(true) { VTuberApp(state, send) }
+            }
+        }
+        rule.onNodeWithTag("calendar-open").performClick()
+        rule.runOnIdle { state = state.copy(calendar = feb) }
+        rule.onNodeWithTag("calendar-month").assertTextEquals("2026-02")
+        rule.onNodeWithTag("calendar-2026-02-10").assertIsSelected()
+            .assert(hasText("全榜实测 1 人 · 沿用昨日 3 人")).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("calendar-2026-02-09").assertDoesNotExist()
+        rule.onNodeWithContentDescription("下一个有记录的月份").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("上一个有记录的月份").performClick()
+        rule.onNodeWithTag("calendar-2026-02-08").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("关闭日期选择").performClick()
+        assertEquals(listOf("calendar" to "2026-02-10", "calendar" to "2025-12-31",
+            "seekDay" to "2026-02-08", "calendar" to null), commands)
+    }
+
     @Test fun growthAndMetricButtons() {
         show(board.copy(tab = "music", metric = "listeners", period = 30))
         rule.onNodeWithTag("choice-originals").performClick()
@@ -128,6 +153,19 @@ class ComposeTest {
         rule.onNodeWithTag("race").assertIsNotEnabled()
         rule.onNodeWithText("查看总量").performClick()
         assertEquals("sort" to "total", commands.single())
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun scrollingPastProfileKeepsArtistContextAndOffersReturn() {
+        show(board.copy(detail = detail))
+        rule.onNodeWithTag("header-artist", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithTag("detail-list").performScrollToIndex(3)
+        rule.onNodeWithTag("header-artist", useUnmergedTree = true).assertTextEquals("测试频道").assertIsDisplayed()
+        rule.onNode(hasClickAction() and hasText("测试频道")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("compare-open").assertIsDisplayed()
+        rule.onNodeWithTag("header-artist", useUnmergedTree = true).assertDoesNotExist()
+        assertTrue(commands.isEmpty())
     }
 
     @Test fun plotOffersKeyboardAndTouchAlternatives() {
@@ -158,6 +196,34 @@ class ComposeTest {
         rule.runOnIdle { state = state.copy(day = hint.day, ranked = hint.count, index = 0) }
         link.performScrollTo().assert(hasText("近月最多 · 76 人")).assert(hasText("回到最新")).performClick()
         assertEquals(listOf("seekDay" to hint.day, "latest" to null), commands)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun narrowArtistAndAliasStayTogetherBesideComparison() {
+        val label = Artist("fixture", "星街すいせい", "Hoshimachi Suisei")
+        var scale by mutableStateOf(1f)
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+                VTuberTheme(false) { VTuberApp(board.copy(detail = detail.copy(artist = label)), send) }
+            }
+        }
+        for (size in listOf(1f, 1.6f)) {
+            rule.runOnIdle { scale = size }
+            assertIntactLine(rule.onNodeWithText(label.name))
+            assertIntactLine(rule.onNodeWithText(label.alias))
+            rule.onNodeWithTag("compare-open").assertIsDisplayed()
+        }
+        rule.onNodeWithText("选择对比艺人").performClick()
+        assertEquals("compareSearch" to "", commands.single())
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun firstFollowIsVisibleWithoutScrolling() {
+        show(board.copy(following = true, rows = emptyList(), coverage = Coverage("2026-02-08", 76, 1)))
+        rule.onNodeWithTag("coverage").assertDoesNotExist()
+        rule.onNodeWithTag("following").assert(hasText("尚未关注"))
+        rule.onNodeWithText("去关注艺人").assertIsDisplayed().performClick()
+        assertEquals("tab" to "library", commands.single())
     }
 
     @Test fun followingAndSpotlightKeepGlobalRank() {
@@ -213,6 +279,7 @@ class ComposeTest {
         assertEquals("2026-02-03，较首日增减，测试频道 −36，另一频道 +24，差值 −60",
             plot.fetchSemanticsNode().config[SemanticsProperties.StateDescription])
         plot.performTouchInput { click(centerLeft) }
+        rule.onNodeWithTag("comparison-date").performScrollTo().assertTextEquals("2026-02-03")
         rule.onNodeWithTag("chart-difference").performScrollTo().assertTextEquals("增减差（上方 − 下方） −60")
         rule.onNodeWithContentDescription("上一条观测").performScrollTo().performClick()
         rule.onNodeWithTag("board-at").performScrollTo()
@@ -313,10 +380,13 @@ class ComposeTest {
         rule.runOnIdle {
             for (url in listOf("javascript:alert(1)", "http://www.youtube.com", "https://malicious.example/",
                 "https://www.youtube.com@malicious.example", "https://user@www.youtube.com/",
-                "https://www.youtube.com:999/")) {
+                "https://www.youtube.com:999/", "https://kunesj.github.io/other/",
+                "https://holo-spotify-stats.jirikunes.eu/", STATS_HOME + "?next=example")) {
                 rule.activity.openSite(url)
             }
             assertNull(shadowOf(rule.activity.application).nextStartedActivity)
+            rule.activity.openSite(STATS_HOME)
+            assertEquals(STATS_HOME, shadowOf(rule.activity.application).nextStartedActivity?.dataString)
         }
     }
 

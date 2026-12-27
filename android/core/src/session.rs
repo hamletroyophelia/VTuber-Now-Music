@@ -54,6 +54,7 @@ pub enum Action {
     Step { value: i32 },
     Seek { value: usize },
     SeekDay { value: Day },
+    Calendar { value: Option<Day> },
     Toggle,
     Tick,
     Pause,
@@ -197,6 +198,7 @@ pub struct Session {
     music_filter: Filter,
     query: String,
     spotlight: Option<String>,
+    calendar: Option<Day>,
     detail: Option<Detail>,
     selection: Option<Selection>,
     extra: Extra,
@@ -231,6 +233,7 @@ impl Session {
             }),
             query: String::new(),
             spotlight: None,
+            calendar: None,
             detail: None,
             selection: None,
             extra: Extra::default(),
@@ -717,6 +720,7 @@ impl Session {
                 | Org { .. }
         ) {
             self.spotlight = None;
+            self.calendar = None;
         }
         match cmd {
             View => {}
@@ -815,6 +819,20 @@ impl Session {
                     self.filter_mut().cursor = Some(d)
                 }
             }
+            Calendar { value }
+                if self.detail.is_none()
+                    && matches!(
+                        self.tab,
+                        crate::session::Tab::Now | crate::session::Tab::Music
+                    )
+                    && !self.filter().metric.activity() =>
+            {
+                self.rebuild();
+                if value.is_none_or(|day| self.timeline.data.contains_key(&day)) {
+                    self.stop();
+                    self.calendar = value;
+                }
+            }
             SeekDay { value }
                 if self.detail.is_none()
                     && matches!(
@@ -844,6 +862,10 @@ impl Session {
             }
             Pause => self.stop(),
             Artist { id } if self.store.artist(&id).is_some() => {
+                // The user has resumed browsing. Back should return to the
+                // row they just opened, even after a prior date jump.
+                self.spotlight = None;
+                self.calendar = None;
                 self.rebuild();
                 let f = self.filter();
                 let metric = if f.metric.activity() {
@@ -1140,6 +1162,9 @@ impl Session {
             out["spotlight"] = json!(self.spotlight);
             if self.spotlight.is_none() {
                 out["coverage"] = json!(self.timeline.coverage(f));
+            }
+            if let Some(anchor) = self.calendar {
+                out["calendar"] = json!(self.timeline.calendar(anchor));
             }
             if metric == Metric::Duration {
                 out["missing"] = json!(rank::aggregate(&self.store.activity, f.period)

@@ -79,6 +79,12 @@ data class Detail(
 @Serializable
 data class Coverage(val day: String, val count: Int, val latest: Int)
 @Serializable
+data class CalendarDay(val date: String, val observed: Int, val pending: Int)
+@Serializable
+data class RankCalendar(
+    val month: String, val previous: String? = null, val next: String? = null, val days: List<CalendarDay>,
+)
+@Serializable
 data class Ui(
     val tab: String = "now", val org: Int = 0, val groups: List<String> = emptyList(),
     val connected: Boolean = false, val epoch: Long = 0, val metric: String = "subs",
@@ -94,6 +100,7 @@ data class Ui(
     val canPrevious: Boolean = false, val canNext: Boolean = false,
     val following: Boolean = false, val followed: Int = 0, val followedRanked: Int = 0,
     val spotlight: String? = null, val coverage: Coverage? = null,
+    val calendar: RankCalendar? = null,
 )
 internal val snapshotJson = Json { ignoreUnknownKeys = true }
 

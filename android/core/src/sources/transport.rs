@@ -9,7 +9,9 @@ use std::{
 use url::Url;
 
 pub const DEX: &str = "https://holodex.net/api/v2/";
-pub const AUDIENCE: &str = "https://holo-spotify-stats.jirikunes.eu/stats.json";
+// The former domain redirects even the JSON path to an HTML landing page.
+// Request only the data file published by the project at its new site.
+pub const AUDIENCE: &str = "https://kunesj.github.io/holo-spotify-stats/stats.json";
 pub const SCHEDULE: &str = "https://schedule.hololive.tv/";
 pub const CHART: &str = "https://vtuber.lunaety.com/v/";
 pub const HOLO: &str = "https://hololive.hololivepro.com/en/talents/";

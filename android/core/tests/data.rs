@@ -224,6 +224,18 @@ fn source_whitelist_and_retry_rules() {
         assert!(!permitted(bad, true));
     }
     assert!(permitted(&format!("{DEX}videos?offset=0"), true));
+    assert!(permitted(
+        "https://kunesj.github.io/holo-spotify-stats/stats.json",
+        false
+    ));
+    for other in [
+        "https://holo-spotify-stats.jirikunes.eu/stats.json",
+        "https://kunesj.github.io/holo-spotify-stats/",
+        "https://kunesj.github.io/holo-spotify-stats/stats.json?redirect=1",
+        "https://kunesj.github.io/other-project/stats.json",
+    ] {
+        assert!(!permitted(other, false));
+    }
     assert!(!permitted(&format!("{DEX}videos"), false));
     assert!(!valid_key("abc\r\ninvalid"));
     assert!(permitted(&format!("{CHANNEL_ROOT}{ID}/"), false));
@@ -584,4 +596,25 @@ fn adequate_or_empty_latest_day_needs_no_coverage_shortcut() {
     );
     assert_eq!(timeline.coverage(&filter), None); // Exactly 60%.
     assert_eq!(Timeline::default().coverage(&filter), None);
+}
+
+#[test]
+fn calendar_skips_empty_months_and_separates_actuals_from_carried_rows() {
+    let day = |date: &str| date.parse::<Day>().unwrap();
+    let mut f = Filter::new(Metric::Originals);
+    f.all = true;
+    let history = Series::from([
+        (day("2024-02-29"), Sample(1, None)),
+        (day("2025-01-02"), Sample(5, None)),
+    ]);
+    let pending = Series::from([(day("2025-01-01"), Sample(6, None))]);
+    let t = Timeline::from_series([("a", &history), ("b", &pending)], &f);
+    let jan = t.calendar(day("2025-01-01")).unwrap();
+    assert_eq!(jan.previous, Some(day("2024-02-29")));
+    assert_eq!(jan.days[0].observed, 1);
+    assert_eq!(jan.days[0].pending, 1);
+    assert!(t.calendar(day("2024-12-31")).is_none());
+    let feb = t.calendar(jan.previous.unwrap()).unwrap();
+    assert_eq!(feb.next, Some(day("2025-01-01")));
+    assert_eq!(feb.previous, None);
 }

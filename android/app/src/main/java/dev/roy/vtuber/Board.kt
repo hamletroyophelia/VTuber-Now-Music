@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.*
@@ -109,7 +111,13 @@ private fun BoardList(ui: Ui, state: LazyListState, send: Send, sources: () -> U
                         }
                     }
                 }
-                ui.coverage?.let { CoverageHint(it, ui.day, send) }
+                if (!ui.following || ui.followed > 0) {
+                    ui.coverage?.let { CoverageHint(it, ui, send) }
+                }
+                if (isAudience(ui.metric) && ui.day != null && (!ui.following || ui.followed > 0)) {
+                    Text(STATS_NOTICE, style = MaterialTheme.typography.bodySmall, color = muted,
+                        modifier = Modifier.padding(start = 5.dp, bottom = 8.dp).testTag("audience-notice"))
+                }
                 Notice(ui, send)
                 if (ui.message != null || ui.partial || ui.warning || ui.missing > 0) Spacer(Modifier.height(8.dp))
             }
@@ -117,8 +125,7 @@ private fun BoardList(ui: Ui, state: LazyListState, send: Send, sources: () -> U
         if (ui.rows.isEmpty()) {
             item(key = "empty") {
                 when {
-                    ui.following && ui.followed == 0 -> EmptyState("还没有关注艺人",
-                        "在艺人页点爱心，就能在这里查看他们的全榜名次。", action = "去关注艺人", retry = artists)
+                    ui.following && ui.followed == 0 -> NoFollows(artists)
                     ui.busy -> EmptyState("正在读取排行", "首次加载时，会按已核实的记录逐步显示", true)
                     ui.following && ui.followedRanked > 0 && ui.query.isNotEmpty() ->
                         EmptyState("关注中没有匹配的艺人", "可在全榜继续搜索。", action = "搜索全榜") { send("following") }
@@ -163,9 +170,29 @@ private fun BoardList(ui: Ui, state: LazyListState, send: Send, sources: () -> U
 }
 
 @Composable
-private fun CoverageHint(info: Coverage, selected: String?, send: Send) {
-    val atBest = info.day == selected
-    val title = if (atBest) "近月最多 · " + info.count + " 人" else "最新仅 " + info.latest + " 人有记录"
+private fun NoFollows(artists: () -> Unit) {
+    Surface(onClick = artists, shape = RoundedCornerShape(18.dp), color = card,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            .heightIn(min = 80.dp).testTag("add-follows")) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("还没有关注艺人", color = ink, fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("去关注艺人", color = accent, fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
+                    Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = accent, modifier = Modifier.size(19.dp))
+                }
+            }
+            Text("在艺人页点爱心，就能在这里查看他们的全榜名次。", color = muted,
+                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 5.dp))
+        }
+    }
+}
+
+@Composable
+private fun CoverageHint(info: Coverage, ui: Ui, send: Send) {
+    val atBest = info.day == ui.day
+    val title = (if (ui.following) "全榜" else "") +
+        if (atBest) "近月最多 · " + info.count + " 人" else "最新仅 " + info.latest + " 人有记录"
     val action = if (atBest) "回到最新" else "查看 " + info.day.takeLast(5).replace('-', '.') + " · " + info.count + " 人"
     Surface(onClick = { if (atBest) send("latest") else send("seekDay", info.day) },
         color = palette.secondaryContainer, shape = RoundedCornerShape(16.dp),
@@ -190,6 +217,7 @@ private fun CoverageHint(info: Coverage, selected: String?, send: Send) {
 @Composable
 private fun FollowingToggle(ui: Ui, send: Send) {
     val label = when {
+        ui.following && ui.followed == 0 -> "尚未关注"
         ui.following -> "入榜 " + ui.followedRanked + " / " + ui.followed
         ui.busy -> "更新 " + ui.done + " / " + ui.total
         else -> "入榜 " + ui.ranked + " / " + ui.roster
@@ -253,12 +281,12 @@ private fun RaceControls(ui: Ui, send: Send, activity: Boolean) {
                     val space = if (activity) dateWidth else dateWidth - 48.dp * 3
                     if (!activity && space < 110.dp * scale) {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            RaceDate(ui, activity, compact = dateWidth < 148.dp * scale)
+                            RaceDate(ui, send, activity, compact = dateWidth < 148.dp * scale)
                             Row { RaceButtons(ui, send, bg) }
                         }
                     } else {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            RaceDate(ui, activity, compact = space < 148.dp * scale, modifier = Modifier.weight(1f))
+                            RaceDate(ui, send, activity, compact = space < 148.dp * scale, modifier = Modifier.weight(1f))
                             if (!activity) RaceButtons(ui, send, bg)
                         }
                     }
@@ -297,19 +325,29 @@ private fun RaceControls(ui: Ui, send: Send, activity: Boolean) {
 }
 
 @Composable
-private fun RaceDate(ui: Ui, activity: Boolean, compact: Boolean, modifier: Modifier = Modifier) {
+private fun RaceDate(ui: Ui, send: Send, activity: Boolean, compact: Boolean, modifier: Modifier = Modifier) {
     val status = when {
         activity -> "统计截止日"
         ui.playing -> if (compact) "回放中" else "正在回放"
         ui.day == null -> "动态排行"
+        ui.index + 1 == ui.days && isAudience(ui.metric) -> if (compact) "截至" else "统计截至"
         ui.index + 1 == ui.days -> if (compact) "最新" else "最新记录"
         else -> if (compact) "历史" else "历史记录"
     }
     val showChange = !activity && !ui.growth && ui.rows.any { it.change != null }
     val caption = if (showChange) "$status · ${ui.period} 天变化" else status
-    Column(modifier.padding(start = 5.dp)) {
-        Text(caption, fontSize = 12.sp, lineHeight = 18.sp,
-            color = Color.White.copy(alpha = .9f), fontWeight = FontWeight.SemiBold)
+    val selectable = !activity && ui.day != null && ui.days > 1
+    val target = if (!selectable) Modifier else Modifier.clip(RoundedCornerShape(10.dp))
+        .testTag("calendar-open").clickable(role = Role.Button, onClickLabel = "选择排行日期") {
+            send("calendar", ui.day)
+        }
+    Column(modifier.heightIn(min = 48.dp).then(target).padding(start = 5.dp), verticalArrangement = Arrangement.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(caption, fontSize = 12.sp, lineHeight = 18.sp,
+                color = Color.White.copy(alpha = .9f), fontWeight = FontWeight.SemiBold)
+            if (selectable) Icon(Icons.Rounded.KeyboardArrowDown, null, tint = Color.White,
+                modifier = Modifier.size(17.dp))
+        }
         Text(ui.day?.replace('-', '.') ?: "—", color = Color.White, fontSize = if (compact) 19.sp else 22.sp,
             lineHeight = 27.sp, fontWeight = FontWeight.Bold, letterSpacing = .3.sp,
             modifier = Modifier.testTag("board-day"))
