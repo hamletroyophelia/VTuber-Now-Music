@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow == "touch" or mobile
+        self.use_touch = args.flow in ("touch", "phone") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -74,7 +74,10 @@ class Preview:
         until = time.monotonic() + 9
         while True:
             content = self.text()
-            if all(word in content for word in words):
+            # A headline is available before the path and the catalogue are
+            # mounted. Exercise and photograph the finished chart.
+            pending = any(label in content for label in ("正在绘制趋势", "正在整理作品"))
+            if not pending and all(word in content for word in words):
                 print("✓", *words, flush=True)
                 return content
             if time.monotonic() > until:
@@ -310,15 +313,34 @@ class Preview:
         self.viewer.locator("select").first.select_option(label="Full window")
         self.wait(1200)
         self.capture("mobile")
+        self.browse_artist(record=False)
+
+    def phone(self):
+        """Use the initial Phone preset, retaining the viewer in captures."""
+        self.capture("phone-start", viewer=True)
+        self.browse_artist(record=True)
+
+    def browse_artist(self, record):
         self.tap("第 1 名", False)
-        self.expect("成员主页")
+        self.expect("成员主页", "视频播放数 · 增减")
+        if record:
+            self.capture("phone-now", viewer=True)
         self.tap("Music")
+        self.expect("2026.12.27", "73 / 76")
         self.tap("第 1 名", False)
-        self.expect("艺人主页")
+        self.expect("艺人主页", "1,018,525")
+        if record:
+            self.capture("phone-music", viewer=True)
         self.tap("艺人主页", False)
-        self.expect("个人趋势")
+        self.expect("个人趋势", "星街すいせい", "1,018,525")
+        if record:
+            self.capture("phone-profile", viewer=True)
         self.tap("关闭")
+        self.expect("音乐榜", "星街すいせい", "1,018,525", "2026.12.27")
+        self.wait(900)
         self.expect("音乐榜")
+        if record:
+            self.capture("phone-return", viewer=True)
 
     def cursor(self):
         self.tap("第 1 名", False)
@@ -435,7 +457,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "core", "replay", "music", "search", "sizes", "touch", "cursor", "startup", "gaps", "navigation"
+        "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,

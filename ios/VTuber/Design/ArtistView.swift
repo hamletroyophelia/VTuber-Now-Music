@@ -45,9 +45,18 @@ struct ArtistView: View {
                     trends
                     #if os(iOS)
                     if !notice.isEmpty { Text(notice).font(.caption).foregroundStyle(palette.secondary) }
-                    #endif
                     catalogue
                     destinations
+                    #else
+                    // Keep the close and follow buttons usable while the
+                    // preview lays out the artist's individual song rows.
+                    PreviewSection(title: "正在整理作品…", height: 48, delay: 680) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            catalogue
+                            destinations
+                        }
+                    }
+                    #endif
                 }
                 .padding(.bottom, 22)
             }

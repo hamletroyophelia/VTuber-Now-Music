@@ -61,7 +61,15 @@ struct TrendView: View {
                     }
                     .font(.caption).lineLimit(1).minimumScaleFactor(0.72)
                 }
+                #if os(iOS)
                 bars(for: current)
+                #else
+                // Show the observed date and value immediately. Reserve the
+                // chart's exact height so the controls below don't move.
+                PreviewSection(title: "正在绘制趋势…", height: 89, delay: 240) {
+                    bars(for: current)
+                }
+                #endif
                 HStack {
                     Text(String(UTC.iso(first.day).suffix(5)))
                     Spacer()

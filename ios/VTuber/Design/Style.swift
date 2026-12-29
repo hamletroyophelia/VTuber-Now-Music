@@ -11,6 +11,38 @@ func transitionMotion(_ duration: Double, reduced: Bool) -> Animation? {
     #endif
 }
 
+#if !os(iOS)
+/// Keep the first response to a tap small in the single-threaded viewer.
+/// Delay construction, not just visibility. The caller supplies the same
+/// views the native app uses. A quick dismissal cancels pending work.
+struct PreviewSection<Content: View>: View {
+    let title: String
+    let height: CGFloat
+    let delay: UInt64
+    @ViewBuilder let content: () -> Content
+    @State private var ready = false
+
+    var body: some View {
+        Group {
+            if ready {
+                content()
+            } else {
+                Text(title).font(.footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity).frame(height: height)
+            }
+        }
+        .task {
+            guard !ready else { return }
+            do {
+                try await Task.sleep(nanoseconds: delay * 1_000_000)
+                try Task.checkCancellation()
+                ready = true
+            } catch { /* The section was dismissed. */ }
+        }
+    }
+}
+#endif
+
 extension Color {
     init(hex: String) {
         let rgb = UInt32(hex, radix: 16) ?? 0x517db3
