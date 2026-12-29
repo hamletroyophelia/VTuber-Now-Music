@@ -31,7 +31,7 @@ struct SourcesView: View {
                         if !notice.isEmpty { Text(notice).font(.footnote) }
                         #else
                         Text("云端交互预览 · Hololive").font(.headline)
-                        Text("这里是 \(Snapshot.through) 整理的真实历史快照。预览离线运行，使用姓名头像和作品选录。关注仅在本次打开期间保留。")
+                        Text("这里是 \(Snapshot.through) 整理的真实历史快照。预览离线运行，使用姓名头像和作品选录。关注和稍后看仅在本次打开期间保留。")
                         #endif
                     }
                     .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
@@ -40,6 +40,11 @@ struct SourcesView: View {
                     ArchiveControls(archive: archive, busy: syncing, restore: restore)
                         .padding(14).panel(palette.paper)
                     #endif
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("节目与音乐").font(.headline)
+                        Text("hololive 官方日程提供开播状态和时间。标题按视频 ID 匹配 VSTATS。中文烤肉来自 Holo Clips，详情单独标出翻译剪辑组与可核对的原直播。")
+                        Text("MV、原创、翻唱和歌回选自 Chart Log，发行来自 hololive 官方音乐页。观看和收听通过原平台完成。")
+                    }.font(.subheadline).frame(maxWidth: .infinity, alignment: .leading).padding(14).panel(palette.paper)
                     ForEach(Metric.allCases) { field in
                         let table = archive.table(field)
                         let last = table.values.compactMap { $0.keys.max() }.max()
@@ -61,7 +66,7 @@ struct SourcesView: View {
                         Text("增量比较相隔 7 或 30 天的观测。若频道公布的 30 天增减与当日总量吻合，优先使用该报告。没有可比记录显示为「—」。")
                         Text("最新原创曲总量榜允许标明昨日数据。增量不沿用旧值。播放总量含合作曲，每位艺人按视频去重，不能用作品选录相加还原。")
                         Text("点榜单行展开趋势，拖动柱图查看日期。点图上方的数字，切换总量和相对图中首日的增减。")
-                        Text("非官方应用，与各平台及艺人无隶属关系。仅提供公开统计和官方链接。")
+                        Text("非官方应用，与各平台及艺人无隶属关系。节目、作品和统计信息来自公开页面，观看与收听请前往原平台。")
                             .foregroundStyle(palette.secondary)
                     }
                     .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)

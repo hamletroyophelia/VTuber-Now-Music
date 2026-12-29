@@ -215,6 +215,25 @@ struct Archive: Codable, Equatable {
         checked.merge(other.checked) { _, incoming in incoming }
     }
 
+    /// Restore statistics independently of the visible song list. An older
+    /// local catalogue can contain years of songs yet miss the latest picks.
+    /// A later, complete artist refresh supersedes those picks as usual.
+    mutating func restoreOverBundle(_ local: Archive, now: TimeInterval) {
+        let picks = catalogues
+        merge(local)
+        let cutoff = TimeInterval(FeedSeed.collected)
+        for (id, songs) in local.catalogues where !songs.isEmpty {
+            let key = "songs." + id
+            var seen = Set<String>()
+            var items = songs.filter { !$0.title.hasPrefix("動画を見る") && seen.insert($0.id).inserted }
+            if items.count != songs.count { checked[key] = nil }
+            if now >= cutoff, (checked[key] ?? 0) < cutoff {
+                for song in picks[id] ?? [] where seen.insert(song.id).inserted { items.append(song) }
+            }
+            catalogues[id] = items.sorted { ($0.day ?? 0) > ($1.day ?? 0) }
+        }
+    }
+
     func isFresh(_ key: String, at time: TimeInterval, ttl: TimeInterval) -> Bool {
         guard let stamp = checked[key], stamp > 0 else { return false }
         return stamp <= time && time - stamp < ttl

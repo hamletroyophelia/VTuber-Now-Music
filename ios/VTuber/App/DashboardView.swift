@@ -14,7 +14,13 @@ struct DashboardView: View {
     @State private var syncing = false
     @State private var catalogueRevision = 0
     #if os(iOS)
+    // The XCUITest launch option uses the bundled public guide and session
+    // state without importing or writing the owner's settings or archive.
+    private let isolatedGuide = ProcessInfo.processInfo.arguments.contains("-useBundledGuide")
     @State private var syncJob: Task<Void, Never>?
+    @State private var feedJob: Task<Void, Never>?
+    @State private var feedMessage = ""
+    @State private var refreshing = false
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     #endif
@@ -51,8 +57,23 @@ struct DashboardView: View {
         }
         .onChange(of: phase) { _, next in
             if next != .active { app.active.pause() }
+            else if loaded { refreshFeed(force: false) }
         }
-        .onDisappear { syncJob?.cancel() }
+        .task(id: phase) {
+            guard phase == .active else { return }
+            do {
+                while !Task.isCancelled {
+                    try await Task.sleep(nanoseconds: UInt64(GuideRefresh.scheduleTTL) * 1_000_000_000)
+                    if loaded && phase == .active && !app.ranking && app.route == nil {
+                        refreshFeed(force: false)
+                    }
+                }
+            } catch { /* Leaving the foreground cancels the timer. */ }
+        }
+        .onDisappear {
+            syncJob?.cancel()
+            feedJob?.cancel()
+        }
         #else
         .task(id: launch) { await nextRender(from: launch) }
         #endif
@@ -71,7 +92,12 @@ struct DashboardView: View {
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     header
-                    if launch.shows(.navigation) && (app.tab == .now || app.tab == .music) {
+                    #if os(iOS)
+                    if !app.ranking && !feedMessage.isEmpty && (app.tab == .now || app.tab == .music) {
+                        Text(feedMessage).font(.footnote).foregroundStyle(palette.secondary).padding(.vertical, 4)
+                    }
+                    #endif
+                    if app.ranking && launch.shows(.navigation) {
                         PillPicker(labels: app.choices, selected: app.page, tint: accent) { app.select($0) }
                             .padding(.bottom, 4)
                     }
@@ -83,7 +109,8 @@ struct DashboardView: View {
                     pageBody(stacked: stacked, short: short)
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
-                .scrollIf(short)
+                .scrollIf(short || !app.ranking)
+                .id(app.tab.rawValue + String(app.ranking) + app.browse.filter.rawValue + String(app.browse.page) + String(app.browse.section))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 if launch.shows(.dock) {
                     Dock(tab: app.tab) { app.jump($0) }
@@ -97,8 +124,50 @@ struct DashboardView: View {
         .accessibilityHidden(!loaded || app.route != nil)
     }
 
-    private var header: some View {
+    @ViewBuilder private var header: some View {
+        if app.ranking {
+            boardHeader
+        } else {
+            let title = app.tab == .now ? "VTuber Now" : (app.tab == .music ? "新发现" : app.tab.title)
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title)
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        .lineLimit(1).minimumScaleFactor(0.65)
+                    if app.tab == .now {
+                        let stamp = app.browse.filter == .clip ? app.guide.feed.clipsAt : app.guide.feed.scheduleAt
+                        Text("快照 " + Program.time(stamp) + " · 北京时间")
+                            .font(.caption).foregroundStyle(palette.secondary).lineLimit(1).minimumScaleFactor(0.78)
+                    } else if app.tab == .music {
+                        Text("VTuber Music  ·  作品选录").font(.caption).foregroundStyle(palette.secondary)
+                    }
+                }
+                Spacer(minLength: 1)
+                if app.tab == .now || app.tab == .music {
+                    #if os(iOS)
+                    IconButton(icon: refreshing ? "stop.fill" : "arrow.clockwise",
+                               title: refreshing ? "停止更新节目" : "刷新日程、烤肉、新曲和歌回",
+                               color: accent) {
+                        if refreshing { feedJob?.cancel() } else { refreshFeed(force: true) }
+                    }
+                    #endif
+                    Button { app.showChart(true) } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "chart.bar.fill").font(.subheadline)
+                            Text("排行").font(.subheadline.weight(.semibold))
+                        }.foregroundStyle(accent).padding(.horizontal, 11)
+                        .frame(minHeight: 34).background(accent.opacity(0.10), in: Capsule())
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityLabel("打开" + app.tab.rawValue + "排行")
+                }
+            }
+            .padding(.top, 9).padding(.bottom, 6).padding(.horizontal, 3)
+        }
+    }
+
+    private var boardHeader: some View {
         HStack(spacing: 2) {
+            IconButton(icon: "chevron.left", title: "返回内容", color: accent, filled: true) { app.showChart(false) }
             Text(app.tab.title)
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
                 .lineLimit(1).minimumScaleFactor(0.68)
@@ -125,7 +194,9 @@ struct DashboardView: View {
     }
 
     @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
-        if !launch.shows(.firstRows) {
+        if !app.ranking {
+            DiscoverView(app: $app, ready: launch.shows(.navigation), catalogueRevision: catalogueRevision, visit: visit, follow: follow)
+        } else if !launch.shows(.firstRows) {
             Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
                 .frame(maxWidth: .infinity).padding(.vertical, 18)
         } else if app.isBoard {
@@ -139,7 +210,7 @@ struct DashboardView: View {
             CompareView(archive: app.archive, initial: app.now.filter.metric, position: $app.comparison, visit: visit)
                 .scrollIf(!short)
         } else {
-            Directory(tab: app.tab, archive: app.archive, following: app.following, position: $app.directory,
+            Directory(tab: app.tab, archive: app.archive, guide: app.guide, following: app.following, position: $app.directory,
                       insideScroll: short, catalogueRevision: catalogueRevision, visit: visit, follow: follow)
                 .id(app.tab.rawValue)
         }
@@ -149,8 +220,14 @@ struct DashboardView: View {
         ZStack {
             palette.canvas.ignoresSafeArea()
             switch route {
+            case .program(let item):
+                ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id }, following: app.following,
+                             bookmark: { bookmark(item) }, follow: follow, visit: visit, close: dismiss)
             case .profile(let artist, let metric):
                 ArtistView(artist: artist, initial: metric, archive: app.archive,
+                           songs: app.guide.catalogue(for: artist.id, archive: app.archive),
+                           programs: app.guide.all.filter { $0.artistIDs.contains(artist.id) && !$0.kind.isWork },
+                           showProgram: { app.open(.program($0)) },
                            followed: app.following.contains(artist.id), syncing: syncing, notice: notice,
                            follow: { follow(artist) }, refresh: { refresh(artist) }, close: dismiss)
             case .sources:
@@ -167,10 +244,19 @@ struct DashboardView: View {
         app.open(.profile(person, metric))
     }
 
+    private func bookmark(_ item: Program) {
+        app.toggleBookmark(item)
+        #if os(iOS)
+        if !isolatedGuide, let data = try? JSONEncoder().encode(app.bookmarks) {
+            UserDefaults.standard.set(data, forKey: "watchLater.v1")
+        }
+        #endif
+    }
+
     private func follow(_ artist: Artist) {
         app.toggleFollow(artist)
         #if os(iOS)
-        UserDefaults.standard.set(app.following.sorted(), forKey: "followedChannels.v1")
+        if !isolatedGuide { UserDefaults.standard.set(app.following.sorted(), forKey: "followedChannels.v1") }
         #endif
     }
 
@@ -190,11 +276,17 @@ struct DashboardView: View {
             var data = try await Library.bootstrap { percent in
                 reportProgress(percent * 8 / 100 * 10)
             }
-            let saved = UserDefaults.standard.stringArray(forKey: "followedChannels.v1") ?? []
-            ready.following = Set(saved.filter { Library.byID[$0] != nil })
-            let restored = await Repository.shared.restore()
-            data.merge(restored.update)
-            notice = restored.message
+            if !isolatedGuide {
+                let saved = UserDefaults.standard.stringArray(forKey: "followedChannels.v1") ?? []
+                ready.following = Set(saved.filter { Library.byID[$0] != nil })
+                if let local = UserDefaults.standard.data(forKey: "watchLater.v1"),
+                   let items = try? JSONDecoder().decode([Program].self, from: local) {
+                    ready.bookmarks = Program.unique(items.filter(\.valid))
+                }
+                let restored = await Repository.shared.restore()
+                data.restoreOverBundle(restored.update, now: Date().timeIntervalSince1970)
+                notice = restored.message
+            }
             #else
             // The preview shares a worker with layout. Decode in the same
             // cooperative batches without repainting a progress bar 11 times.
@@ -202,18 +294,19 @@ struct DashboardView: View {
             #endif
             try Task.checkCancellation()
             ready.archive = data
-            ready.now = Playback(Board(.now, data, Library.people))
-            reportProgress(86)
-            try await Task.sleep(nanoseconds: 16_000_000)
-            ready.music = Playback(Board(.music, data, Library.people))
-            reportProgress(93)
-            try await Task.sleep(nanoseconds: 16_000_000)
-            ready.followers = Playback(Board(.followers, data, Library.people))
+            #if os(iOS)
+            let feed = isolatedGuide
+                ? Bulletin.bundled : await Repository.shared.restoreBulletin(at: Int64(Date().timeIntervalSince1970))
+            ready.guide.load(feed, archive: data)
+            #else
+            ready.guide.load(.bundled, archive: data)
+            #endif
             reportProgress(100)
             try await Task.sleep(nanoseconds: 16_000_000)
             app = ready
             #if os(iOS)
             launch = .ready
+            refreshFeed(force: false)
             #else
             launch = .heading
             #endif
@@ -228,14 +321,36 @@ struct DashboardView: View {
         do {
             try await Task.sleep(nanoseconds: 320_000_000)
             guard !Task.isCancelled, phase == launch else { return }
-            launch = next
+            launch = phase == .navigation ? .ready : next
         } catch { /* The window or phase changed. */ }
+    }
+    #endif
+
+    #if os(iOS)
+    private func refreshFeed(force: Bool) {
+        guard !refreshing, !isolatedGuide else { return }
+        refreshing = true
+        feedMessage = "正在更新日程、烤肉与音乐…"
+        let previous = app.guide.feed
+        feedJob = Task { @MainActor in
+            let result = await Repository.shared.refreshGuide(from: previous, force: force)
+            if result.updated != 0 {
+                if result.feed.videosAt != previous.videosAt || result.feed.singingAt != previous.singingAt {
+                    catalogueRevision += 1
+                }
+                app.guide.load(result.feed)
+            }
+            feedMessage = Task.isCancelled ? "已停止更新，保留现有内容。" :
+                (result.updated == 0 && result.failures.isEmpty && !force ? "" : result.message)
+            refreshing = false
+            feedJob = nil
+        }
     }
     #endif
 
     private func restore(_ url: URL) {
         #if os(iOS)
-        guard !syncing else { return }
+        guard !syncing, !isolatedGuide else { return }
         syncing = true
         notice = "正在合并历史记录…"
         syncJob = Task { @MainActor in
@@ -254,6 +369,7 @@ struct DashboardView: View {
 
     private func refresh(_ artist: Artist?) {
         #if os(iOS)
+        guard !isolatedGuide else { return }
         if syncing {
             syncJob?.cancel()
             return

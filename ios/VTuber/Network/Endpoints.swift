@@ -5,6 +5,7 @@ enum Endpoint: Equatable {
     case international(String)
     case videos(String)
     case spotify
+    case bulletin(GuideSource)
     case songs(Artist, Int)
 
     var url: URL? {
@@ -17,6 +18,8 @@ enum Endpoint: Equatable {
         case .videos(let id):
             guard Identifier.isChannel(id) else { return nil }
             raw = "https://digitalcreators.jp/channel/ja/\(id)/videos"
+        case .bulletin(let source):
+            raw = source.rawValue
         case .spotify:
             raw = "https://kunesj.github.io/holo-spotify-stats/stats.json"
         case .songs(let person, let index):

@@ -30,6 +30,7 @@ struct SearchBox: View {
 struct Directory: View {
     let tab: SectionTab
     let archive: Archive
+    let guide: Guide
     let following: Set<String>
     @Binding var position: DirectoryPosition
     let insideScroll: Bool
@@ -77,7 +78,7 @@ struct Directory: View {
             do {
                 try await Task.sleep(nanoseconds: 155_000_000)
                 let matches = try await SongMatch.search(archive, people: Library.people,
-                                                         term: term, category: category)
+                                                         term: term, category: category, guide: guide)
                 try Task.checkCancellation()
                 if current == query { found = matches; showing = current }
             } catch { /* Superseded query. */ }
@@ -88,7 +89,7 @@ struct Directory: View {
         let displayed = Library.people.filter { (tab != .following || following.contains($0.id)) && $0.matches(term) }
         return LazyVStack(alignment: .leading, spacing: 5) {
             if tab == .following && following.isEmpty {
-                EmptyNote(icon: "heart", title: "还没有关注的成员", detail: "在榜单里展开一位成员，轻点爱心。Now 和 Music 共用这份名单。")
+                EmptyNote(icon: "heart", title: "还没有关注的成员", detail: "在节目或作品详情里轻点成员的爱心。Now 和 Music 共用这份名单。")
             } else if displayed.isEmpty {
                 EmptyNote(icon: "magnifyingglass", title: "没有匹配的结果", detail: tab == .search ? "可以切换到作品搜索。" : "请试试英文名或日文名。")
             } else {
@@ -212,6 +213,7 @@ struct OfficialLink: View {
     let title: String
     let url: URL
     let tint: Color
+    var explainPreview = true
 
     var body: some View {
         #if os(iOS)
@@ -225,7 +227,7 @@ struct OfficialLink: View {
         // The private preview is sandboxed. Show the verified destination
         // instead of displaying an inoperative playback or external-link button.
         VStack(alignment: .leading, spacing: 4) {
-            Text("官方链接 · 预览中仅显示地址").font(.caption).foregroundStyle(.secondary)
+            Text(title + (explainPreview ? " · 预览中仅显示地址" : "")).font(.caption.weight(.semibold))
             Text(url.absoluteString).font(.caption).foregroundStyle(tint).textSelection(.enabled)
         }
         #endif

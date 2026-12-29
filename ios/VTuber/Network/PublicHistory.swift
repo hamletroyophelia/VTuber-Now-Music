@@ -8,12 +8,18 @@ enum SourceError: Error, Equatable {
 enum Markup {
     static func captures(_ expression: String, _ text: String) -> [[String]] {
         guard let re = try? NSRegularExpression(pattern: expression, options: [.dotMatchesLineSeparators]) else { return [] }
+        // Repeated NSString substring conversions scale poorly on WebAssembly
+        // for a calendar with hundreds of anchors. NSRange indexes UTF-16.
+        let length = text.utf16.count
+        let matches = re.matches(in: text, range: NSRange(location: 0, length: length))
+        let units = matches.count > 6 && length > 4096 ? Array(text.utf16) : nil
         let source = text as NSString
-        let matches = re.matches(in: text, range: NSRange(location: 0, length: source.length))
         return matches.map { match in
             (0..<match.numberOfRanges).map { i in
                 let range = match.range(at: i)
-                return range.location == NSNotFound ? "" : source.substring(with: range)
+                guard range.location != NSNotFound else { return "" }
+                if let units { return String(decoding: units[range.location..<NSMaxRange(range)], as: UTF16.self) }
+                return source.substring(with: range)
             }
         }
     }
@@ -25,14 +31,43 @@ enum Markup {
     }
 
     static func plain(_ text: String) -> String {
-        var value = text.contains("<")
+        let value = text.contains("<")
             ? text.replacingOccurrences(of: "<[^>]*>", with: "", options: .regularExpression) : text
         if !value.contains("&") { return value.trimmingCharacters(in: .whitespacesAndNewlines) }
-        for (escaped, unescaped) in [("&nbsp;", " "), ("&quot;", "\""), ("&#x27;", "'"),
-                                     ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
-            value = value.replacingOccurrences(of: escaped, with: unescaped)
+        // Decode exactly one layer. WordPress uses numeric references for
+        // punctuation and emoji, including &#8230; in translated clip titles.
+        let parts = value.split(separator: "&", omittingEmptySubsequences: false)
+        var decoded = String(parts[0])
+        for part in parts.dropFirst() {
+            if let end = part.prefix(13).firstIndex(of: ";"), let entity = reference(part[..<end]) {
+                decoded += entity
+                decoded += part[part.index(after: end)...]
+            } else {
+                decoded += "&"
+                decoded += part
+            }
         }
-        return value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return decoded.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func reference(_ name: Substring) -> String? {
+        switch name {
+        case "amp": return "&"
+        case "lt": return "<"
+        case "gt": return ">"
+        case "quot": return "\""
+        case "apos": return "'"
+        case "nbsp": return " "
+        case "hellip": return "…"
+        default: break
+        }
+        guard name.first == "#" else { return nil }
+        let hex = name.hasPrefix("#x") || name.hasPrefix("#X")
+        let digits = name.dropFirst(hex ? 2 : 1)
+        guard digits.first != "+", let code = UInt32(digits, radix: hex ? 16 : 10),
+              (code >= 32 && !(127...159).contains(code)) || [9, 10, 13].contains(code),
+              let scalar = Unicode.Scalar(code) else { return nil }
+        return String(scalar)
     }
 
     static func signed(_ raw: String) -> Count? {

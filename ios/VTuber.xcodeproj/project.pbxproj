@@ -18,6 +18,10 @@
 			isa = PBXBuildFile;
 			fileRef = 532CCD7C24AF93BCCD365049 /* ref App/VTuberApp.swift */;
 		};
+		D8B1DAFFD4393BF1045C5151 /* build Core/FeedSeed.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 1A42D772A04035E4AA2706BE /* ref Core/FeedSeed.swift */;
+		};
 		9B90CDEFD29F6C59142DCFB3 /* build Core/Library.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = D70277BED945C58A1E302ECB /* ref Core/Library.swift */;
@@ -25,6 +29,10 @@
 		6554948F08D7B108C236B286 /* build Core/Observations.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = 44D9B6093D29CF985B832738 /* ref Core/Observations.swift */;
+		};
+		25318F13EE86158A5F123EE3 /* build Core/Program.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 4D0CED552AEEA9A9A1C4CF16 /* ref Core/Program.swift */;
 		};
 		E37C00B554C18D7C906E7F3F /* build Core/Ranking.swift */ = {
 			isa = PBXBuildFile;
@@ -58,9 +66,17 @@
 			isa = PBXBuildFile;
 			fileRef = F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */;
 		};
+		68EFF1A3A603D40005FF6474 /* build Design/DiscoverView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 65E21709CD21AC0EE58A5D9D /* ref Design/DiscoverView.swift */;
+		};
 		5FEEAA1B1CC0293DEE7D78EC /* build Design/Pages.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */;
+		};
+		5842F0C55794A05B355F23B8 /* build Design/ProgramCard.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 2E5A7F9AA94046B47AA0341A /* ref Design/ProgramCard.swift */;
 		};
 		A3ADCCFBA3FF567FC6358C31 /* build Design/RankingList.swift */ = {
 			isa = PBXBuildFile;
@@ -86,9 +102,21 @@
 			isa = PBXBuildFile;
 			fileRef = A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */;
 		};
+		D25366FC5C7198443E2E00A8 /* build Network/GuideRefresh.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B29F8B7C11D28E6ADCF3815E /* ref Network/GuideRefresh.swift */;
+		};
 		707F2A9A5E4196D9244A0F0B /* build Network/HistoryExchange.swift */ = {
 			isa = PBXBuildFile;
 			fileRef = F4B4308CF020ACAD04057971 /* ref Network/HistoryExchange.swift */;
+		};
+		3E477989B6FD2050F99D4215 /* build Network/NewMusic.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 235DAA3F5EF729F86D4ABE77 /* ref Network/NewMusic.swift */;
+		};
+		58247E75F38293CD35754F87 /* build Network/ProgramSource.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 58CA49FB8156671F2809B277 /* ref Network/ProgramSource.swift */;
 		};
 		E8D4404C0061AE850315280B /* build Network/PublicHistory.swift */ = {
 			isa = PBXBuildFile;
@@ -145,6 +173,12 @@
 			path = VTuberApp.swift;
 			sourceTree = "<group>";
 		};
+		1A42D772A04035E4AA2706BE /* ref Core/FeedSeed.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = FeedSeed.swift;
+			sourceTree = "<group>";
+		};
 		D70277BED945C58A1E302ECB /* ref Core/Library.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -155,6 +189,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = Observations.swift;
+			sourceTree = "<group>";
+		};
+		4D0CED552AEEA9A9A1C4CF16 /* ref Core/Program.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Program.swift;
 			sourceTree = "<group>";
 		};
 		B807F833F755FB6D32010674 /* ref Core/Ranking.swift */ = {
@@ -205,10 +245,22 @@
 			path = Directory.swift;
 			sourceTree = "<group>";
 		};
+		65E21709CD21AC0EE58A5D9D /* ref Design/DiscoverView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DiscoverView.swift;
+			sourceTree = "<group>";
+		};
 		C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = Pages.swift;
+			sourceTree = "<group>";
+		};
+		2E5A7F9AA94046B47AA0341A /* ref Design/ProgramCard.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProgramCard.swift;
 			sourceTree = "<group>";
 		};
 		1F00577B06717C808E442584 /* ref Design/RankingList.swift */ = {
@@ -247,10 +299,28 @@
 			path = Endpoints.swift;
 			sourceTree = "<group>";
 		};
+		B29F8B7C11D28E6ADCF3815E /* ref Network/GuideRefresh.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GuideRefresh.swift;
+			sourceTree = "<group>";
+		};
 		F4B4308CF020ACAD04057971 /* ref Network/HistoryExchange.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = HistoryExchange.swift;
+			sourceTree = "<group>";
+		};
+		235DAA3F5EF729F86D4ABE77 /* ref Network/NewMusic.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = NewMusic.swift;
+			sourceTree = "<group>";
+		};
+		58CA49FB8156671F2809B277 /* ref Network/ProgramSource.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ProgramSource.swift;
 			sourceTree = "<group>";
 		};
 		182E08400B9A45040563523F /* ref Network/PublicHistory.swift */ = {
@@ -329,19 +399,19 @@
 		};
 		68836C550EE20FAE0E06B299 /* Core */ = {
 			isa = PBXGroup;
-			children = (D70277BED945C58A1E302ECB /* ref Core/Library.swift */, 44D9B6093D29CF985B832738 /* ref Core/Observations.swift */, B807F833F755FB6D32010674 /* ref Core/Ranking.swift */, C4454177F234C5B00A1CB743 /* ref Core/Snapshot.swift */, 17A45B057C232637C4BD8471 /* ref Core/Trend.swift */, );
+			children = (1A42D772A04035E4AA2706BE /* ref Core/FeedSeed.swift */, D70277BED945C58A1E302ECB /* ref Core/Library.swift */, 44D9B6093D29CF985B832738 /* ref Core/Observations.swift */, 4D0CED552AEEA9A9A1C4CF16 /* ref Core/Program.swift */, B807F833F755FB6D32010674 /* ref Core/Ranking.swift */, C4454177F234C5B00A1CB743 /* ref Core/Snapshot.swift */, 17A45B057C232637C4BD8471 /* ref Core/Trend.swift */, );
 			path = Core;
 			sourceTree = "<group>";
 		};
 		59B035367211A9382930B2A4 /* Design */ = {
 			isa = PBXGroup;
-			children = (A6FF968BD51DE02E124E5948 /* ref Design/ArchiveControls.swift */, A9170C85325793EE207887A9 /* ref Design/ArtistView.swift */, 1D707B17F77C21DD6391A86A /* ref Design/BoardView.swift */, DD850AA9D630F512C8C166B8 /* ref Design/CompareView.swift */, F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */, C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */, 1F00577B06717C808E442584 /* ref Design/RankingList.swift */, 619C3A573DAD1C3CFCB3BBFF /* ref Design/SourcesView.swift */, 7158827F8848FA2C76A806A6 /* ref Design/Style.swift */, 577AE3211F47A4373CED6CB1 /* ref Design/TrendView.swift */, );
+			children = (A6FF968BD51DE02E124E5948 /* ref Design/ArchiveControls.swift */, A9170C85325793EE207887A9 /* ref Design/ArtistView.swift */, 1D707B17F77C21DD6391A86A /* ref Design/BoardView.swift */, DD850AA9D630F512C8C166B8 /* ref Design/CompareView.swift */, F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */, 65E21709CD21AC0EE58A5D9D /* ref Design/DiscoverView.swift */, C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */, 2E5A7F9AA94046B47AA0341A /* ref Design/ProgramCard.swift */, 1F00577B06717C808E442584 /* ref Design/RankingList.swift */, 619C3A573DAD1C3CFCB3BBFF /* ref Design/SourcesView.swift */, 7158827F8848FA2C76A806A6 /* ref Design/Style.swift */, 577AE3211F47A4373CED6CB1 /* ref Design/TrendView.swift */, );
 			path = Design;
 			sourceTree = "<group>";
 		};
 		53EBC572B4A44802BA114729 /* Network */ = {
 			isa = PBXGroup;
-			children = (0F675D2C8A66D9F988E86378 /* ref Network/Cache.swift */, A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */, F4B4308CF020ACAD04057971 /* ref Network/HistoryExchange.swift */, 182E08400B9A45040563523F /* ref Network/PublicHistory.swift */, C40B6A396D5918AA4D418C6D /* ref Network/PublicSongs.swift */, DADCB68F0565656A9CCBB942 /* ref Network/Repository.swift */, );
+			children = (0F675D2C8A66D9F988E86378 /* ref Network/Cache.swift */, A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */, B29F8B7C11D28E6ADCF3815E /* ref Network/GuideRefresh.swift */, F4B4308CF020ACAD04057971 /* ref Network/HistoryExchange.swift */, 235DAA3F5EF729F86D4ABE77 /* ref Network/NewMusic.swift */, 58CA49FB8156671F2809B277 /* ref Network/ProgramSource.swift */, 182E08400B9A45040563523F /* ref Network/PublicHistory.swift */, C40B6A396D5918AA4D418C6D /* ref Network/PublicSongs.swift */, DADCB68F0565656A9CCBB942 /* ref Network/Repository.swift */, );
 			path = Network;
 			sourceTree = "<group>";
 		};
@@ -431,7 +501,7 @@
 		33E007BD05EA588C9F3B03C8 /* VTuber Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (05409661DEED7B49097BA1D5 /* build App/Dashboard.swift */, 4864C59B2AAC90A1540654AF /* build App/DashboardView.swift */, 199ED0CF168DE8D0931E13CA /* build App/VTuberApp.swift */, 9B90CDEFD29F6C59142DCFB3 /* build Core/Library.swift */, 6554948F08D7B108C236B286 /* build Core/Observations.swift */, E37C00B554C18D7C906E7F3F /* build Core/Ranking.swift */, 6B7F48D38C221CE5202F5A27 /* build Core/Snapshot.swift */, 7847DCB91F8E460486096576 /* build Core/Trend.swift */, AB7AB7A189C718BBEC8056DF /* build Design/ArchiveControls.swift */, D544264D0B17124E958D67ED /* build Design/ArtistView.swift */, D0F656AA74ACC24244228417 /* build Design/BoardView.swift */, 699EFBF7D8F0B3628E1C5193 /* build Design/CompareView.swift */, 7CC4C0B51BFBA1E5A5AD9C5F /* build Design/Directory.swift */, 5FEEAA1B1CC0293DEE7D78EC /* build Design/Pages.swift */, A3ADCCFBA3FF567FC6358C31 /* build Design/RankingList.swift */, 48B70C7C0779FB885C764926 /* build Design/SourcesView.swift */, FB5DC67D8A23FD8F5EE0C86A /* build Design/Style.swift */, 0B1A939DE715EB96A01CE58A /* build Design/TrendView.swift */, 97BEC8BCEE2992D4C7E45212 /* build Network/Cache.swift */, 946B7281F48CFE4E2557FD63 /* build Network/Endpoints.swift */, 707F2A9A5E4196D9244A0F0B /* build Network/HistoryExchange.swift */, E8D4404C0061AE850315280B /* build Network/PublicHistory.swift */, 1C8FFA4EDFC3CFFC22429D6B /* build Network/PublicSongs.swift */, 8773589480E556818E35A3C8 /* build Network/Repository.swift */, );
+			files = (05409661DEED7B49097BA1D5 /* build App/Dashboard.swift */, 4864C59B2AAC90A1540654AF /* build App/DashboardView.swift */, 199ED0CF168DE8D0931E13CA /* build App/VTuberApp.swift */, D8B1DAFFD4393BF1045C5151 /* build Core/FeedSeed.swift */, 9B90CDEFD29F6C59142DCFB3 /* build Core/Library.swift */, 6554948F08D7B108C236B286 /* build Core/Observations.swift */, 25318F13EE86158A5F123EE3 /* build Core/Program.swift */, E37C00B554C18D7C906E7F3F /* build Core/Ranking.swift */, 6B7F48D38C221CE5202F5A27 /* build Core/Snapshot.swift */, 7847DCB91F8E460486096576 /* build Core/Trend.swift */, AB7AB7A189C718BBEC8056DF /* build Design/ArchiveControls.swift */, D544264D0B17124E958D67ED /* build Design/ArtistView.swift */, D0F656AA74ACC24244228417 /* build Design/BoardView.swift */, 699EFBF7D8F0B3628E1C5193 /* build Design/CompareView.swift */, 7CC4C0B51BFBA1E5A5AD9C5F /* build Design/Directory.swift */, 68EFF1A3A603D40005FF6474 /* build Design/DiscoverView.swift */, 5FEEAA1B1CC0293DEE7D78EC /* build Design/Pages.swift */, 5842F0C55794A05B355F23B8 /* build Design/ProgramCard.swift */, A3ADCCFBA3FF567FC6358C31 /* build Design/RankingList.swift */, 48B70C7C0779FB885C764926 /* build Design/SourcesView.swift */, FB5DC67D8A23FD8F5EE0C86A /* build Design/Style.swift */, 0B1A939DE715EB96A01CE58A /* build Design/TrendView.swift */, 97BEC8BCEE2992D4C7E45212 /* build Network/Cache.swift */, 946B7281F48CFE4E2557FD63 /* build Network/Endpoints.swift */, D25366FC5C7198443E2E00A8 /* build Network/GuideRefresh.swift */, 707F2A9A5E4196D9244A0F0B /* build Network/HistoryExchange.swift */, 3E477989B6FD2050F99D4215 /* build Network/NewMusic.swift */, 58247E75F38293CD35754F87 /* build Network/ProgramSource.swift */, E8D4404C0061AE850315280B /* build Network/PublicHistory.swift */, 1C8FFA4EDFC3CFFC22429D6B /* build Network/PublicSongs.swift */, 8773589480E556818E35A3C8 /* build Network/Repository.swift */, );
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		DA9CC6C07964672142ABE238 /* VTuberUITests Sources */ = {

@@ -21,9 +21,9 @@ struct StartView: View {
             .font(.system(.title2, design: .rounded, weight: .bold))
             #if os(iOS)
             ProgressView(value: Double(percent), total: 100)
-                .tint(palette.now).frame(width: 178).accessibilityLabel("加载历史记录")
+                .tint(palette.now).frame(width: 178).accessibilityLabel("加载节目与作品")
             #endif
-            Text("正在读取历史记录…").font(.subheadline).foregroundStyle(palette.secondary)
+            Text("正在读取节目与作品…").font(.subheadline).foregroundStyle(palette.secondary)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

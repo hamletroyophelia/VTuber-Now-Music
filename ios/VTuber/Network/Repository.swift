@@ -45,7 +45,7 @@ private actor Transport {
         try Task.checkCancellation()
         last[host] = Date()
         var request = URLRequest(url: url)
-        request.setValue("text/html, application/json", forHTTPHeaderField: "Accept")
+        request.setValue("text/html, application/json, application/rss+xml, application/xml, text/xml", forHTTPHeaderField: "Accept")
         let (stream, response) = try await session.bytes(for: request, delegate: Redirects(endpoint))
         guard let http = response as? HTTPURLResponse, let end = http.url,
               end == url || endpoint.allowsRedirect(to: end) else {
@@ -86,6 +86,65 @@ actor Repository {
     private var location: URL?
     private var restored = false
     private var busy = false
+    private var bulletinFile: URL?
+    private var updatingGuide = false
+
+    func restoreBulletin(at now: Int64) -> Bulletin {
+        do {
+            let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                        appropriateFor: nil, create: true)
+            let file = directory.appendingPathComponent("bulletin-v1.json")
+            bulletinFile = file
+            if FileManager.default.fileExists(atPath: file.path) {
+                let local = try GuideRefresh.decode(Data(contentsOf: file), now: now)
+                var result = Bulletin.bundled
+                if local.scheduleAt > result.scheduleAt {
+                    result.schedule = local.schedule
+                    result.scheduleAt = local.scheduleAt
+                }
+                if local.clipsAt > result.clipsAt {
+                    result.clips = local.clips
+                    result.clipsAt = local.clipsAt
+                }
+                if local.releasesAt > result.releasesAt {
+                    result.releases = local.releases
+                    result.releasesAt = local.releasesAt
+                }
+                if local.videosAt > result.videosAt {
+                    result.videos = local.videos
+                    result.videosAt = local.videosAt
+                }
+                if local.singingAt > result.singingAt {
+                    result.singing = local.singing
+                    result.singingAt = local.singingAt
+                }
+                return result
+            }
+        } catch { /* A broken bulletin cache cannot damage the observation archive. */ }
+        return .bundled
+    }
+
+    func refreshGuide(from feed: Bulletin, force: Bool) async -> GuideUpdate {
+        guard !updatingGuide else { return GuideUpdate(feed: feed) }
+        updatingGuide = true
+        defer { updatingGuide = false }
+        let transport = client
+        var out = await GuideRefresh.execute(from: feed, at: Int64(Date().timeIntervalSince1970), force: force) { source in
+            let bytes = try await transport.get(.bulletin(source))
+            guard let text = String(data: bytes, encoding: .utf8) else { throw SourceError.invalid }
+            return text
+        }
+        if out.updated > 0 {
+            do {
+                guard let url = bulletinFile else { throw SourceError.unavailable }
+                let bytes = try JSONEncoder().encode(out.feed)
+                try bytes.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            } catch {
+                out.failures.append("节目缓存")
+            }
+        }
+        return out
+    }
 
     func restore() -> UpdateResult {
         if restored { return UpdateResult(update: cache) }

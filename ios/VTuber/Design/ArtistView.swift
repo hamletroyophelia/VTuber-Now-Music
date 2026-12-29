@@ -18,6 +18,9 @@ struct ArtistView: View {
     let artist: Artist
     let initial: Metric
     let archive: Archive
+    let songs: [Song]
+    let programs: [Program]
+    let showProgram: (Program) -> Void
     let followed: Bool
     let syncing: Bool
     let notice: String
@@ -25,6 +28,10 @@ struct ArtistView: View {
     let refresh: () -> Void
     let close: () -> Void
     @State private var choice: Metric?
+    @State private var selectedPanel: Int?
+    @State private var programsPage = 0
+    @State private var worksPage = 0
+    private var panel: Int { selectedPanel ?? (initial.isNow && !programs.isEmpty ? 0 : 1) }
     @State private var recent = true
     @State private var category = Category.all
     @Environment(\.colorScheme) private var scheme
@@ -42,21 +49,34 @@ struct ArtistView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     heading
-                    trends
-                    #if os(iOS)
-                    if !notice.isEmpty { Text(notice).font(.caption).foregroundStyle(palette.secondary) }
-                    catalogue
-                    destinations
-                    #else
-                    // Keep the close and follow buttons usable while the
-                    // preview lays out the artist's individual song rows.
-                    PreviewSection(title: "正在整理作品…", height: 48, delay: 680) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            catalogue
-                            destinations
+                    PillPicker(labels: ["节目", "作品", "个人趋势"], selected: panel,
+                               tint: palette.accent(initial)) { selectedPanel = $0 }
+                    if panel == 2 {
+                        trends
+                    } else if panel == 0 {
+                        if programs.isEmpty {
+                            EmptyNote(icon: "calendar", title: "暂未收录相关节目", detail: "可以查看作品或前往官方频道。")
+                        } else {
+                            ForEach(Pages.slice(programs, page: programsPage)) { item in
+                                ProgramCard(item: item) { showProgram(item) }
+                            }
+                            PageLinks(page: programsPage, count: programs.count, tint: palette.now) { programsPage = $0 }
                         }
+                        destinations
+                    } else {
+                        #if os(iOS)
+                        if !notice.isEmpty { Text(notice).font(.caption).foregroundStyle(palette.secondary) }
+                        catalogue
+                        destinations
+                        #else
+                        PreviewSection(title: "正在整理作品…", height: 48, delay: 430) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                catalogue
+                                destinations
+                            }
+                        }
+                        #endif
                     }
-                    #endif
                 }
                 .padding(.bottom, 22)
             }
@@ -136,7 +156,7 @@ struct ArtistView: View {
     }
 
     @ViewBuilder private var catalogue: some View {
-        let works = archive.catalogues[artist.id] ?? []
+        let works = self.songs
         let songs = works.filter { category.includes($0) }
         HStack {
             Text("作品").font(.title3.bold())
@@ -149,11 +169,12 @@ struct ArtistView: View {
         if works.isEmpty {
             EmptyNote(icon: "music.note", title: "暂无作品选录", detail: "可以在下方查看这位成员的官方频道。")
         } else {
-            CategoryPicker(category: $category)
+            CategoryPicker(category: $category).onChange(of: category) { _, _ in worksPage = 0 }
             if songs.isEmpty {
                 EmptyNote(icon: "music.note", title: "该分类暂无记录", detail: "切换到「全部」查看其他已收录的作品。")
             } else {
-                ForEach(songs) { song in SongRow(song: song) }
+                ForEach(Pages.slice(songs, page: worksPage)) { song in SongRow(song: song) }
+                PageLinks(page: worksPage, count: songs.count, tint: palette.music) { worksPage = $0 }
             }
         }
     }

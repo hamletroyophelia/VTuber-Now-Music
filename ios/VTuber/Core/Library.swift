@@ -77,7 +77,7 @@ struct SongMatch: Identifiable {
     let song: Song
     var id: String { song.id }
 
-    static func search(_ archive: Archive, people: [Artist], term: String, category: Category) async throws -> [SongMatch] {
+    static func search(_ archive: Archive, people: [Artist], term: String, category: Category, guide: Guide? = nil) async throws -> [SongMatch] {
         let term = term.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         var seen = Set<String>()
         var results = [SongMatch]()
@@ -87,7 +87,13 @@ struct SongMatch: Identifiable {
                 await Task.yield()
             }
             let artistMatches = artist.matches(term)
-            for song in archive.catalogues[artist.id] ?? [] where category.includes(song) {
+            let catalogue: [Song]
+            if let guide, !guide.feed.videos.isEmpty || !guide.feed.singing.isEmpty {
+                catalogue = guide.catalogue(for: artist.id, archive: archive)
+            } else {
+                catalogue = archive.catalogues[artist.id] ?? []
+            }
+            for song in catalogue where category.includes(song) {
                 if (artistMatches || song.title.lowercased().contains(term)) && seen.insert(song.id).inserted {
                     results.append(SongMatch(artist: artist, song: song))
                 }
