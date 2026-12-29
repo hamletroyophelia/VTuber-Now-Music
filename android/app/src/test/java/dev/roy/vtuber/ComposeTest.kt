@@ -44,6 +44,73 @@ class ComposeTest {
         }
     }
 
+
+    private fun firstScreen(tab: String, mini: Boolean = false, scale: Float = 1f) {
+        val music = tab == "music"
+        val item = Program("abcdefghijk", if (music) "Evening cover" else "Tonight's show",
+            if (music) "cover" else "live", 1736899200, byline = "Test artist")
+        val guide = Guide("home", if (music) listOf("home","mv","original","cover","karaoke","release")
+            else listOf("home","live","planned","clip","archive"), 1736899300, false,
+            shelves = listOf(Shelf(if (music) "mv" else "live", listOf(item))))
+        val selected = if (mini) Selection("fixture", "Singer", Track("ABCDEFGHIJK", "Earlier karaoke", 0, kind = "karaoke")) else null
+        show(Ui(tab = tab, guide = guide, groups = listOf("Hololive"), partial = true, selection = selected), scale)
+        // Accessibility announcements may include text hidden below a scroll viewport.
+        // Measure the actual title before sending any gesture.
+        val title = rule.onNodeWithText(item.title, useUnmergedTree = true)
+        title.assertIsDisplayed()
+        val visible = title.fetchSemanticsNode().boundsInRoot
+        val full = title.fetchSemanticsNode().size
+        assertTrue("title is clipped: $visible of $full", visible.height >= full.height - 1)
+        rule.onNodeWithText(if (music) "翻唱 MV" else "采集时在播", useUnmergedTree = true).assertIsDisplayed()
+        rule.onNodeWithTag("section-home").assertIsDisplayed().assertIsSelected()
+        rule.onNodeWithTag("rank-list").assertDoesNotExist()
+        if (mini) {
+            val bar = rule.onNodeWithTag("mini-player").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue("title behind mini player", visible.bottom <= bar.top)
+        }
+        rule.onNodeWithTag("program-abcdefghijk").performClick()
+        assertEquals("programOpen" to item.id, commands.single())
+        rule.onNodeWithText("重试").performScrollTo().performClick()
+        assertEquals("refresh" to null, commands.last())
+    }
+
+    @Config(qualifiers = "w800dp-h600dp-large-land-hdpi")
+    @Test fun firstScreenTabletLive() = firstScreen("now")
+
+    @Config(qualifiers = "w800dp-h600dp-large-land-night-hdpi")
+    @Test fun firstScreenTabletMusicWithSelection() = firstScreen("music", mini = true)
+
+    @Config(qualifiers = "w740dp-h360dp-normal-land-xxhdpi")
+    @Test fun firstScreenShortLiveWithSelection() = firstScreen("now", mini = true)
+
+    @Config(qualifiers = "w640dp-h320dp-normal-land-hdpi")
+    @Test fun firstScreenShortMusic() = firstScreen("music")
+
+    @Config(qualifiers = "w840dp-h620dp-large-land-hdpi")
+    @Test fun firstScreenWideLargeText() = firstScreen("now", scale = 1.6f)
+
+    @Test fun firstScreenPortrait() = firstScreen("now")
+
+    @Test fun emptyWatchLaterGoesToProgramsWithoutAChartOrAnAccount() {
+        show(Ui(tab = "following", guide = Guide("saved", listOf("home", "saved"), 0, false)))
+        rule.onNodeWithText("还没有收藏").assertIsDisplayed()
+        rule.onNodeWithTag("rank-list").assertDoesNotExist()
+        rule.onNodeWithText("去 Now 找节目").assertIsDisplayed().performClick()
+        assertEquals("discover" to "now", commands.single())
+    }
+
+    @Config(qualifiers = "w800dp-h600dp-large-land-hdpi")
+    @Test fun tabletDetailsShowTitleAndActionWithoutScrolling() {
+        val clip = Program("ABCDEFGHIJK", "Clip title from the feed", "clip", 1736899300,
+            byline = "Artist", credit = "Translator", origin = "abcdefghijk", article = "123")
+        show(Ui(guide = Guide("clip", listOf("home", "clip"), 1736899300, false, opened = clip)))
+        rule.onNodeWithText(clip.title).assertIsDisplayed()
+        rule.onNodeWithText("翻译剪辑 · Translator").assertIsDisplayed()
+        rule.onNodeWithTag("program-link").assertIsDisplayed()
+        rule.onNodeWithTag("save-program").assertIsDisplayed().performClick()
+        assertEquals("saveProgram" to null, commands.single())
+    }
+
     @Test fun contentEntryAndCategoryActions() {
         val p = Program("abcdefghijk", "Test stream", "live", 1736899200, byline = "Example")
         val home = Guide("home", listOf("home","live","planned","clip","archive"), 1736899300, false,

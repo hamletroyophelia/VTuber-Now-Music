@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.Instant
@@ -83,7 +85,7 @@ private fun ProgramArt(item: Program, hero: Boolean, modifier: Modifier) {
     val deep = Color.hsl(shade.toFloat(), .55f, .23f)
     val light = Color.hsl(((shade + 32) % 360).toFloat(), .79f, .70f)
     val background = Brush.linearGradient(listOf(deep, Color.hsl(shade.toFloat(), .61f, .47f), light))
-    Artwork(art, modifier.clip(RoundedCornerShape(if (hero) 22.dp else 14.dp)).background(background)) {
+    Artwork(art, modifier.clearAndSetSemantics { }.clip(RoundedCornerShape(if (hero) 22.dp else 14.dp)).background(background)) {
         Canvas(Modifier.fillMaxSize()) {
             val x = size.width * if (hero) .77f else if (scheduled || clip) .5f else .66f
             val pos = Offset(x, size.height * .52f)
@@ -160,10 +162,16 @@ private fun ProgramInfo(item: Program, hero: Boolean, modifier: Modifier = Modif
 }
 
 @Composable
-internal fun ProgramCard(item: Program, hero: Boolean, send: Send) {
+internal fun ProgramCard(item: Program, hero: Boolean, send: Send, coverWidth: Dp? = null) {
     Surface(onClick = { send("programOpen", item.id) }, modifier = Modifier.fillMaxWidth().testTag("program-" + item.id),
         color = card, shape = RoundedCornerShape(if (hero) 26.dp else 19.dp)) {
-        if (hero) {
+        if (hero && coverWidth != null) {
+            Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                ProgramArt(item, coverWidth >= 220.dp, Modifier.width(coverWidth).aspectRatio(16f / 9f))
+                ProgramInfo(item, true, Modifier.weight(1f).padding(end = 6.dp))
+            }
+        } else if (hero) {
             Column(Modifier.padding(6.dp)) {
                 ProgramArt(item, true, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                 ProgramInfo(item, true, Modifier.padding(horizontal = 10.dp, vertical = 9.dp))
@@ -172,6 +180,7 @@ internal fun ProgramCard(item: Program, hero: Boolean, send: Send) {
             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val art = if (item.kind == "release") Modifier.size(82.dp)
+                    else if (coverWidth != null) Modifier.width(minOf(coverWidth, 160.dp)).aspectRatio(16f / 9f)
                     else Modifier.fillMaxWidth(if (LocalDensity.current.fontScale > 1.35f) .27f else .34f).aspectRatio(1.48f)
                 ProgramArt(item, false, art)
                 ProgramInfo(item, false, Modifier.weight(1f))
@@ -211,8 +220,62 @@ private fun ContentTabs(ui: Ui, guide: Guide, send: Send) {
 
 @Composable
 fun DiscoverPage(ui: Ui, guide: Guide, list: LazyListState, send: Send, sources: () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Measure the feed itself, after the navigation rail, safe area and any mini bar.
+        val wide = maxWidth >= 440.dp
+        val short = wide && maxHeight < 315.dp
+        val coverWidth = if (!wide) null else if (short) 152.dp else minOf(288.dp, (maxWidth - 46.dp) * .42f)
+        ProgramList(ui, guide, list, send, sources, coverWidth, short)
+    }
+}
+
+internal fun Guide.caption(area: String) = when {
+    at > 0 -> (if (recent) "更新于 " else "快照 ") + clock(at) + " · 本地时间"
+    area == "music" -> "MV、歌回与最新发行"
+    else -> "直播与预告"
+}
+
+private fun LazyListScope.guideStatus(ui: Ui, guide: Guide, send: Send, wide: Boolean) {
+    val issue = ui.warning || ui.message != null || ui.partial
+    val showTime = ui.tab == "now" || ui.tab == "music"
+    val inline = wide && issue && showTime && (guide.shelves.isNotEmpty() || guide.items.isNotEmpty())
+    if (showTime) item(key = "timestamp") {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(guide.caption(ui.tab), style = MaterialTheme.typography.bodySmall, color = muted)
+                if (inline) GuideWarning(ui)
+            }
+            if (ui.tab == "now") TextButton(onClick = { send("tab", "live") },
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("today-schedule")) { Text("完整日程") }
+            if (ui.busy) ActionIcon(Icons.Rounded.Close, "停止更新") { send("cancel") }
+            else if (inline) TextButton(onClick = { send("refresh") }) { Text("重试") }
+            else ActionIcon(Icons.Rounded.Refresh, "刷新节目和作品") { send("refresh") }
+        }
+    }
+    if (issue && !inline) item(key = "status") {
+        if (guide.shelves.isEmpty() && guide.items.isEmpty()) Notice(ui, send)
+        else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            GuideWarning(ui, Modifier.weight(1f))
+            if (!ui.busy) TextButton(onClick = { send("refresh") }) { Text("重试") }
+        }
+    }
+}
+
+@Composable
+private fun GuideWarning(ui: Ui, modifier: Modifier = Modifier) {
+    Text(if (ui.warning) "部分本地内容无法保存" else "部分来源暂不可用，正在显示已有内容",
+        color = muted, style = MaterialTheme.typography.bodySmall,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
+@Composable
+private fun ProgramList(
+    ui: Ui, guide: Guide, list: LazyListState, send: Send, sources: () -> Unit, coverWidth: Dp?, short: Boolean
+) {
     val context = LocalContext.current
     val sections = guide.shelves
+    val leadFirst = short && sections.isNotEmpty()
     val area = ui.tab
     val section = guide.section
     val key = area + "/" + section + "/" + guide.page
@@ -227,30 +290,7 @@ fun DiscoverPage(ui: Ui, guide: Guide, list: LazyListState, send: Send, sources:
         contentPadding = PaddingValues(start = 15.dp, end = 15.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "filters") { ContentTabs(ui, guide, send) }
-        if (area == "now" || area == "music") item(key = "timestamp") {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                val summary = when {
-                    guide.at > 0 -> (if (guide.recent) "更新于 " else "快照 ") + clock(guide.at) + " · 本地时间"
-                    area == "music" -> "MV、歌回与最新发行"
-                    else -> "直播与预告"
-                }
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = muted, modifier = Modifier.weight(1f))
-                if (area == "now") TextButton(onClick = { send("tab", "live") },
-                    contentPadding = PaddingValues(horizontal = 6.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("today-schedule")) { Text("完整日程") }
-                if (ui.busy) ActionIcon(Icons.Rounded.Close, "停止更新") { send("cancel") }
-                else ActionIcon(Icons.Rounded.Refresh, "刷新节目和作品") { send("refresh") }
-            }
-        }
-        if (ui.warning || ui.message != null || ui.partial) item(key = "status") {
-            if (sections.isEmpty() && guide.items.isEmpty()) Notice(ui, send)
-            else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(if (ui.warning) "部分本地内容无法保存" else "部分来源暂不可用，正在显示已有内容",
-                    color = muted, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
-                if (!ui.busy) TextButton(onClick = { send("refresh") }) { Text("重试") }
-            }
-        }
+        if (!leadFirst) guideStatus(ui, guide, send, coverWidth != null)
         sections.forEachIndexed { index, shelf ->
             if (index != 0) {
                 item(key = "all-" + shelf.section) {
@@ -265,9 +305,10 @@ fun DiscoverPage(ui: Ui, guide: Guide, list: LazyListState, send: Send, sources:
                     }
                 }
             }
-            items(shelf.items, key = { it.id }) { item -> ProgramCard(item, index == 0, send) }
+            items(shelf.items, key = { it.id }) { item -> ProgramCard(item, index == 0, send, coverWidth) }
+            if (leadFirst && index == 0) guideStatus(ui, guide, send, true)
         }
-        items(guide.items, key = { it.id }) { item -> ProgramCard(item, false, send) }
+        items(guide.items, key = { it.id }) { item -> ProgramCard(item, false, send, coverWidth) }
         if (guide.items.isEmpty() && sections.isEmpty()) {
             item(key = "no-programs") {
                 val empty = when {
@@ -278,10 +319,24 @@ fun DiscoverPage(ui: Ui, guide: Guide, list: LazyListState, send: Send, sources:
                     section == "live" -> "暂时没有直播" to "切换到预告，查看接下来的直播安排。"
                     else -> "暂无相关节目" to "切换分类或查看来源。"
                 }
+                val saved = section == "saved" && ui.query.isEmpty()
                 val artist = area == "music" || area == "following"
-                EmptyState(empty.first, empty.second, busy = ui.busy,
-                    action = if (artist) "浏览艺人" else "查看来源") {
-                    if (artist) send("tab","library") else sources()
+                val symbol = when {
+                    saved -> "bookmark"
+                    area == "following" -> "library"
+                    else -> area
+                }
+                val action = when {
+                    saved -> "去 Now 找节目"
+                    artist -> "浏览艺人"
+                    else -> "查看来源"
+                }
+                EmptyState(empty.first, empty.second, busy = ui.busy, action = action, symbol = symbol) {
+                    when {
+                        saved -> send("discover", "now")
+                        artist -> send("tab", "library")
+                        else -> sources()
+                    }
                 }
             }
         }
@@ -300,6 +355,20 @@ fun DiscoverPage(ui: Ui, guide: Guide, list: LazyListState, send: Send, sources:
     }
 }
 
+@Composable
+private fun ProgramSummary(item: Program, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(item.title.ifBlank { item.byline + " · 直播日程" }, fontWeight = FontWeight.Bold,
+            fontSize = 20.sp, lineHeight = 26.sp)
+        Text(item.byline, color = ink, fontWeight = FontWeight.Medium)
+        if (item.credit.isNotEmpty()) Text("翻译剪辑 · " + item.credit, color = accent, fontWeight = FontWeight.Bold)
+        Text(item.date(true), color = muted, style = MaterialTheme.typography.bodySmall)
+        if (item.kind in listOf("live","planned","archive")) {
+            Text("实际开播和回放状态以 YouTube 为准。", color = muted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProgramSheet(item: Program, guide: Guide, favorites: Set<String>, send: Send) {
@@ -314,18 +383,22 @@ fun ProgramSheet(item: Program, guide: Guide, favorites: Set<String>, send: Send
                     modifier = Modifier.weight(1f).semantics { heading() })
                 ActionIcon(Icons.Rounded.Close, "关闭节目详情", action = close)
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val release = item.kind == "release"
-                ProgramArt(item, true, Modifier.widthIn(max = if (release) 230.dp else 440.dp)
-                    .fillMaxWidth().aspectRatio(if (release) 1f else 16f / 9f))
-            }
-            Text(item.title.ifBlank { item.byline + " · 直播日程" }, fontWeight = FontWeight.Bold,
-                fontSize = 20.sp, lineHeight = 26.sp)
-            Text(item.byline, color = ink, fontWeight = FontWeight.Medium)
-            if (item.credit.isNotEmpty()) Text("翻译剪辑 · " + item.credit, color = accent, fontWeight = FontWeight.Bold)
-            Text(item.date(true), color = muted, style = MaterialTheme.typography.bodySmall)
-            if (item.kind in listOf("live","planned","archive")) {
-                Text("实际开播和回放状态以 YouTube 为准。", color = muted, style = MaterialTheme.typography.bodySmall)
+                if (maxWidth >= 470.dp) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ProgramArt(item, false, Modifier.width(if (release) 126.dp else 196.dp)
+                            .aspectRatio(if (release) 1f else 16f / 9f))
+                        ProgramSummary(item, Modifier.weight(1f))
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ProgramArt(item, true, Modifier.align(Alignment.CenterHorizontally)
+                            .widthIn(max = if (release) 230.dp else 440.dp).fillMaxWidth()
+                            .aspectRatio(if (release) 1f else 16f / 9f))
+                        ProgramSummary(item)
+                    }
+                }
             }
             Button(onClick = { context.openSite(item.link()) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("program-link")) {

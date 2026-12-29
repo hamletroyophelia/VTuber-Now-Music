@@ -465,3 +465,78 @@ fn programme_indexes_follow_new_metadata_and_resolve_each_tab_independently() {
     store.profile_mut(SORA).unwrap().songs.clear();
     assert!(Browse::find(&store, Area::Music, &event.key).is_none());
 }
+
+#[test]
+fn local_watch_later_and_empty_following_skip_feed_requests() {
+    use vtuber::session::Tab;
+    let root = Scratch::new();
+    let now = AT + 86_400;
+    let e = Engine::new(&root.0, Offline, now);
+    let enter = || {
+        e.dispatch(
+            Action::Discover {
+                value: Tab::Following,
+            },
+            now,
+        )
+    };
+    let local = |ui: Value| {
+        assert_eq!(ui["total"], 0);
+        assert_eq!(ui["busy"], false);
+        assert!(ui["message"].is_null());
+        assert_eq!(ui["errors"], 0);
+        ui
+    };
+    assert_eq!(local(enter())["guide"]["items"], json!([]));
+    local(e.dispatch(Action::Refresh, now));
+    local(e.dispatch(
+        Action::Browse {
+            value: Section::Saved,
+        },
+        now,
+    ));
+    e.dispatch(Action::Discover { value: Tab::Now }, now);
+    e.dispatch(
+        Action::ProgramOpen {
+            value: "CK6R7mxtX7w".into(),
+        },
+        now,
+    );
+    e.dispatch(Action::SaveProgram, now);
+    e.dispatch(Action::Star { id: SORA.into() }, now);
+    let saved = local(enter());
+    assert_eq!(saved["guide"]["items"][0]["key"], "CK6R7mxtX7w");
+    local(e.dispatch(Action::Open, now + 300));
+    let mine = e.dispatch(
+        Action::Browse {
+            value: Section::Home,
+        },
+        now,
+    );
+    assert_eq!(mine["total"], 5);
+    assert_eq!(mine["guide"]["items"][0]["key"], "CK6R7mxtX7w");
+    let epoch = mine["epoch"].as_u64().unwrap();
+    local(e.dispatch(
+        Action::Browse {
+            value: Section::Saved,
+        },
+        now,
+    ));
+    assert!(!e.work(epoch, now));
+    let live = e.dispatch(
+        Action::Browse {
+            value: Section::Home,
+        },
+        now,
+    );
+    assert!(live["busy"].as_bool().unwrap());
+    let unfollowed = local(e.dispatch(Action::Star { id: SORA.into() }, now));
+    assert_eq!(unfollowed["guide"]["items"], json!([]));
+    let still_saved = local(e.dispatch(
+        Action::Browse {
+            value: Section::Saved,
+        },
+        now,
+    ));
+    assert_eq!(still_saved["guide"]["items"][0]["key"], "CK6R7mxtX7w");
+}

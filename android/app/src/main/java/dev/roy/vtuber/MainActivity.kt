@@ -16,6 +16,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -173,13 +175,20 @@ fun VTuberApp(ui: Ui, send: Send) {
     if (ui.detail?.picker != null) ComparisonSheet(ui.detail, ui.detail.picker, ui.favorites, send)
     if (ui.calendar != null) CalendarSheet(ui, ui.calendar, send)
     BoxWithConstraints(Modifier.fillMaxSize().background(palette.surface)) {
-        val rail = maxWidth >= 700.dp
+        val short = maxWidth >= 520.dp && maxHeight < 480.dp
+        val rail = maxWidth >= 700.dp || short
         Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
-            if (rail) NavigationRail(containerColor = card, header = { BrandMark() }) {
-                Spacer(Modifier.height(16.dp))
-                navigation.forEach { (key, name) ->
-                    NavigationRailItem(selected = ui.tab == key, onClick = { navigate(key) },
-                        icon = { if (key == "following") Icon(Icons.Rounded.Favorite, null) else Glyph(key) }, label = { Text(name) }, modifier = Modifier.testTag("nav-$key"))
+            if (rail) NavigationRail(containerColor = card) {
+                Column(Modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (!short) {
+                        BrandMark()
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    navigation.forEach { (key, name) ->
+                        NavigationRailItem(selected = ui.tab == key, onClick = { navigate(key) },
+                            icon = { if (key == "following") Icon(Icons.Rounded.Favorite, null) else Glyph(key) },
+                            label = { Text(name) }, modifier = Modifier.testTag("nav-$key"))
+                    }
                 }
             }
             Scaffold(
@@ -209,7 +218,7 @@ fun VTuberApp(ui: Ui, send: Send) {
             ) { inset ->
                 Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().imePadding()) {
-                        Header(ui, send, searching, artistState, back, ::openSources) {
+                        Header(ui, send, searching, artistState, back, ::openSources, short, rail) {
                             searching = !searching
                             if (searching && ui.tab == "library") recent = false
                             send("pause")
@@ -270,16 +279,16 @@ private fun BrandMark() {
 @Composable
 private fun Header(
     ui: Ui, send: Send, searching: Boolean, artistState: LazyListState,
-    back: () -> Unit, sources: () -> Unit, search: () -> Unit
+    back: () -> Unit, sources: () -> Unit, short: Boolean, rail: Boolean, search: () -> Unit
 ) {
     val d = ui.detail
-    Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = if (d == null) 17.dp else 4.dp, end = 4.dp),
+    Row(Modifier.fillMaxWidth().heightIn(min = if (short) 50.dp else 62.dp).padding(start = if (d == null) 17.dp else 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (d == null) {
             val ranking = ui.guide == null && (ui.tab == "now" || ui.tab == "music")
             if (ranking || ui.tab == "live") ActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, "返回内容", action = back)
-            else if (LocalDensity.current.fontScale < 1.45f) BrandMark()
-            Spacer(Modifier.width(9.dp))
+            else if (!rail && LocalDensity.current.fontScale < 1.45f) BrandMark()
+            if (!rail || ranking || ui.tab == "live") Spacer(Modifier.width(9.dp))
             val name = when (ui.tab) { "now" -> "Now"; "music" -> "Music"; "library" -> "艺人"; "following" -> "我的关注"; else -> "直播日程" }
             BoxWithConstraints(Modifier.weight(1f)) {
                 val typeWidth = maxWidth / LocalDensity.current.fontScale
@@ -289,7 +298,10 @@ private fun Header(
                     Text(if (shortRank) "排行" else if (ranking) "$name 排行" else if (showBrand) "VTuber $name" else name,
                         fontSize = (if (typeWidth < 69.dp) 18 else 21).sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                    Text((if (shortRank) "$name · " else "") + ui.groups.getOrNull(ui.org).orEmpty(), color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                    val snapshot = ui.guide?.takeIf { short && it.at > 0 && it.shelves.isNotEmpty() }
+                    val subtitle = if (snapshot != null) snapshot.caption(ui.tab)
+                        else (if (shortRank) "$name · " else "") + ui.groups.getOrNull(ui.org).orEmpty()
+                    Text(subtitle, color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (ui.guide != null && ui.tab != "following") {

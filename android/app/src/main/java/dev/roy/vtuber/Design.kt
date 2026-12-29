@@ -141,6 +141,14 @@ fun Glyph(name: String, modifier: Modifier = Modifier, color: Color = LocalConte
                 drawArc(color, 180f, 180f, false, p(4, 14), Size(16 * k, 12 * k), style = stroke)
                 line(4, 20, 20, 20)
             }
+            "bookmark" -> drawPath(Path().apply {
+                moveTo(k * 6, k * 4)
+                lineTo(k * 18, k * 4)
+                lineTo(k * 18, k * 21)
+                lineTo(k * 12, k * 17)
+                lineTo(k * 6, k * 21)
+                close()
+            }, color, style = stroke)
             "pause" -> { line(8, 6, 8, 18, 4f); line(16, 6, 16, 18, 4f) }
             "play" -> drawPath(Path().apply { moveTo(k * 6, k * 3); lineTo(k * 20, k * 12); lineTo(k * 6, k * 21); close() }, color)
             "external" -> {
@@ -265,11 +273,14 @@ fun Notice(ui: Ui, send: Send) {
 }
 
 @Composable
-fun EmptyState(title: String, subtitle: String, busy: Boolean = false, action: String? = null, retry: () -> Unit = {}) {
+fun EmptyState(
+    title: String, subtitle: String, busy: Boolean = false, action: String? = null,
+    symbol: String = "trend", retry: () -> Unit = {},
+) {
     Column(Modifier.fillMaxWidth().padding(vertical = 36.dp, horizontal = 20.dp).testTag("empty"),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (busy) CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
-        else Glyph("trend", Modifier.size(34.dp), accent)
+        else Glyph(symbol, Modifier.size(34.dp), accent)
         Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ink)
         Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = muted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)

@@ -381,6 +381,15 @@ impl Session {
             .unwrap_or(0)
             .max(self.store.roster.at)
     }
+    /// Personal lists without a live feed have no network prerequisite.
+    /// Bookmarks carry the original program when it leaves the current guide.
+    fn local_list(&self) -> bool {
+        self.tab == Tab::Following
+            && self.detail.is_none()
+            && (self.browse.personal.section == Section::Saved
+                || self.store.favorites.artists.is_empty())
+    }
+
     fn begin(&mut self, now: i64, force: bool) {
         self.stop();
         self.epoch += 1;
@@ -391,6 +400,9 @@ impl Session {
         self.issue = None;
         self.stopped = false;
         self.offline = 0;
+        if self.local_list() {
+            return;
+        }
         let need = |at, ttl| force || !fresh(at, now, ttl);
         let org = self.store.org;
         let connected = !self.key.is_empty();
@@ -837,11 +849,17 @@ impl Session {
             Browse { value } if self.content && self.detail.is_none() => {
                 let area = self.area();
                 if guide::Browse::options(area).contains(&value) {
+                    let changed = area == Area::Personal && self.browse.personal.section != value;
                     self.browse.opened = None;
                     *self.browse.cursor(area) = guide::Cursor {
                         section: value,
                         page: 0,
                     };
+                    if changed {
+                        // Invalidate outstanding requests when switching to watch later,
+                        // or resume only due sources when returning to followed shows.
+                        self.begin(now, false);
+                    }
                 }
             }
             FeedPage { value } if self.content => {
@@ -1165,11 +1183,15 @@ impl Session {
             }
             More => self.more(),
             Star { id } if self.store.artist(&id).is_some() => {
+                let was_local = self.local_list();
                 let set = &mut self.store.favorites.artists;
                 if !set.remove(&id) {
                     set.insert(id);
                 }
                 self.store.warning |= self.store.save_favorites().is_err();
+                if was_local != self.local_list() {
+                    self.begin(now, false);
+                }
             }
             Query { value } => {
                 let area = self.area();
@@ -1251,7 +1273,7 @@ impl Session {
             "errors":self.errors,"message":self.issue.as_ref().map(Problem::message),
             "warning":self.store.warning,"at":self.aggregate_at(),"favorites":self.store.favorites.artists,
             "selection":self.selection,"roster":self.store.artists.len(),
-            "partial":self.stopped||self.store.roster.partial||
+            "partial":self.stopped||(self.store.roster.partial && !self.local_list())||
                 (self.tab==Tab::Live && self.store.schedule.partial)||
                 ((!self.content || self.detail.as_ref().is_some_and(|d| d.panel==Panel::Trend))&&metric.activity()&&!self.store.activity.complete&&self.store.activity.at>0)
         });
