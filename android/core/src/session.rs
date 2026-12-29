@@ -2,6 +2,7 @@
 //! Scrolling, system theme, sheets and ACTION_VIEW remain platform concerns.
 use crate::{
     cache::{fresh, Store},
+    guide::{self, Area, Browse, Section},
     model::*,
     rank::{self, Filter, Timeline, Trend},
     sources::{
@@ -25,6 +26,7 @@ pub enum Tab {
     Now,
     Music,
     Live,
+    Following,
     Library,
 }
 #[derive(Deserialize, Serialize, Copy, Clone, Default, PartialEq, Eq)]
@@ -33,6 +35,7 @@ pub enum Panel {
     #[default]
     Trend,
     Songs,
+    Shows,
     Releases,
 }
 
@@ -44,6 +47,13 @@ pub enum Action {
     Refresh,
     Cancel,
     Tab { value: Tab },
+    Discover { value: Tab },
+    Browse { value: Section },
+    FeedPage { value: i32 },
+    ProgramOpen { value: String },
+    CloseProgram,
+    SaveProgram,
+    QueueProgram,
     Metric { value: Metric },
     Growth,
     Sort { value: String },
@@ -194,6 +204,8 @@ pub struct Session {
     path: PathBuf,
     key: String,
     tab: Tab,
+    content: bool,
+    browse: Browse,
     now_filter: Filter,
     music_filter: Filter,
     query: String,
@@ -225,6 +237,8 @@ impl Session {
             path: path.to_owned(),
             key: String::new(),
             tab: Tab::Now,
+            content: true,
+            browse: Browse::default(),
             now_filter: Filter::new(Metric::Subs),
             music_filter: Filter::new(if org == 0 {
                 Metric::Listeners
@@ -247,6 +261,13 @@ impl Session {
             issue: None,
             stopped: false,
             offline: 0,
+        }
+    }
+    fn area(&self) -> Area {
+        match self.tab {
+            Tab::Music => Area::Music,
+            Tab::Following => Area::Personal,
+            _ => Area::Now,
         }
     }
     fn filter(&self) -> &Filter {
@@ -302,6 +323,18 @@ impl Session {
         self.now_filter.playing = false
     }
     fn aggregate_at(&self) -> i64 {
+        if self.content && self.detail.is_none() {
+            let feed = &self.store.bulletin;
+            return match self.tab {
+                Tab::Now if self.store.org != 0 => self.store.schedule.at,
+                Tab::Now if self.browse.now.section == Section::Clip => feed.clips_at,
+                Tab::Now => feed.schedule_at,
+                Tab::Music if self.browse.music.section == Section::Release => feed.releases_at,
+                Tab::Music if self.browse.music.section == Section::Karaoke => feed.singing_at,
+                Tab::Music => feed.videos_at,
+                _ => 0,
+            };
+        }
         if self.tab == Tab::Live {
             return self.store.schedule.at;
         }
@@ -313,6 +346,8 @@ impl Session {
         if let Some(d) = &self.detail {
             if let Some(p) = self.store.profiles.get(&d.id) {
                 match d.panel {
+                    Panel::Shows if self.store.org == 0 => return self.store.bulletin.schedule_at,
+                    Panel::Shows => return self.store.schedule.at,
                     Panel::Songs => return p.songs_at.max(self.extra.at),
                     Panel::Releases => return p.releases_at,
                     Panel::Trend if metric == Metric::Originals => return p.songs_at,
@@ -413,6 +448,20 @@ impl Session {
                         self.issue = Some(Problem::NoKey)
                     }
                 }
+                Panel::Shows => {
+                    if org == 0 {
+                        if need(self.store.bulletin.schedule_at, guide::CAST_TTL) {
+                            work.push(Work::Feed(Section::Live));
+                        }
+                        if need(self.store.bulletin.clips_at, guide::CLIP_TTL) {
+                            work.push(Work::Feed(Section::Clip));
+                        }
+                    } else if connected && need(self.store.schedule.at, 55) {
+                        work.push(Work::Live);
+                    } else if !connected && self.store.schedule.items.is_empty() {
+                        self.issue = Some(Problem::NoKey);
+                    }
+                }
                 Panel::Releases => {
                     if !a.official.is_empty() && need(p.releases_at, DAY) {
                         work.push(Work::Releases(a.clone()))
@@ -420,6 +469,39 @@ impl Session {
                 }
             }
             self.queue.extend(work);
+            return;
+        }
+        if self.content {
+            let feed = &self.store.bulletin;
+            if org == 0 {
+                if self.tab != Tab::Music {
+                    if need(feed.schedule_at, guide::CAST_TTL) {
+                        self.queue.push_back(Work::Feed(Section::Live));
+                    }
+                    if need(feed.clips_at, guide::CLIP_TTL) {
+                        self.queue.push_back(Work::Feed(Section::Clip));
+                    }
+                }
+                if self.tab != Tab::Now && need(feed.videos_at, guide::MUSIC_TTL) {
+                    self.queue.push_back(Work::Feed(Section::Mv));
+                }
+                if self.tab != Tab::Now && need(feed.singing_at, guide::MUSIC_TTL) {
+                    self.queue.push_back(Work::Feed(Section::Karaoke));
+                }
+                if self.tab != Tab::Now && need(feed.releases_at, guide::RELEASE_TTL) {
+                    self.queue.push_back(Work::Feed(Section::Release));
+                }
+            } else if connected {
+                if need(self.store.roster.at, DAY) {
+                    self.queue.push_back(Work::Directory);
+                }
+                if self.tab != Tab::Music && need(self.store.schedule.at, 55) {
+                    self.queue.push_back(Work::Live);
+                }
+            } else if self.store.artists.is_empty() {
+                self.issue = Some(Problem::NoKey);
+            }
+            // A home visit never starts a full-roster history crawl.
             return;
         }
         if self.tab == Tab::Live {
@@ -510,12 +592,7 @@ impl Session {
             .tracks
             .iter()
             .filter(|_| self.extra.id == d.id && self.extra.mode == dex_mode(d.kind));
-        let public = self
-            .store
-            .profiles
-            .get(&d.id)
-            .into_iter()
-            .flat_map(|p| p.songs.iter());
+        let public = guide::available(&self.store, &d.id);
         let mut tracks: Vec<_> = from_dex
             .chain(public)
             .filter(|t| d.kind == Kind::All || t.kind == d.kind)
@@ -594,12 +671,13 @@ impl Session {
                 err,
                 Problem::Limited(_) | Problem::Refused | Problem::NoKey | Problem::Storage
             ) || self.offline >= 3;
-            if stop {
+            if stop && (!matches!(work, Work::Feed(_)) || matches!(err, Problem::Storage)) {
                 self.stopped = !self.queue.is_empty();
                 self.queue.clear()
             }
             self.issue = Some(err)
-        } else if (work == Work::ChartIndex || work == Work::Directory)
+        } else if (self.detail.is_some() || !self.content)
+            && (work == Work::ChartIndex || work == Work::Directory)
             && !self.queue.contains(&Work::ChartIndex)
             && (self.detail.is_some()
                 || (self.tab == Tab::Music && self.filter().metric == Metric::Originals))
@@ -617,7 +695,8 @@ impl Session {
                     self.queue.push_back(Work::Songs(a.clone()));
                 }
             }
-        } else if work == Work::Directory
+        } else if !self.content
+            && work == Work::Directory
             && self.detail.is_none()
             && self.tab == Tab::Now
             && !self.filter().metric.activity()
@@ -653,13 +732,17 @@ impl Session {
                 .cloned()
         };
         if let Some(s) = chosen {
-            self.selection = Some(s.clone());
-            let recent = &mut self.store.favorites.recent;
-            recent.retain(|v| v.track.key() != s.track.key());
-            recent.insert(0, s);
-            recent.truncate(100);
-            self.store.warning |= self.store.save_favorites().is_err();
+            self.select(s);
         }
+    }
+
+    fn select(&mut self, s: Selection) {
+        self.selection = Some(s.clone());
+        let recent = &mut self.store.favorites.recent;
+        recent.retain(|v| v.track.key() != s.track.key());
+        recent.insert(0, s);
+        recent.truncate(100);
+        self.store.warning |= self.store.save_favorites().is_err();
     }
 
     /// Navigate to the total for exactly the observation selected in the plot.
@@ -688,6 +771,8 @@ impl Session {
                         .copied()
                 })
                 .any(|last| (last - point.date).num_days() >= 30);
+        self.content = false;
+        self.browse.opened = None;
         self.tab = if metric.music() { Tab::Music } else { Tab::Now };
         let mut filter = Filter::new(metric);
         filter.all = all;
@@ -705,6 +790,7 @@ impl Session {
         if matches!(
             cmd,
             Tab { .. }
+                | Discover { .. }
                 | Metric { .. }
                 | Step { .. }
                 | Seek { .. }
@@ -737,14 +823,74 @@ impl Session {
                     self.begin(now, true)
                 }
             }
-            Tab { value } => {
+            Tab { value } | Discover { value } => {
+                self.content = value == crate::session::Tab::Following
+                    || (matches!(cmd, Discover { .. })
+                        && matches!(value, crate::session::Tab::Now | crate::session::Tab::Music));
+                self.browse.opened = None;
                 self.tab = value;
                 self.detail = None;
                 self.query.clear();
                 self.dirty = true;
                 self.begin(now, false);
             }
+            Browse { value } if self.content && self.detail.is_none() => {
+                let area = self.area();
+                if guide::Browse::options(area).contains(&value) {
+                    self.browse.opened = None;
+                    *self.browse.cursor(area) = guide::Cursor {
+                        section: value,
+                        page: 0,
+                    };
+                }
+            }
+            FeedPage { value } if self.content => {
+                let area = self.area();
+                let query = norm(&self.query);
+                let view = self.browse.describe(&self.store, area, &query, now);
+                let last = view["pages"].as_u64().unwrap_or(0).saturating_sub(1) as usize;
+                let current = self.browse.cursor(area);
+                current.page = current
+                    .page
+                    .min(last)
+                    .saturating_add_signed(value as isize)
+                    .min(last);
+            }
+            ProgramOpen { value }
+                if self
+                    .detail
+                    .as_ref()
+                    .is_some_and(|d| d.panel == crate::session::Panel::Shows) =>
+            {
+                if let Some(d) = &self.detail {
+                    self.browse.opened = guide::Browse::shows(&self.store, &d.id)
+                        .into_iter()
+                        .find(|p| p.id() == value);
+                }
+            }
+            ProgramOpen { value } if self.content && self.detail.is_none() => {
+                self.browse.opened = guide::Browse::find(&self.store, &value);
+            }
+            CloseProgram => self.browse.opened = None,
+            SaveProgram => {
+                if let Some(item) = &self.browse.opened {
+                    self.store.warning |= self.store.bookmark(item.clone()).is_err();
+                }
+            }
+            QueueProgram => {
+                if let Some(item) = self
+                    .browse
+                    .opened
+                    .as_ref()
+                    .and_then(|p| p.selection(&self.store))
+                {
+                    self.select(item);
+                    self.browse.opened = None;
+                }
+            }
             Metric { value } => {
+                self.content = false;
+                self.browse.opened = None;
                 self.tab = if value.music() {
                     crate::session::Tab::Music
                 } else {
@@ -866,17 +1012,26 @@ impl Session {
                 // row they just opened, even after a prior date jump.
                 self.spotlight = None;
                 self.calendar = None;
-                self.rebuild();
+                let from_show = self
+                    .browse
+                    .opened
+                    .as_ref()
+                    .is_some_and(|p| !p.kind.music() && p.artists.contains(&id));
+                self.browse.opened = None;
+                if !self.content {
+                    self.rebuild();
+                }
                 let f = self.filter();
                 let metric = if f.metric.activity() {
                     crate::model::Metric::Views
                 } else {
                     f.metric
                 };
-                let anchor = if matches!(
-                    self.tab,
-                    crate::session::Tab::Music | crate::session::Tab::Now
-                ) {
+                let anchor = if !self.content
+                    && matches!(
+                        self.tab,
+                        crate::session::Tab::Music | crate::session::Tab::Now
+                    ) {
                     self.timeline.current(f)
                 } else {
                     None
@@ -886,16 +1041,29 @@ impl Session {
                     metric,
                     all: f.all,
                     anchor,
-                    kind: crate::model::Kind::Original,
+                    panel: if from_show {
+                        crate::session::Panel::Shows
+                    } else if self.content || self.tab == crate::session::Tab::Library {
+                        crate::session::Panel::Songs
+                    } else {
+                        crate::session::Panel::Trend
+                    },
+                    kind: if self.content || self.tab == crate::session::Tab::Library {
+                        crate::model::Kind::All
+                    } else {
+                        crate::model::Kind::Original
+                    },
                     ..Detail::default()
                 });
                 self.begin(now, false);
             }
             Back => {
+                self.browse.opened = None;
                 self.detail = None;
                 self.begin(now, false)
             }
             Panel { value } => {
+                self.browse.opened = None;
                 if let Some(d) = &mut self.detail {
                     d.panel = value;
                     d.picker = None;
@@ -1004,6 +1172,8 @@ impl Session {
                 self.store.warning |= self.store.save_favorites().is_err();
             }
             Query { value } => {
+                let area = self.area();
+                self.browse.cursor(area).page = 0;
                 self.query = value.chars().take(120).collect();
                 self.stop()
             }
@@ -1046,6 +1216,7 @@ impl Session {
                 self.begin(now, false)
             }
             Org { value } if value < GROUPS.len() && value != self.store.org => {
+                self.browse = guide::Browse::default();
                 self.store = Store::open(&self.path, value, now);
                 self.store.warning |=
                     std::fs::write(self.path.join("organization"), value.to_string()).is_err();
@@ -1067,7 +1238,7 @@ impl Session {
     }
 
     fn snapshot(&mut self, now: i64) -> Value {
-        if matches!(self.tab, Tab::Now | Tab::Music) && self.detail.is_none() {
+        if !self.content && matches!(self.tab, Tab::Now | Tab::Music) && self.detail.is_none() {
             self.rebuild()
         }
         let f = self.filter();
@@ -1082,7 +1253,7 @@ impl Session {
             "selection":self.selection,"roster":self.store.artists.len(),
             "partial":self.stopped||self.store.roster.partial||
                 (self.tab==Tab::Live && self.store.schedule.partial)||
-                (metric.activity()&&!self.store.activity.complete&&self.store.activity.at>0)
+                ((!self.content || self.detail.as_ref().is_some_and(|d| d.panel==Panel::Trend))&&metric.activity()&&!self.store.activity.complete&&self.store.activity.at>0)
         });
         if let Some(d) = &self.detail {
             let tracks = self.tracks();
@@ -1111,6 +1282,12 @@ impl Session {
                         .take(3)
                         .collect::<Vec<_>>());
                 }
+                Panel::Shows => {
+                    detail["shows"] = json!(guide::Browse::shows(&self.store, &d.id));
+                    if self.browse.opened.is_some() {
+                        out["guide"] = self.browse.artist_sheet(&self.store, now);
+                    }
+                }
                 Panel::Releases => detail["releases"] = json!(data.releases),
                 Panel::Trend => {
                     let graph = d.trend(&self.store, now);
@@ -1127,6 +1304,8 @@ impl Session {
                 }
             }
             out["detail"] = detail;
+        } else if self.content {
+            out["guide"] = self.browse.describe(&self.store, self.area(), &query, now);
         } else if self.tab == Tab::Library {
             let mut artists: Vec<_> = self
                 .store

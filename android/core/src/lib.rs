@@ -2,6 +2,7 @@
 pub mod artwork;
 mod bridge;
 pub mod cache;
+pub mod guide;
 pub mod model;
 pub mod rank;
 pub mod session;

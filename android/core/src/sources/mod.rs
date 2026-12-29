@@ -3,6 +3,7 @@ pub mod chart;
 pub mod dex;
 pub mod history;
 pub mod holo;
+pub mod programs;
 pub mod transport;
 
 use crate::model::MAX_COUNT;

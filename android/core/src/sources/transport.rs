@@ -68,6 +68,7 @@ pub fn permitted(uri: &str, with_key: bool) -> bool {
     canonical
         || uri == AUDIENCE
         || uri == SCHEDULE
+        || super::programs::ENDPOINTS.contains(&uri)
         || [DAILY, HOLO, CHART]
             .iter()
             .any(|base| uri.starts_with(base))

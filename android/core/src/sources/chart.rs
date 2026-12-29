@@ -46,11 +46,31 @@ fn songs_in_block(
     views: &HashMap<&str, i64>,
     end: Day,
 ) -> Option<Track> {
-    let (id, title) = node.select(&css("a[href]")).find_map(|a| {
-        let id = movie(a.attr("href")?)?;
-        let title = text(a);
-        (!title.is_empty()).then_some((id, title))
-    })?;
+    let links = css("a[href]");
+    let id = node.select(&links).find_map(|a| movie(a.attr("href")?))?;
+    // A cover link and a video button can appear in the same table row.
+    // Keep the video ID as the destination, never use the CTA as a title.
+    let caption = |a: ElementRef<'_>| {
+        let name = text(a);
+        (!name.is_empty() && !name.starts_with("動画を見る")).then_some(name)
+    };
+    let title = node
+        .select(&links)
+        .filter(|a| a.attr("href").and_then(movie) == Some(id))
+        .find_map(caption)
+        .or_else(|| {
+            if kind != Kind::Cover {
+                return None;
+            }
+            node.select(&links)
+                .filter(|a| {
+                    a.attr("href")
+                        .and_then(|url| url.strip_prefix("/covers/"))
+                        .and_then(|key| key.strip_suffix('/'))
+                        .is_some_and(slug)
+                })
+                .find_map(caption)
+        })?;
     let t = Track {
         video: id.into(),
         title,
@@ -266,4 +286,111 @@ pub fn unique(index: &Index, artist: &Artist) -> Option<String> {
     });
     let first = matches.next()?.0;
     matches.next().is_none().then(|| first.clone())
+}
+
+/// Match visible release cards to a unique member slug. A partial discovery
+/// page is never used as proof of a complete artist catalogue or view count.
+pub fn discoveries(
+    body: &str,
+    section: crate::guide::Section,
+    end: Day,
+) -> Result<Vec<crate::guide::Program>> {
+    use crate::guide::{Program, Section};
+    static PUBLISHED: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[0-9]{4}年\s*[0-9]{1,2}月\s*[0-9]{1,2}日\s*公開").unwrap());
+    let (path, boundary) = match section {
+        Section::Mv => ("/new/", "main [data-kind]"),
+        Section::Karaoke => ("/singing/", "main div[class=min-w-0]"),
+        _ => return Err(Problem::Refused),
+    };
+    let html = Html::parse_document(body);
+    if !canonical(&html, path) {
+        return Err(Problem::Format);
+    }
+    let mut people = HashMap::new();
+    for person in bundled().into_iter().filter(|a| !a.chart.is_empty()) {
+        people
+            .entry(person.chart.clone())
+            .and_modify(|old| *old = None)
+            .or_insert(Some(person));
+    }
+    let links = css("a[href]");
+    let frames = css("iframe[title][src]");
+    let mut ids = HashSet::new();
+    let mut rows = Vec::new();
+    for node in html.select(&css(boundary)).take(100) {
+        let mut given = HashSet::new();
+        let artists: Vec<_> = node
+            .select(&links)
+            .filter_map(|a| {
+                let name = a.attr("href")?.strip_prefix("/v/")?.strip_suffix('/')?;
+                people.get(name)?.as_ref()
+            })
+            .filter(|a| given.insert(&a.id))
+            .collect();
+        if artists.is_empty() {
+            continue;
+        }
+        let Some(day) = PUBLISHED
+            .find_iter(&text(node))
+            .last()
+            .and_then(|v| date(v.as_str(), end))
+        else {
+            continue;
+        };
+        let (kind, key, title) = if section == Section::Karaoke {
+            let Some(frame) = node.select(&frames).next() else {
+                continue;
+            };
+            let Some(key) = frame
+                .attr("src")
+                .and_then(|s| s.strip_prefix("https://www.youtube.com/embed/"))
+                .and_then(|s| s.split('?').next())
+                .filter(|s| video(s))
+            else {
+                continue;
+            };
+            (
+                section,
+                key.to_owned(),
+                frame
+                    .attr("title")
+                    .unwrap_or_default()
+                    .split_whitespace()
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            )
+        } else {
+            let (category, kind) = match node.attr("data-kind") {
+                Some("original") => (Section::Original, Kind::Original),
+                Some("cover") => (Section::Cover, Kind::Cover),
+                _ => continue,
+            };
+            let Some(item) = songs_in_block(node, kind, &HashMap::new(), end) else {
+                continue;
+            };
+            (category, item.video, item.title)
+        };
+        let row = Program {
+            kind,
+            key,
+            title,
+            stamp: day.and_hms_opt(0, 0, 0).map(|v| v.and_utc().timestamp()),
+            artists: artists.iter().map(|p| p.id.clone()).collect(),
+            byline: artists
+                .iter()
+                .map(|p| p.name.as_str())
+                .collect::<Vec<_>>()
+                .join("、"),
+            ..Default::default()
+        };
+        if row.valid() && ids.insert(row.id()) {
+            rows.push(row)
+        }
+    }
+    if rows.is_empty() {
+        return Err(Problem::Format);
+    }
+    rows.sort_by_key(|v| (std::cmp::Reverse(v.stamp), v.id()));
+    Ok(rows)
 }

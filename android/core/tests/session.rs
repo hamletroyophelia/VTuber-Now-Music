@@ -42,6 +42,17 @@ impl Drop for Scratch {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
+// The original integration suite exercises rankings. They are now opt-in.
+fn chart_engine<T: Transport>(path: &Path, transport: T, now: i64) -> Engine<T> {
+    let engine = Engine::new(path, transport, now);
+    engine.dispatch(
+        Action::Tab {
+            value: vtuber::session::Tab::Now,
+        },
+        now,
+    );
+    engine
+}
 fn dispatch<T: Transport>(engine: &Engine<T>, action: Value) -> Value {
     engine.dispatch(serde_json::from_value(action).unwrap(), NOW)
 }
@@ -198,7 +209,7 @@ fn stale_live_flags_and_passed_start_times_disappear() {
 #[test]
 fn app_initial_offline_retry_cancel_and_rate_limit() {
     let tmp = Scratch::new();
-    let engine = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let engine = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let first = engine.dispatch(Action::Open, NOW);
     assert_eq!(first["busy"], true);
     assert_eq!(first["ranked"], 0);
@@ -219,7 +230,7 @@ fn app_initial_offline_retry_cancel_and_rate_limit() {
     assert_eq!(cancel["busy"], false);
     assert!(cancel["message"].is_null());
     assert!(!engine.work(retry["epoch"].as_u64().unwrap(), NOW));
-    let limited = Engine::new(&tmp.0, Reject(Problem::Limited(90)), NOW);
+    let limited = chart_engine(&tmp.0, Reject(Problem::Limited(90)), NOW);
     let epoch = limited.dispatch(Action::Open, NOW)["epoch"]
         .as_u64()
         .unwrap();
@@ -235,7 +246,7 @@ fn app_initial_offline_retry_cancel_and_rate_limit() {
 fn cached_rows_remain_readable_after_refresh_fails() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let e = Engine::new(&tmp.0, Reject(Problem::Http(502)), NOW);
+    let e = chart_engine(&tmp.0, Reject(Problem::Http(502)), NOW);
     let music = dispatch(&e, json!({"cmd":"tab","value":"music"}));
     assert_eq!(music["rows"][0]["score"], 123);
     assert_eq!(music["busy"], false);
@@ -251,7 +262,7 @@ fn cached_rows_remain_readable_after_refresh_fails() {
 fn filters_keep_independent_metric_period_and_selection() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let e = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let e = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let views = dispatch(&e, json!({"cmd":"metric","value":"views"}));
     assert_eq!(views["days"], 4);
     let growth = dispatch(&e, json!({"cmd":"sort","value":"7"}));
@@ -278,7 +289,7 @@ fn filters_keep_independent_metric_period_and_selection() {
 fn playback_seek_and_trend_follow_board_anchor() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let e = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let e = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     e.dispatch(Action::Open, NOW);
     let playing = e.dispatch(Action::Toggle, NOW);
     assert_eq!(playing["playing"], true);
@@ -310,7 +321,7 @@ fn playback_seek_and_trend_follow_board_anchor() {
 fn categories_three_per_page_and_precise_start_survive_restart() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let e = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let e = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let artist = dispatch(&e, json!({"cmd":"artist","id":ID}));
     assert_eq!(artist["detail"]["artist"]["id"], ID);
     let songs = dispatch(&e, json!({"cmd":"panel","value":"songs"}));
@@ -332,7 +343,7 @@ fn categories_three_per_page_and_precise_start_survive_restart() {
     let next = e.dispatch(Action::Skip { value: 1 }, NOW);
     assert_eq!(next["selection"]["track"]["start"], 15);
     e.dispatch(Action::Star { id: ID.into() }, NOW);
-    let library = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let library = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let state = dispatch(&library, json!({"cmd":"tab","value":"library"}));
     assert_eq!(state["artists"][0]["id"], ID);
     assert_eq!(state["recent"].as_array().unwrap().len(), 3);
@@ -346,7 +357,7 @@ fn categories_three_per_page_and_precise_start_survive_restart() {
 fn organizations_are_isolated_and_never_persist_credentials() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let engine = Engine::new(&tmp.0, Reject(Problem::Refused), NOW);
+    let engine = chart_engine(&tmp.0, Reject(Problem::Refused), NOW);
     let org = engine.dispatch(Action::Org { value: 1 }, NOW);
     assert_eq!(org["roster"], 0);
     assert_eq!(org["message"], Problem::NoKey.message());
@@ -361,7 +372,7 @@ fn organizations_are_isolated_and_never_persist_credentials() {
     );
     assert_eq!(fs::read_to_string(tmp.0.join("organization")).unwrap(), "1");
     assert!(!tmp.0.join("v1/org-1").exists());
-    let restored = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let restored = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let s = restored.dispatch(Action::Open, NOW);
     assert_eq!(s["connected"], false);
     assert_eq!(s["org"], 1);
@@ -410,7 +421,7 @@ fn late_network_completion_cannot_replace_a_new_view() {
     }
     let tmp = Scratch::new();
     let barrier = Arc::new(Barrier::new(2));
-    let e = Engine::new(&tmp.0, Slow(barrier.clone()), NOW);
+    let e = chart_engine(&tmp.0, Slow(barrier.clone()), NOW);
     let epoch = e.dispatch(Action::Open, NOW)["epoch"].as_u64().unwrap();
     std::thread::scope(|scope| {
         let request = scope.spawn(|| e.work(epoch, NOW));
@@ -453,7 +464,7 @@ fn musicdex_short_overlapping_pages_deduplicate_without_losing_offsets() {
     let mut store = Store::open(&tmp.0, 0, NOW);
     store.profile_mut(ID).unwrap().songs_at = NOW;
     store.save_profile(ID).unwrap();
-    let e = Engine::new(&tmp.0, Pages(Mutex::default()), NOW);
+    let e = chart_engine(&tmp.0, Pages(Mutex::default()), NOW);
     e.dispatch(
         Action::Key {
             value: "test".into(),
@@ -486,7 +497,7 @@ fn relative_mode_never_replaces_a_single_observation_with_zero() {
         .unwrap()
         .add(Metric::Originals, today(NOW), Sample(9001, None));
     store.save_profile(ID).unwrap();
-    let e = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let e = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     dispatch(&e, json!({"cmd":"artist","id":ID}));
     let first = dispatch(&e, json!({"cmd":"relative"}));
     assert_eq!(first["detail"]["relative"], true);
@@ -534,7 +545,7 @@ fn pair_setup(path: &Path) -> Engine<Reject> {
             .into(),
         )
         .unwrap();
-    Engine::new(path, Reject(Problem::Offline), NOW)
+    chart_engine(path, Reject(Problem::Offline), NOW)
 }
 
 #[test]
@@ -549,7 +560,7 @@ fn audience_redirect_preserves_cached_date_and_paired_values() {
     }
     let tmp = Scratch::new();
     drop(pair_setup(&tmp.0));
-    let e = Engine::new(&tmp.0, Relocated, NOW);
+    let e = chart_engine(&tmp.0, Relocated, NOW);
     dispatch(&e, json!({"cmd":"tab","value":"music"}));
     e.dispatch(Action::Artist { id: ID.into() }, NOW);
     let before = dispatch(&e, json!({"cmd":"compare","value":OTHER}));
@@ -761,7 +772,7 @@ fn sparse_day_shortcut_keeps_follows_and_search_and_has_a_round_trip() {
         .unwrap()
         .add(Metric::Subs, yesterday, Sample(180, None));
     store.save_profile(OTHER).unwrap();
-    let engine = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let engine = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     let initial = engine.dispatch(Action::View, NOW);
     assert_eq!(
         initial["coverage"],
@@ -796,7 +807,7 @@ fn sparse_day_shortcut_keeps_follows_and_search_and_has_a_round_trip() {
 fn calendar_browses_only_observed_months_and_seeks_by_date() {
     let tmp = Scratch::new();
     setup(&tmp.0);
-    let engine = Engine::new(&tmp.0, Reject(Problem::Offline), NOW);
+    let engine = chart_engine(&tmp.0, Reject(Problem::Offline), NOW);
     engine.dispatch(Action::Range, NOW);
     let replay = engine.dispatch(Action::Toggle, NOW);
     assert_eq!(replay["playing"], true);

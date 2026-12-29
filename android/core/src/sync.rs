@@ -2,6 +2,7 @@
 //! between pages, and discard all obsolete results before committing them.
 use crate::{
     cache::Store,
+    guide::{Program, Section},
     model::*,
     sources::{chart, dex, history, holo, transport::*, Problem, Result},
 };
@@ -12,6 +13,7 @@ use url::form_urlencoded::Serializer;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Work {
+    Feed(Section),
     History(String),
     Audience,
     ChartIndex,
@@ -23,6 +25,7 @@ pub enum Work {
     Performances(Artist, Kind, usize),
 }
 pub enum Update {
+    Feed(Section, Vec<Program>),
     History(String, history::History),
     Audience(history::Audience),
     ChartIndex(chart::Index),
@@ -183,6 +186,10 @@ impl Work {
     ) -> Result<Update> {
         let end = today(now);
         match self {
+            Self::Feed(kind) if org == 0 => Ok(Update::Feed(
+                *kind,
+                crate::sources::programs::fetch(client, *kind, now, active)?,
+            )),
             Self::ChartIndex => Ok(Update::ChartIndex(chart::directory(&client.get(CHART)?)?)),
             Self::Audience => Ok(Update::Audience(history::audience(
                 &client.get(AUDIENCE)?,
@@ -221,6 +228,7 @@ impl Work {
 impl Update {
     pub fn apply(self, store: &mut Store, now: i64) -> Result<()> {
         match self {
+            Self::Feed(section, items) => store.save_bulletin(section, items, now)?,
             Self::History(id, values) => {
                 let p = store.profile_mut(&id)?;
                 if values.is_empty() && p.history_at > 0 {

@@ -1,6 +1,7 @@
 //! Versioned private app files. The snapshot age is distinct from the UTC day
 //! printed on a chart. No automatic eviction of valid historical observations.
 use crate::{
+    guide::{self, Bulletin, Program, Section},
     model::*,
     sources::{chart, dex::Channel, history::Audience, Problem, Result},
 };
@@ -62,6 +63,9 @@ pub struct Store {
     pub activity: Activity,
     pub favorites: Favorites,
     pub warning: bool,
+    pub bulletin: Bulletin,
+    pub supplements: BTreeMap<String, Vec<Track>>,
+    pub watch_later: Vec<Program>,
 }
 impl Store {
     pub fn open(root: &Path, org: usize, now: i64) -> Self {
@@ -74,7 +78,19 @@ impl Store {
         let activity = read(&dir.join("activity.json"), &mut warning);
         let favorites = read(&dir.join("favorites.json"), &mut warning);
         let audience = read(&dir.join("audience.json"), &mut warning);
+        let mut bulletin = Bulletin::default();
+        if org == 0 {
+            bulletin = Bulletin::bundled();
+            let previous = read(&dir.join("bulletin.json"), &mut warning);
+            bulletin.restore(previous, now);
+        }
+        let mut watch_later: Vec<Program> = read(&dir.join("later.json"), &mut warning);
+        let mut ids = std::collections::BTreeSet::new();
+        watch_later.retain(|v| v.valid() && ids.insert(v.id()));
         let mut s = Self {
+            supplements: bulletin.supplements(),
+            bulletin,
+            watch_later,
             dir,
             org,
             artists: vec![],
@@ -95,7 +111,7 @@ impl Store {
         }
         s.favorites
             .recent
-            .retain(|v| channel(&v.artist) && v.track.valid());
+            .retain_mut(|v| channel(&v.artist) && guide::repair(&mut v.track) && v.track.valid());
         s.schedule.items.retain(|v| video(&v.video));
         s
     }
@@ -111,6 +127,11 @@ impl Store {
             if !self.profiles.contains_key(&a.id) {
                 let mut p: Profile = read(&self.path(&a.id), &mut self.warning);
                 p.prune_invalid(today(now));
+                let count = p.songs.len();
+                p.songs.retain_mut(guide::repair);
+                if p.songs.len() < count {
+                    p.songs_at = 0;
+                }
                 self.profiles.insert(a.id.clone(), p);
             }
         }
@@ -233,6 +254,52 @@ impl Store {
         self.activity = stats;
         Ok(())
     }
+    pub fn save_bulletin(&mut self, section: Section, rows: Vec<Program>, now: i64) -> Result<()> {
+        if self.org != 0
+            || rows.is_empty()
+            || rows.iter().any(|v| {
+                !v.valid()
+                    || match section {
+                        Section::Clip | Section::Release => v.kind != section,
+                        Section::Mv => {
+                            !matches!(v.kind, Section::Cover | Section::Original)
+                                || v.artists.is_empty()
+                        }
+                        Section::Karaoke => v.kind != section || v.artists.is_empty(),
+                        Section::Live => !v.kind.scheduled(),
+                        _ => true,
+                    }
+            })
+        {
+            return Err(Problem::Format);
+        }
+        let mut feed = self.bulletin.clone();
+        feed.replace(section, rows, now);
+        if section == Section::Live && feed.schedule.is_empty() {
+            return Err(Problem::Format);
+        }
+        write(&self.dir.join("bulletin.json"), &feed)?;
+        self.supplements = feed.supplements();
+        self.bulletin = feed;
+        Ok(())
+    }
+
+    pub fn bookmark(&mut self, program: Program) -> Result<()> {
+        if !program.valid() {
+            return Err(Problem::Format);
+        }
+        let mut items = self.watch_later.clone();
+        let id = program.id();
+        if let Some(index) = items.iter().position(|v| v.id() == id) {
+            items.remove(index);
+        } else {
+            items.insert(0, program);
+        }
+        write(&self.dir.join("later.json"), &items)?;
+        self.watch_later = items;
+        Ok(())
+    }
+
     pub fn save_favorites(&self) -> Result<()> {
         write(&self.dir.join("favorites.json"), &self.favorites)
     }

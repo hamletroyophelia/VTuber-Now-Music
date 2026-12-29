@@ -5,6 +5,10 @@ use scraper::Html;
 use std::collections::HashSet;
 
 pub fn schedule(body: &str, now: i64) -> Result<Vec<Event>> {
+    broadcast(body, now, false)
+}
+
+pub(super) fn broadcast(body: &str, now: i64, include_past: bool) -> Result<Vec<Event>> {
     let page = Html::parse_document(body);
     let (stamp, names) = (css("[data-start-time]"), css(".name"));
     let mut recognized = false;
@@ -38,7 +42,7 @@ pub fn schedule(body: &str, now: i64) -> Result<Vec<Event>> {
             style.contains("pxredsolid") || a.text().any(|t| matches!(t.trim(), "LIVE" | "配信中"));
         let start = time.timestamp();
         recognized = true;
-        if (!live && start <= now) || !seen.insert(id) {
+        if (!live && start <= now && (!include_past || now - start < 1200)) || !seen.insert(id) {
             continue;
         }
         events.push(Event {
