@@ -88,4 +88,29 @@ final class VTuberUITests: XCTestCase {
         // Don't trigger network access or write a file during a smoke test.
         app.buttons["关闭"].tap()
     }
+
+    func testListenerHistoryWithoutOriginalSongTotals() {
+        app.buttons["搜索"].tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Gawr Gura")
+        let match = app.buttons["がうる・ぐら，查看主页"]
+        XCTAssertTrue(match.waitForExistence(timeout: 5))
+        match.tap()
+        let originals = button(startingWith: "原创曲播放数")
+        XCTAssertTrue(originals.waitForExistence(timeout: 5))
+        originals.tap()
+        let missing = app.staticTexts["暂无原创曲播放数"]
+        XCTAssertTrue(missing.waitForExistence(timeout: 5))
+        button(startingWith: "每月听众").tap()
+        let chart = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND value == %@", "がうる・ぐら 每月听众 趋势", "2026-12-27 167,202"
+        )).firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        XCTAssertFalse(missing.exists)
+        app.buttons["关闭"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "Gawr Gura")
+    }
 }

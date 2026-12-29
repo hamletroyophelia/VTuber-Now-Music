@@ -16,7 +16,6 @@ struct DashboardView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     #endif
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduce
     private var palette: Palette { Palette(scheme) }
     private var accent: Color { app.tab == .music || app.tab == .following ? palette.music : palette.now }
     private var accessible: Bool {

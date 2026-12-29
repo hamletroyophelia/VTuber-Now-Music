@@ -127,18 +127,25 @@ struct ArtistView: View {
     }
 
     @ViewBuilder private var catalogue: some View {
-        let songs = (archive.catalogues[artist.id] ?? []).filter { category.includes($0) }
+        let works = archive.catalogues[artist.id] ?? []
+        let songs = works.filter { category.includes($0) }
         HStack {
             Text("作品").font(.title3.bold())
             Spacer()
-            Text(archive.checked["songs." + artist.id] == nil ? "历史选录" : "已更新")
-                .font(.caption).foregroundStyle(palette.secondary)
+            if !works.isEmpty {
+                Text(archive.checked["songs." + artist.id] == nil ? "历史选录" : "已更新")
+                    .font(.caption).foregroundStyle(palette.secondary)
+            }
         }.padding(.horizontal, 3)
-        CategoryPicker(category: $category)
-        if songs.isEmpty {
-            EmptyNote(icon: "music.note", title: "此分类没有记录", detail: "尝试切换到全部，查看已收录的作品。")
+        if works.isEmpty {
+            EmptyNote(icon: "music.note", title: "暂无作品选录", detail: "可以在下方查看这位成员的官方频道。")
         } else {
-            ForEach(songs) { song in SongRow(song: song) }
+            CategoryPicker(category: $category)
+            if songs.isEmpty {
+                EmptyNote(icon: "music.note", title: "该分类暂无记录", detail: "切换到「全部」查看其他已收录的作品。")
+            } else {
+                ForEach(songs) { song in SongRow(song: song) }
+            }
         }
     }
 
