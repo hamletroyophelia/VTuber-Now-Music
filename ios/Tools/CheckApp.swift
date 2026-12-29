@@ -38,7 +38,9 @@ struct CheckReport: View {
                     try await Task.sleep(nanoseconds: 22_000_000)
                 }
                 let data = try await Library.bootstrap()
-                let history = Checks.snapshot(data)
+                summary = "Checking public programs"
+                try await Task.sleep(nanoseconds: 80_000_000)
+                let history = try await Checks.snapshot(data)
                 total += history.total
                 failures += history.failures
                 for i in Reference.historical.indices {

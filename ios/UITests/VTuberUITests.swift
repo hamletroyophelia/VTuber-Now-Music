@@ -6,15 +6,57 @@ final class VTuberUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        app.launchArguments += ["-useBundledGuide"]
         app.launch()
-        XCTAssertTrue(app.buttons["历史记录与数据来源"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["打开Now排行"].waitForExistence(timeout: 15))
     }
 
     private func button(startingWith prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
+    func testContentFirst() {
+        XCTAssertFalse(app.buttons["回放排行榜"].exists)
+        button(startingWith: "查看采集时在播").tap()
+        XCTAssertTrue(app.staticTexts["ときのそら"].waitForExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        app.buttons["烤肉"].tap()
+        button(startingWith: "查看中文烤肉").tap()
+        for label in ["在 YouTube 看烤肉", "查看原直播", "烤肉出处 · Holo Clips"] {
+            let link = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(link.waitForExistence(timeout: 5))
+        }
+        if app.buttons["取消收藏"].exists { app.buttons["取消收藏"].tap() }
+        app.buttons["收藏到稍后看"].tap()
+        app.buttons["关闭"].tap()
+        app.buttons["关注"].tap()
+        app.buttons["稍后看"].tap()
+        XCTAssertTrue(button(startingWith: "查看中文烤肉").waitForExistence(timeout: 5))
+        app.buttons["Music"].tap()
+        for category in ["MV", "原创", "翻唱", "歌回", "发行"] {
+            app.buttons[category].tap()
+            XCTAssertTrue(app.buttons[category].isSelected)
+        }
+        XCTAssertTrue(button(startingWith: "查看音乐发行").waitForExistence(timeout: 5))
+    }
+
+    func testShowAndArtistCatalogue() {
+        button(startingWith: "查看采集时在播").tap()
+        let performer = button(startingWith: "ときのそら，查看主页")
+        XCTAssertTrue(performer.waitForExistence(timeout: 5))
+        if !performer.isHittable { app.swipeUp() }
+        performer.tap()
+        XCTAssertTrue(app.buttons["节目"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["节目"].isSelected)
+        XCTAssertTrue(button(startingWith: "查看采集时在播").exists)
+        app.buttons["作品"].tap()
+        XCTAssertTrue(app.buttons["全部"].waitForExistence(timeout: 5))
+        app.buttons["个人趋势"].tap()
+        XCTAssertTrue(app.buttons["个人趋势"].isSelected)
+    }
+
     func testNowReplayAndProfile() {
+        app.buttons["打开Now排行"].tap()
         app.buttons["回放排行榜"].tap()
         XCTAssertTrue(app.buttons["暂停回放"].waitForExistence(timeout: 4))
         app.buttons["暂停回放"].tap()
@@ -22,12 +64,13 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         first.tap()
         button(startingWith: "成员主页").tap()
-        XCTAssertTrue(app.staticTexts["个人趋势"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["个人趋势"].waitForExistence(timeout: 5))
         app.buttons["关闭"].tap()
     }
 
     func testMusicCategoriesAndMissingPairs() {
         app.buttons["Music"].tap()
+        app.buttons["打开Music排行"].tap()
         XCTAssertTrue(app.buttons["每月听众"].waitForExistence(timeout: 4))
         app.buttons["原创曲播放数"].tap()
         app.buttons["增量"].tap()
@@ -38,7 +81,7 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5))
         first.tap()
         button(startingWith: "艺人主页").tap()
-        XCTAssertTrue(app.staticTexts["个人趋势"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["个人趋势"].waitForExistence(timeout: 5))
         for category in ["原创曲", "翻唱", "歌回"] {
             let button = app.buttons[category]
             if !button.isHittable { app.swipeUp() }
@@ -48,14 +91,17 @@ final class VTuberUITests: XCTestCase {
     }
 
     func testBrowsingDoesNotMoveTheOtherTab() throws {
+        app.buttons["打开Now排行"].tap()
         let date = app.buttons["选择日期"]
         let initial = try XCTUnwrap(date.value as? String)
         app.buttons["上一期"].tap()
         let previous = try XCTUnwrap(date.value as? String)
         XCTAssertNotEqual(initial, previous)
         app.buttons["Music"].tap()
+        app.buttons["打开Music排行"].tap()
         XCTAssertTrue(app.buttons["音乐榜"].waitForExistence(timeout: 5))
         app.buttons["Now"].tap()
+        app.buttons["打开Now排行"].tap()
         XCTAssertTrue(app.buttons["增长"].waitForExistence(timeout: 5))
         XCTAssertEqual(date.value as? String, previous)
         date.tap()
@@ -65,6 +111,7 @@ final class VTuberUITests: XCTestCase {
 
     func testFindArtistAndSwitchMetrics() {
         app.buttons["搜索"].tap()
+        app.buttons["艺人和作品"].tap()
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 4))
         field.tap()
@@ -72,7 +119,8 @@ final class VTuberUITests: XCTestCase {
         let match = button(startingWith: "星街すいせい，查看主页")
         XCTAssertTrue(match.waitForExistence(timeout: 4))
         match.tap()
-        XCTAssertTrue(app.staticTexts["个人趋势"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.buttons["个人趋势"].waitForExistence(timeout: 4))
+        app.buttons["个人趋势"].tap()
         app.buttons["Now"].tap()
         XCTAssertTrue(button(startingWith: "订阅数").waitForExistence(timeout: 4))
         app.buttons["Music"].tap()
@@ -81,6 +129,7 @@ final class VTuberUITests: XCTestCase {
     }
 
     func testDeviceOnlyHistoryControls() {
+        app.buttons["打开Now排行"].tap()
         app.buttons["历史记录与数据来源"].tap()
         for label in ["更新当前榜单", "导入 JSON", "导出历史"] {
             XCTAssertTrue(app.buttons[label].waitForExistence(timeout: 5))
@@ -91,6 +140,7 @@ final class VTuberUITests: XCTestCase {
 
     func testListenerHistoryWithoutOriginalSongTotals() {
         app.buttons["搜索"].tap()
+        app.buttons["艺人和作品"].tap()
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
@@ -98,6 +148,7 @@ final class VTuberUITests: XCTestCase {
         let match = app.buttons["がうる・ぐら，查看主页"]
         XCTAssertTrue(match.waitForExistence(timeout: 5))
         match.tap()
+        app.buttons["个人趋势"].tap()
         let originals = button(startingWith: "原创曲播放数")
         XCTAssertTrue(originals.waitForExistence(timeout: 5))
         originals.tap()

@@ -164,13 +164,29 @@ enum Checks {
         FetchJob.jobs(for: nil, metric: .views, priority: [b.id], people: [a,b])
     }
 
-    static func snapshot(_ data: Archive) -> Log {
+    static func snapshot(_ data: Archive) async throws -> Log {
         var t = Log()
         let people = Library.people
         t.check(people.count == 76 && Set(people.map(\.id)).count == people.count, "channel identity")
         t.check(data.count == 11_164 && data.checked.isEmpty, "public historical observations")
         t.check(data.catalogues.values.reduce(0) { $0 + $1.count } == 503, "public works")
         t.check(data.catalogues.values.allSatisfy { Set($0.map(\.id)).count == $0.count }, "unique works per artist")
+        if let (id, picks) = data.catalogues.first(where: { $0.value.count > 2 }) {
+            var local = Archive(), restored = Archive()
+            let cutoff = TimeInterval(FeedSeed.collected)
+            restored.catalogues[id] = picks
+            local.catalogues[id] = [picks[1]]
+            local.checked["songs." + id] = cutoff - 3600
+            restored.restoreOverBundle(local, now: cutoff)
+            t.check(restored.catalogues[id]?.count == picks.count && restored.checked == local.checked, "restore old catalogue and retain newer picks")
+            local.checked["songs." + id] = cutoff + 60
+            restored.restoreOverBundle(local, now: cutoff + 60)
+            t.check(restored.catalogues[id] == [picks[1]], "complete newer catalogue takes precedence")
+            local.catalogues[id] = [Song(id: picks[0].id, title: "動画を見る ›", kind: .cover, day: nil, views: nil)]
+            restored.catalogues[id] = picks
+            restored.restoreOverBundle(local, now: cutoff + 60)
+            t.check(restored.catalogues[id]?.contains(picks[0]) == true && restored.checked.isEmpty, "replace legacy watch labels by video ID")
+        } else { t.check(false, "expected artist with three published songs") }
         for (metric, total, day, coverage) in [(Metric.subscribers, 2569, now, 56), (.views, 2569, now, 56),
                                                (.listeners, 2920, now - 2, 73), (.followers, 2920, now - 2, 73),
                                                (.originals, 186, now, 62)] {
@@ -190,6 +206,62 @@ enum Checks {
         t.check(data.series(gura, .listeners)[now-2]?.value == 167_202 && data.series(gura, .originals).isEmpty,
                 "unavailable original songs do not mask listeners")
         t.check(data.available(for: "UC8eitCE9Z6EwUCs-VUi1blg") == [.subscribers, .views], "channel only")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        var menu = Dashboard()
+        menu.archive = data
+        menu.guide.load(.bundled, archive: data)
+        try await Task.sleep(nanoseconds: 25_000_000)
+        let guide = menu.guide
+        t.check(!menu.isBoard && menu.browse.filter == .home, "content entry")
+        t.check(guide.items(.live).count == 7 && guide.items(.planned).count == 16 && guide.items(.archive).count == 17, "schedule coverage")
+        t.check(guide.items(.clip).count == 20 && guide.items(.release).count == 5, "curated feeds")
+        t.check(guide.works.count == 451 && guide.all.count == 516 && Set(guide.all.map(\.id)).count == 516, "one card per video")
+        t.check(guide.items(.original).count == 163 && guide.items(.cover).count == 157 &&
+                guide.items(.karaoke).count == 114 && guide.items(.mv).count == 337, "music sections")
+        t.check(guide.items(.mv).first?.artistIDs.count == 4 && guide.items(.mv).first?.key == "Y1OdONXfcjo", "credit co-performers")
+        t.check(guide.items(.karaoke).first?.id == "noDa7fV9yew", "latest singing video")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        t.check(guide.all.allSatisfy(\.valid) && guide.all.allSatisfy { !$0.headline.contains("動画を見る") }, "verified program identifiers")
+        t.check(Program.time(FeedSeed.collected) == "2026-12-29 22:10", "CST recorded time")
+        t.check(guide.items(.planned).first?.key == "HZTWUWq808U" && guide.items(.planned).first?.date == "2026-12-29 23:30", "next stream first")
+        t.check(guide.items(.release).first?.destination?.absoluteString == "https://hololive.hololivepro.com/en/music/891/", "publisher release")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        t.check(guide.search("宵夜烤肉鋪").first?.key == "yCXDwSNGUjU" && guide.search("翻唱").count >= 157, "credit and category search")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        t.check(guide.search("索菲婭").first?.origin == "WzIIgU45u-M" && guide.search("no-match-3745561").isEmpty, "clip original")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        t.check(guide.search("歌会").contains { $0.key == "noDa7fV9yew" }, "singing synonym")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        if var clip = guide.items(.clip).first {
+            menu.toggleBookmark(clip)
+            t.check(menu.bookmarks.count == 1 && guide.saved(menu.bookmarks) == [clip], "bookmark")
+            menu.toggleBookmark(clip)
+            t.check(menu.bookmarks.isEmpty, "remove bookmark")
+            t.check(clip.originalURL != clip.destination && clip.articleURL?.absoluteString == "https://holo-clips.com/archives/727135", "three distinct clip destinations")
+            clip.origin = clip.key
+            t.check(!clip.valid && clip.originalURL == nil, "no circular source")
+            clip.origin = "https://example.test/"
+            t.check(!clip.valid && clip.originalURL == nil, "refuse foreign source")
+        }
+        menu.browse.filter = .clip
+        menu.jump(.music)
+        t.check(!menu.isBoard && menu.browse.filter == .discover, "music content entry")
+        menu.browse.filter = .karaoke
+        t.check(menu.music.date == nil && menu.now.date == nil && menu.followers.date == nil, "browsing does not precompute charts")
+        menu.showChart(true)
+        t.check(menu.isBoard && !menu.music.rows.isEmpty && menu.now.date == nil && menu.followers.date == nil, "load only opted-in chart")
+        let previous = menu.music.adjacent(-1)
+        menu.active.seek(previous)
+        menu.select(2)
+        t.check(!menu.followers.rows.isEmpty && menu.music.date == previous, "followers load independently")
+        menu.select(1)
+        menu.showChart(false)
+        menu.showChart(true)
+        t.check(previous != nil && menu.active.date == previous, "return preserves chart position")
+        menu.jump(.now)
+        t.check(!menu.isBoard && menu.browse.filter == .clip, "preserve Now section")
+        menu.jump(.music)
+        t.check(!menu.isBoard && menu.browse.filter == .karaoke, "preserve Music section")
         return t
     }
 
@@ -220,6 +292,11 @@ enum Checks {
         let profileResult = try await PublicSongs.parse(profile, artist: a, page: 0, today: now)
         let first = try await PublicSongs.parse(page1, artist: a, page: 1, today: now)
         let second = try await PublicSongs.parse(page2, artist: a, page: 2, today: now)
+        let button = page1.replacingOccurrences(of: ">Cover</a>", with: #">動画を見る ›</a><a href="/covers/first/">Title &amp; music</a>"#)
+        let named = try await PublicSongs.parse(button, artist: a, page: 1, today: now)
+        t.check(named.tracks[1].title == "Title & music" && named.tracks[1].id == "B1234567890", "resolve /covers/ title")
+        let absent = page1.replacingOccurrences(of: ">Cover</a>", with: ">動画を見る ›</a>")
+        t.check((try? await PublicSongs.parse(absent, artist: a, page: 1, today: now)) == nil, "reject watch CTA")
         t.check(profileResult.next && profileResult.tracks.count == 2, "sing anchor")
         t.check(first.next && !second.next && first.tracks.count == 3, "catalogue pagination")
         t.check(first.tracks.first?.title == "A & B" && first.tracks.first?.day == UTC.day("2026-03-22"), "song title and day")
@@ -341,6 +418,97 @@ enum Checks {
         t.check(hub.active.filter == .now && hub.artists == 2, "restore tabs")
         hub.toggleFollow(a)
         t.check(hub.following.isEmpty, "unfollow")
+        let tick = FeedSeed.collected
+        let feedDoc = #"<div class="schedule-card"><a href="https://www.youtube.com/watch?v=abcdefghijk" style="border:3px red solid"><span data-start-time="2026-12-29T23:01:13+09:00"></span><div class="col name">ときのそら</div></a></div>"#
+        let namesDoc = #"<a href="/video/abcdefghijk" title="A　&amp;  B">title</a><a href="/video/01234567890" title="Ignore">other</a>"#
+        let live = try await ProgramSource.schedule(feedDoc, at: tick)
+        t.check(live.count == 1 && live[0].stamp == 1_798_552_873 && live[0].kind == .live, "schedule time zone and label")
+        t.check(ProgramSource.titles(namesDoc, ids: ["abcdefghijk"]) == ["abcdefghijk":"A & B"], "match exact schedule video")
+        t.check(Markup.plain("歌回&#8230; &#x1F3A4; &amp; &#39;Encore&apos;") == "歌回… 🎤 & 'Encore'", "numeric title references")
+        t.check(Markup.plain("&amp;#8230; &#xD800; &#0; &unknown;") == "&#8230; &#xD800; &#0; &unknown;", "no double decoding or invalid scalar")
+        let feedXML = """
+        <rss><channel><atom:link href="https://holo-clips.com/feed/"/><item>
+        <title>Translation &amp; clip</title><link>https://holo-clips.com/archives/123</link>
+        <category><![CDATA[字幕组]]></category><category><![CDATA[兎田ぺこら]]></category>
+        <pubDate>Tue, 29 Dec 2026 11:00:13 +0000</pubDate>
+        <content:encoded><![CDATA[元動画：<iframe src="https://www.youtube.com/embed/zyxwvutsrqp"></iframe>]]></content:encoded>
+        <media:content url="https://img.youtube.com/vi/W1234567890/mqdefault.jpg"/>
+        </item></channel></rss>
+        """
+        let clip = try await ProgramSource.rss(feedXML, source: .clips, at: tick)
+        t.check(clip.count == 1 && clip[0].key == "W1234567890" && clip[0].origin == "zyxwvutsrqp", "MRSS instead of embed")
+        t.check(clip[0].title == "Translation & clip" && clip[0].credit == "字幕组" && clip[0].artistIDs.count == 1, "clip credit")
+        let ambiguous = feedXML.replacingOccurrences(of: "元動画：", with: "元動画：https://youtu.be/B1234567890 ")
+        t.check((try? await ProgramSource.rss(ambiguous, source: .clips, at: tick).first?.origin) == "", "ambiguous original suppressed")
+        t.check((try? await ProgramSource.rss(feedXML, source: .releases, at: tick)) == nil, "wrong RSS origin")
+        t.check((try? await ProgramSource.schedule("<html>loading</html>", at: tick)) == nil, "schedule parse fail closed")
+        t.check(ProgramSource.rssDate("Tue, 29 Dec 2026 20:00:13 +0900") == 1_798_542_013, "RSS timezone")
+        t.check(ProgramSource.rssDate("Tue, 29 Dec 2026 27:00:13 +0000") == nil, "invalid clock rejected")
+        var requested = [GuideSource]()
+        let fresh = await GuideRefresh.execute(from: .bundled, at: tick+299, force: false) { source in
+            requested.append(source)
+            throw SourceError.unavailable
+        }
+        t.check(requested.isEmpty && fresh.updated == 0 && fresh.feed == .bundled, "five minute live TTL")
+        let partialFeed = await GuideRefresh.execute(from: .bundled, at: tick+300, force: false) { source in
+            requested.append(source)
+            return source == .schedule ? feedDoc : namesDoc
+        }
+        t.check(requested == [.schedule, .current] && partialFeed.feed.schedule.first?.title == "A & B", "schedule-only refresh")
+        t.check(partialFeed.feed.clipsAt == tick && partialFeed.feed.releasesAt == tick, "independent clock")
+        let offlineGuide = await GuideRefresh.execute(from: .bundled, at: tick+43200, force: false) { _ in
+            throw SourceError.restricted
+        }
+        t.check(offlineGuide.feed == .bundled && offlineGuide.failures.count == 5, "access restrictions retain age and rows")
+        let encodedGuide = try JSONEncoder().encode(partialFeed.feed)
+        t.check((try? GuideRefresh.decode(encodedGuide, now: tick+300)) == partialFeed.feed, "program cache roundtrip")
+        t.check((try? GuideRefresh.decode(encodedGuide, now: tick-999)) == nil, "future schedule clock")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        let moviePage = """
+        <link rel="canonical" href="https://vtuber.lunaety.com/new/"><main>
+        <div data-kind="original"><a href="/mv/abcdefghijk/">2023年10月2日 • Concert &amp; Me</a>
+        <a href="/v/tokino-sora/">Sora</a><a href="/v/tokino-sora/">duplicate</a>
+        <p>2026年12月28日公開</p><span>3.5万</span></div>
+        <div data-kind="cover"><a href="/mv/Abcdefghijk/">Other</a>
+        <a href="/v/unknown/">Unknown</a><p>2026年12月29日公開</p></div></main>
+        """
+        let singingPage = """
+        <link rel="canonical" href="https://vtuber.lunaety.com/singing/"><main>
+        <div class="min-w-0"><iframe src="https://www.youtube.com/embed/kjihgfedcba?playsinline=1" title="Live session"></iframe>
+        <a href="/v/tokino-sora/">Sora</a><p>2026年12月27日<!-- -->公開</p></div></main>
+        """
+        let currentDay = Int(tick / 86_400)
+        let recent = try await NewMusic.parse(moviePage, source: .videos, today: currentDay)
+        t.check(recent.count == 1 && recent.first?.artistIDs == ["UCp6993wxpyDPHUpavwDFqgg"], "only unique member slug")
+        t.check(recent.first?.stamp == Int64(currentDay - 1) * 86_400, "publication date over title date")
+        t.check(recent.first?.title == "2023年10月2日 • Concert & Me" && recent.first?.kind == .original, "movie caption and category")
+        for changed in [moviePage.replacingOccurrences(of: "2026", with: "2027"),
+                        moviePage.replacingOccurrences(of: "/new/", with: "/other/"),
+                        moviePage.replacingOccurrences(of: "tokino-sora", with: "unknown")] {
+            t.check((try? await NewMusic.parse(changed, source: .videos, today: currentDay)) == nil, "reject invalid discovery")
+        }
+        let concerts = try await NewMusic.parse(singingPage, source: .singing, today: currentDay)
+        t.check(concerts.first?.kind == .karaoke && concerts.first?.key == "kjihgfedcba", "karaoke exact video ID")
+        let badFrame = singingPage.replacingOccurrences(of: "www.youtube.com", with: "example.com")
+        t.check((try? await NewMusic.parse(badFrame, source: .singing, today: currentDay)) == nil, "unknown iframe source")
+        requested.removeAll()
+        var freshNow = Bulletin.bundled
+        freshNow.scheduleAt = tick + 3599
+        freshNow.clipsAt = tick + 3599
+        let additions = await GuideRefresh.execute(from: freshNow, at: tick + 3600, force: false) { source in
+            requested.append(source)
+            return source == .videos ? moviePage : singingPage
+        }
+        t.check(requested == [.videos, .singing] && additions.updated == 2, "hourly independent music check")
+        var guide = Guide()
+        guide.load(additions.feed, archive: Archive())
+        let newWorks = guide.catalogue(for: "UCp6993wxpyDPHUpavwDFqgg", archive: Archive())
+        t.check(newWorks.map(\.id) == ["abcdefghijk", "kjihgfedcba"] && newWorks.allSatisfy { $0.views == nil },
+                "partial discoveries without inferred plays")
+        let freshHits = try await SongMatch.search(Archive(), people: Library.people, term: "Concert", category: .original, guide: guide)
+        t.check(freshHits.count == 1 && freshHits.first?.song.id == "abcdefghijk", "category search includes fresh music")
+        let offlineMusic = await GuideRefresh.execute(from: additions.feed, at: tick + 7200, force: false) { _ in "" }
+        t.check(offlineMusic.feed == additions.feed, "empty discovery retains earlier music")
         return t
     }
 }

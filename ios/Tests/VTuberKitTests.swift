@@ -20,7 +20,8 @@ final class VTuberKitTests: XCTestCase {
 
     func testHistoricalSnapshot() async throws {
         let data = try await Library.bootstrap()
-        XCTAssertEqual(Checks.snapshot(data).failures, [])
+        let log = try await Checks.snapshot(data)
+        XCTAssertEqual(log.failures, [])
         for index in Reference.historical.indices {
             XCTAssertEqual(try Parity.historical(index, data), [])
         }

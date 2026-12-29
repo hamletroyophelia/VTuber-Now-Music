@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone") or mobile
+        self.use_touch = args.flow in ("touch", "phone", "clips", "discover") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -39,25 +39,26 @@ class Preview:
                 body = frame.locator("body").inner_text(timeout=2000)
                 if "stopped responding" in body or "Could not open" in body:
                     raise AssertionError(body[:180])
-                stages = [("大空スバル", "full page"), ("兎田ぺこら", "leaders"), ("入榜", "controls"),
-                          ("正在整理", "navigation"), ("正在读取", "archive")]
+                stages = [("往期节目", "full page"), ("中文烤肉", "clips"), ("ときのそら", "lead"),
+                          ("首页", "navigation"), ("正在读取", "programs")]
                 current = next((name for word, name in stages if word in body), None)
                 if current and current != stage:
                     print(f"Visible {current} at {time.monotonic() - start:.1f}s", flush=True)
                     stage = current
-                if "视频播放数" in body and "入榜" in body and current == "full page":
+                if current == "full page" and "ときのそら" in body:
                     self.app = frame
                     self.viewer = self.page.frames[1]
-                    self.button("回放排行榜").wait_for()
-                    self.button("第 1 名", False).wait_for()
-                    self.button("第 5 名", False).wait_for()
-                    self.wait(680)
-                    self.expect("2026.12.29", "56 / 76")
+                    self.button("查看采集时在播", False).wait_for()
+                    self.button("打开Now排行").wait_for()
+                    self.expect("2026-12-29 22:10", "索菲婭", "直播预告", "往期节目", "THEY SAID")
+                    self.wait(780)
+                    if "入榜" in self.text():
+                        raise AssertionError("Rankings should require an explicit action")
                     return
             except BrowserError:
                 pass  # The viewer replaces its app frame during restart.
             self.wait(180)
-        raise AssertionError("No channel ranking after 45 seconds")
+        raise AssertionError("No program home after 45 seconds")
 
     def reload(self):
         self.page.frames[1].get_by_role("button", name="Reload app", exact=True).click()
@@ -104,24 +105,160 @@ class Preview:
             raise AssertionError("No visible SwiftUI app frame")
         self.page.screenshot(path=self.out / (name + ".png"), clip=box)
 
+    def rank(self, tab):
+        self.tap("打开" + tab + "排行", pause=1000)
+        self.button("第 1 名", False).wait_for()
+
+    def home(self):
+        self.capture("home")
+        self.tap("查看采集时在播", False)
+        self.expect("ときのそら", "CK6R7mxtX7w", "收藏到稍后看")
+        self.capture("program")
+        self.tap("收藏到稍后看")
+        self.expect("已收藏")
+        self.tap("关注ときのそら")
+        self.button("取消关注ときのそら").wait_for()
+        self.tap("关闭")
+        self.tap("关注")
+        self.expect("ときのそら", "关注动态")
+        self.tap("稍后看")
+        self.expect("夜にまったり")
+        self.capture("watch-later")
+        self.reload()
+        self.tap("查看采集时在播", False)
+        self.expect("CK6R7mxtX7w", "收藏到稍后看")
+        self.button("关注ときのそら").wait_for()
+
+    def clips(self):
+        self.tap("烤肉")
+        self.expect("索菲婭", "宵夜烤肉鋪", "角落烤肉")
+        self.capture("clips")
+        self.tap("查看中文烤肉", False)
+        self.expect("翻译剪辑", "yCXDwSNGUjU", "WzIIgU45u-M", "archives/727135")
+        self.capture("clip-detail")
+        self.tap("收藏到稍后看")
+        self.tap("关闭")
+        self.tap("下一页")
+        self.expect("2 / 4")
+        self.tap("上一页")
+        self.tap("预告")
+        self.expect("预告", "北京时间")
+        self.capture("upcoming")
+        self.tap("往期")
+        self.expect("往期节目")
+        self.tap("直播")
+        self.expect("夜にまったり")
+        self.tap("搜索")
+        query = self.app.get_by_role("textbox").first
+        query.fill("宵夜烤肉鋪")
+        self.expect("索菲婭")
+        self.capture("program-search")
+        query.fill("not-a-program-751")
+        self.expect("没有匹配的内容")
+        query.press("Enter")
+        self.wait(650)
+        self.tap("关注")
+        self.expect("我的关注")
+        self.tap("稍后看")
+        self.expect("宵夜烤肉鋪")
+        self.tap("查看中文烤肉", False)
+        self.tap("取消收藏")
+        self.tap("关闭")
+        self.expect("还没有收藏")
+
+    def discover(self):
+        self.tap("Music", pause=2800)
+        self.expect("新发现", "翻唱 MV", "歌回现场", "音乐发行")
+        self.capture("discover")
+        self.tap("MV")
+        self.expect("めにしゅき")
+        self.tap("原创")
+        self.expect("原创 MV")
+        self.capture("original-mv")
+        self.tap("翻唱")
+        self.expect("めにしゅき")
+        self.capture("covers")
+        self.tap("查看翻唱 MV", False)
+        self.expect("Y1OdONXfcjo", "2026-12-28")
+        for name in ("不知火フレア", "尾丸ポルカ", "儒烏風亭らでん", "虎金妃笑虎"):
+            self.button(name + "，查看主页").wait_for()
+        self.capture("collaboration")
+        self.tap("关闭")
+        self.tap("歌回")
+        self.expect("寝かしつけ")
+        self.capture("singing")
+        self.tap("查看歌回", False)
+        self.expect("noDa7fV9yew", "桃鈴ねね")
+        self.tap("桃鈴ねね，查看主页")
+        self.expect("节目", "作品", "个人趋势", "历史选录")
+        self.capture("creator")
+        self.tap("关闭")
+        self.tap("发行")
+        self.expect("IRyS", "Burning hope")
+        self.capture("releases")
+        self.tap("查看音乐发行", False)
+        self.expect("hololive.hololivepro.com/en/music/891/")
+        self.tap("关闭")
+        self.tap("Now")
+        self.tap("烤肉")
+        self.tap("Music")
+        self.expect("Burning hope")
+        self.tap("Now")
+        self.expect("宵夜烤肉鋪")
+
+    def resize(self):
+        self.tap("烤肉")
+        menu = self.viewer.locator("select").first
+
+        def check(name):
+            self.wait(1300)
+            self.expect("索菲婭", "宵夜烤肉鋪")
+            print(name, self.app.frame_element().bounding_box(), flush=True)
+            self.capture(name, viewer=True)
+
+        menu.select_option(label="Foldable")
+        check("content-foldable")
+        self.viewer.get_by_role("button", name="View", exact=True).click()
+        self.wait(450)
+        self.viewer.get_by_role("button", name="Rotate", exact=True).click()
+        check("content-rotated")
+        self.tap("查看中文烤肉", False)
+        self.expect("727135")
+        self.tap("关闭")
+        menu.select_option(label="Tablet")
+        check("content-tablet")
+        menu.select_option(label="Phone")
+        check("content-phone")
+        self.page.set_viewport_size({"width": 340, "height": 795})
+        menu.select_option(label="Full window")
+        check("content-narrow")
+        self.tap("首页", pause=2700)
+        self.capture("narrow-home")
+        self.tap("Music", pause=2950)
+        self.capture("narrow-music")
+
     def core(self):
+        self.rank("Now")
         self.capture("now")
         self.tap("第 1 名", False)
         self.expect("成员主页", "视频播放数 · 增减", "较 2026-11-29")
         self.capture("now-trend")
         self.tap("Music")
+        self.rank("Music")
         self.expect("每月听众", "73 / 76", "2026.12.27")
         self.capture("music")
         self.tap("第 1 名", False)
         self.expect("艺人主页", "1,018,525")
         self.capture("music-trend")
         self.reload()
+        self.rank("Now")
         if "成员主页" in self.text():
             raise AssertionError("Reload should start with all rows closed")
         self.tap("第 1 名", False)
         self.expect("成员主页", "视频播放数 · 增减")
 
     def replay(self):
+        self.rank("Now")
         self.tap("选择日期", False)
         self.expect("最新", "12-26")
         self.capture("dates")
@@ -160,6 +297,7 @@ class Preview:
 
     def music(self):
         self.tap("Music")
+        self.rank("Music")
         self.tap("原创曲播放数")
         self.expect("62 / 76", "2026.12.29")
         self.capture("originals")
@@ -177,6 +315,7 @@ class Preview:
         self.tap("总量")
         self.tap("第 1 名", False)
         self.tap("艺人主页", False)
+        self.tap("个人趋势")
         self.expect("个人趋势", "1,018,525", "星街すいせい")
         self.capture("artist")
         self.tap("Now")
@@ -191,12 +330,14 @@ class Preview:
         self.button("取消关注").wait_for()
         self.tap("关闭")
         self.tap("关注")
+        self.tap("已关注")
         self.expect("我的关注", "星街すいせい")
         self.tap("取消关注", False)
         self.expect("还没有关注的成员")
 
     def search(self):
         self.tap("搜索")
+        self.tap("艺人和作品")
         query = self.app.get_by_role("textbox").first
         query.fill("Suisei")
         self.expect("星街すいせい")
@@ -209,7 +350,7 @@ class Preview:
         self.expect("星街すいせい · 歌回")
         self.capture("karaoke")
         self.tap("星街すいせい · 歌回", False)
-        self.expect("官方链接", "youtube.com/watch?v=")
+        self.expect("预览中仅显示地址", "youtube.com/watch?v=")
         self.capture("official-link")
         self.tap("星街すいせい · 艺人主页", False)
         self.expect("个人趋势", "星街すいせい")
@@ -221,6 +362,7 @@ class Preview:
         query.fill("not-a-public-title-87465")
         self.expect("没有找到作品")
         self.tap("Now")
+        self.rank("Now")
         self.tap("趋势对比")
         self.expect("共同记录", "星街すいせい", "宝鐘マリン", "图中保留原值")
         self.capture("compare")
@@ -242,23 +384,28 @@ class Preview:
         self.expect("共同记录", "兎田ぺこら", "2026-12-24")
         self.tap("Music")
         self.tap("Now")
+        self.rank("Now")
         self.expect("共同记录", "兎田ぺこら", "2026-12-24")
 
     def gaps(self):
         # Real members with different coverage in the dated snapshot.
         self.tap("搜索")
+        self.tap("艺人和作品")
         query = self.app.get_by_role("textbox").first
         query.fill("Gawr Gura")
         self.tap("がうる・ぐら，查看主页")
+        self.expect("暂无作品选录")
+        self.tap("个人趋势")
         self.expect("个人趋势", "167,202", "原创曲播放数", "无记录")
         self.tap("原创曲播放数", False)
-        self.expect("暂无原创曲播放数", "其他指标可单独查看", "暂无作品选录")
+        self.expect("暂无原创曲播放数", "其他指标可单独查看")
         self.capture("single-series")
         self.tap("每月听众", False)
         self.expect("167,202")
         self.tap("关闭")
         query.fill("Achichi Mela")
         self.tap("熱千めら，查看主页")
+        self.tap("个人趋势")
         self.expect("订阅数", "视频播放数", "DigitalCreators")
         self.tap("Music")
         self.expect("暂无每月听众", "其他指标可单独查看")
@@ -267,6 +414,7 @@ class Preview:
 
     def sizes(self):
         self.tap("Music")
+        self.rank("Music")
         menu = self.viewer.locator("select").first
 
         def check(name):
@@ -321,17 +469,20 @@ class Preview:
         self.browse_artist(record=True)
 
     def browse_artist(self, record):
+        self.rank("Now")
         self.tap("第 1 名", False)
         self.expect("成员主页", "视频播放数 · 增减")
         if record:
             self.capture("phone-now", viewer=True)
         self.tap("Music")
+        self.rank("Music")
         self.expect("2026.12.27", "73 / 76")
         self.tap("第 1 名", False)
         self.expect("艺人主页", "1,018,525")
         if record:
             self.capture("phone-music", viewer=True)
         self.tap("艺人主页", False)
+        self.tap("个人趋势")
         self.expect("个人趋势", "星街すいせい", "1,018,525")
         if record:
             self.capture("phone-profile", viewer=True)
@@ -343,6 +494,7 @@ class Preview:
             self.capture("phone-return", viewer=True)
 
     def cursor(self):
+        self.rank("Now")
         self.tap("第 1 名", False)
         self.expect("2026-12-29", "视频播放数 · 增减")
         # Drag across the plot just below its accessible headline at Phone size.
@@ -370,6 +522,7 @@ class Preview:
         self.expect("视频播放数")
 
     def navigation(self):
+        self.rank("Now")
         def drag(direction):
             box = self.button("选择日期", False).bounding_box()
             x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -382,18 +535,22 @@ class Preview:
         drag(1)
         self.expect("2026.12.28")
         self.tap("Music")
+        self.rank("Music")
         self.expect("2026.12.27")
         self.tap("上一期")
         self.expect("2026.12.24")
         self.tap("Now")
+        self.rank("Now")
         self.expect("2026.12.28")
         drag(-1)
         self.expect("2026.12.29")
         self.tap("回放排行榜", pause=1450)
         self.button("暂停回放").wait_for()
         self.tap("Music")
+        self.rank("Music")
         self.expect("2026.12.24")
         self.tap("Now")
+        self.rank("Now")
         self.button("继续回放").wait_for()
         date = re.search(r"2026\.\d\d\.\d\d", self.text())[0]
         self.wait(1800)
@@ -415,10 +572,10 @@ def check_starts(browser, args):
     recovered = []
 
     def open_first(preview):
-        preview.tap("第 1 名", False)
-        preview.expect("成员主页", "视频播放数 · 增减")
+        preview.tap("查看采集时在播", False)
+        preview.expect("夜にまったり", "CK6R7mxtX7w")
         preview.wait(900)
-        preview.expect("成员主页")
+        preview.expect("收藏到稍后看")
 
     for i in range(args.starts):
         mobile = bool(i % 2)
@@ -457,7 +614,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "clips", "discover", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,
