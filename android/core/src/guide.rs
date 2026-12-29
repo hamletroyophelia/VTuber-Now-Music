@@ -244,26 +244,23 @@ impl Program {
 /// Discovery adds recent items without changing the artist's counted tracks,
 /// their shared credits or the date of the last successful full profile.
 pub fn available<'a>(store: &'a Store, id: &str) -> impl Iterator<Item = &'a Track> {
-    let primary = catalogue(store, id);
-    let supplement = store
-        .supplements
-        .get(id)
+    // The full catalogue on an upgraded device can predate the new app.
+    // Keep its metadata and add newly shipped videos until a full refresh
+    // succeeds. A newer authoritative catalogue may have removed a video.
+    // This view never modifies the stored profile, totals or freshness.
+    let profile = store.profiles.get(id);
+    let with_picks = store.org == 0
+        && profile.is_none_or(|p| {
+            (p.songs.is_empty() && p.songs_at == 0) || p.songs_at < store.bundled_at
+        });
+    let picks = if with_picks { CATALOGUE.get(id) } else { None };
+    let mut seen = HashSet::new();
+    profile
         .into_iter()
-        .flatten()
-        .filter(move |t| !primary.iter().any(|p| p.key() == t.key()));
-    primary.iter().chain(supplement)
-}
-
-fn catalogue<'a>(store: &'a Store, id: &str) -> &'a [Track] {
-    if let Some(profile) = store.profiles.get(id) {
-        if !profile.songs.is_empty() || profile.songs_at > 0 {
-            return &profile.songs;
-        }
-    }
-    if store.org == 0 {
-        return CATALOGUE.get(id).map_or(&[], Vec::as_slice);
-    }
-    &[]
+        .flat_map(|p| &p.songs)
+        .chain(store.supplements.get(id).into_iter().flatten())
+        .chain(picks.into_iter().flatten())
+        .filter(move |t| seen.insert(t.key()))
 }
 
 #[derive(Clone, Default, Debug, Serialize, Deserialize)]

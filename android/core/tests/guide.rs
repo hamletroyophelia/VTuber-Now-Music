@@ -260,6 +260,37 @@ fn release_metadata_allowlist_and_cache_round_trip() {
 }
 
 #[test]
+fn upgrade_keeps_cached_credits_and_adds_missing_picks_until_refresh() {
+    let root = Scratch::new();
+    let mut store = Store::open(&root.0, 0, AT);
+    let picks = &CATALOGUE[SORA];
+    assert!(picks.len() > 1);
+    let mut old = picks[0].clone();
+    old.title = "Cached title".to_owned();
+    let p = store.profile_mut(SORA).unwrap();
+    p.songs = vec![old.clone()];
+    p.songs_at = AT - DAY;
+    store.save_profile(SORA).unwrap();
+    let mut upgraded = Store::open(&root.0, 0, AT);
+    {
+        let visible: Vec<_> = guide::available(&upgraded, SORA).collect();
+        assert_eq!(visible.len(), picks.len());
+        assert_eq!(visible[0], &old);
+        assert!(visible.contains(&&picks[1]));
+        assert_eq!(upgraded.profiles[SORA].songs, vec![old.clone()]);
+        assert_eq!(upgraded.profiles[SORA].songs_at, AT - DAY);
+    }
+    // A future-dated build must not overwrite an existing archive.
+    let behind = Store::open(&root.0, 0, AT - 1);
+    assert_eq!(guide::available(&behind, SORA).count(), 1);
+    upgraded.profile_mut(SORA).unwrap().songs_at = AT + 1;
+    assert_eq!(
+        guide::available(&upgraded, SORA).collect::<Vec<_>>(),
+        [&old]
+    );
+}
+
+#[test]
 fn migration_repairs_titles_by_exact_id_without_losing_history() {
     let root = Scratch::new();
     let mut store = Store::open(&root.0, 0, AT);

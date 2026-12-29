@@ -64,6 +64,8 @@ pub struct Store {
     pub favorites: Favorites,
     pub warning: bool,
     pub bulletin: Bulletin,
+    /// Publication cutoff for supplementing pre-upgrade artist caches.
+    pub(crate) bundled_at: i64,
     pub supplements: BTreeMap<String, Vec<Track>>,
     pub watch_later: Vec<Program>,
 }
@@ -79,8 +81,12 @@ impl Store {
         let favorites = read(&dir.join("favorites.json"), &mut warning);
         let audience = read(&dir.join("audience.json"), &mut warning);
         let mut bulletin = Bulletin::default();
+        let mut bundled_at = 0;
         if org == 0 {
             bulletin = Bulletin::bundled();
+            if bulletin.videos_at <= now {
+                bundled_at = bulletin.videos_at;
+            }
             let previous = read(&dir.join("bulletin.json"), &mut warning);
             bulletin.restore(previous, now);
         }
@@ -90,6 +96,7 @@ impl Store {
         let mut s = Self {
             supplements: bulletin.supplements(),
             bulletin,
+            bundled_at,
             watch_later,
             dir,
             org,
