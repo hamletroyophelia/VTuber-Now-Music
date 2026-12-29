@@ -78,6 +78,7 @@ UCsUj0dszADCGbF3gNrQEuSQ|九十九佐命|Tsukumo Sana|tsukumo-sana||14Ug9p3MMOsX
 UCO_aKKYxn4tvrqPjcTzZ6EQ|セレス・ファウナ|Ceres Fauna|ceres-fauna||76xXQq2nPiexRDstB9MY70|33CA65|uploads/2023/09/Ceres-Fauna_list_thumb.png
 UC3n5uGu18FoCy23ggWWp8tA|七詩ムメイ|Nanashi Mumei|nanashi-mumei||3LWmimMpybGBGCjuvFqhAT|C29371|uploads/2020/07/Nanashi-Mumei_list_thumb.png
 UCMGfV7TVTmHhEErVJg1oHBQ|火威青|Hiodoshi Ao|hiodoshi-ao||61CPRQBnU83J9FIcdPincG|16264B|uploads/2023/09/Hiodoshi-Ao_list_thumb.png
+UCSjQDxud2HkAO2DVD3lwxmw|百灯キョーコ|Hyakuto Kyoko|hyakuto-kyoko|||6A86BD|uploads/2023/09/Hyakuto-Kyoko_list_thumb.png
 """#
     static let observations = #"""
 UCp6993wxpyDPHUpavwDFqgg|subs|2026-11-26|1|1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000,1360000/0,1360000,1360000,1360000,1360000/0

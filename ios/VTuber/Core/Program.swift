@@ -40,6 +40,20 @@ struct Program: Identifiable, Codable, Equatable {
     var id: String { kind == .release ? "release:" + key : key }
     var headline: String { title.isEmpty ? byline + " · 直播日程" : title }
     var artists: [Artist] { artistIDs.compactMap { Library.byID[$0] } }
+
+    /// Reconnect older local saves to newly verified creators. A title or
+    /// translator may mention other people, so only use the credit field.
+    func restoringCredits() -> Program {
+        guard kind.scheduled || kind == .clip else { return self }
+        let names = byline.split(separator: "、").map(String.init)
+        guard names.count > artistIDs.count else { return self }
+        let ids = Bulletin.channels(names)
+        guard ids.count > artistIDs.count, ids.count <= 80,
+              Set(artistIDs).isSubset(of: ids) else { return self }
+        var result = self
+        result.artistIDs = ids
+        return result
+    }
     var date: String {
         guard let stamp, Self.safe(stamp) else { return "日期未公布" }
         return kind.isWork ? UTC.iso(Int(stamp / 86_400)) : Self.time(stamp, clock: kind.scheduled || kind == .clip)

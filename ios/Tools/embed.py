@@ -16,9 +16,18 @@ root = Path(__file__).resolve().parents[2]
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument("cache", type=Path)
 args.add_argument("--through", required=True, type=dt.date.fromisoformat)
+args.add_argument("--roster", type=Path, default=root / "android/core/data/hololive.tsv",
+                  help="hololive.tsv from the matching Android content branch")
 args.add_argument("--output", type=Path, default=root / "ios/VTuber/Core/Snapshot.swift")
 opt = args.parse_args()
-roster = list(csv.DictReader((root / "android/core/data/hololive.tsv").open(), delimiter="\t"))
+with opt.roster.open(encoding="utf-8") as source:
+    roster = list(csv.DictReader(source, delimiter="\t"))
+seed = (root / "ios/VTuber/Core/FeedSeed.swift").read_text()
+credited = set(re.findall(r"(?<=[|,])UC[a-zA-Z0-9_-]{22}(?=[|,\n])", seed))
+missing = credited.difference(row["channel"] for row in roster)
+if missing:
+    args.error("Missing guide credits. Use --roster with the matching android/content-home index: "
+               + ", ".join(sorted(missing)))
 colors = dict(re.findall(r'"(UC[-_a-zA-Z0-9]{22})":\s*"([a-fA-F0-9]{6})"',
                          (root / "scripts/vtuber-now/oshi.ts").read_text()))
 audience = json.loads((opt.cache / "audience.json").read_text())["items"]

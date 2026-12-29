@@ -215,6 +215,50 @@ class Preview:
         self.tap("关闭")
         self.expect("还没有收藏")
 
+    def credits(self):
+        """Follow a clip guest with no history, then find their two clips and show."""
+        self.tap("烤肉")
+        self.tap("查看中文烤肉", False)
+        self.expect("翻译剪辑", "yCXDwSNGUjU", "WzIIgU45u-M")
+        for guest in ("宙科そぴあ", "熱千めら", "百灯キョーコ", "鈴鳴つづり"):
+            self.button(guest + "，查看主页").wait_for()
+            self.button("关注" + guest).wait_for()
+        self.tap("关注百灯キョーコ")
+        self.button("取消关注百灯キョーコ").wait_for()
+        self.button("鈴鳴つづり，查看主页").scroll_into_view_if_needed()
+        self.capture("clip-guests")
+        self.tap("百灯キョーコ，查看主页")
+        self.expect("成员主页", "百灯キョーコ", "索菲婭", "響子太愛", "レベル上げ禁止")
+        self.capture("guest-shows")
+        self.tap("关闭")
+        self.tap("关注")
+        self.expect("关注动态", "索菲婭", "響子太愛", "レベル上げ禁止")
+        self.capture("guest-followed")
+        self.tap("搜索")
+        field = self.app.get_by_role("textbox").first
+        field.fill("百灯响子")
+        self.expect("索菲婭", "響子太愛", "レベル上げ禁止")
+        field.press("Enter")
+        self.wait(650)
+        self.capture("guest-search")
+
+    def guests(self):
+        """Visit each creator from the same clip and verify the public channel link."""
+        self.tap("烤肉")
+        for name, channel in [
+            ("宙科そぴあ", "UCROQtXcp2loQEmvpe5rhJzQ"),
+            ("熱千めら", "UC8eitCE9Z6EwUCs-VUi1blg"),
+            ("百灯キョーコ", "UCSjQDxud2HkAO2DVD3lwxmw"),
+            ("鈴鳴つづり", "UCy9mgxB8pn2C4aNK_MPthDQ"),
+        ]:
+            self.expect("宵夜烤肉鋪", "角落烤肉")
+            self.tap("查看中文烤肉", False)
+            self.expect("翻译剪辑", "yCXDwSNGUjU")
+            self.tap(name + "，查看主页")
+            self.expect("成员主页", name, "节目", "youtube.com/channel/" + channel)
+            self.tap("关闭")
+        self.expect("宵夜烤肉鋪", "角落烤肉")
+
     def discover(self):
         self.tap("Music", pause=2800)
         self.expect("新发现", "翻唱 MV", "歌回现场", "音乐发行")
@@ -404,7 +448,7 @@ class Preview:
         self.capture("now-trend")
         self.tap("Music")
         self.rank("Music")
-        self.expect("每月听众", "73 / 76", "2026.12.27")
+        self.expect("每月听众", "73 / 77", "2026.12.27")
         self.capture("music")
         self.tap("第 1 名", False)
         self.expect("艺人主页", "1,018,525")
@@ -467,14 +511,14 @@ class Preview:
         self.tap("Music")
         self.rank("Music")
         self.tap("原创曲播放数")
-        self.expect("62 / 76", "2026.12.29")
+        self.expect("62 / 77", "2026.12.29")
         self.capture("originals")
         self.tap("增量")
         self.expect("暂无 30 天增量", "查看总量")
         self.capture("missing")
         self.tap("查看总量")
         self.tap("关注者")
-        self.expect("Spotify 关注者", "73 / 76")
+        self.expect("Spotify 关注者", "73 / 77")
         self.capture("followers")
         self.tap("音乐榜")
         self.tap("每月听众")
@@ -645,7 +689,7 @@ class Preview:
             self.capture("phone-now", viewer=True)
         self.tap("Music")
         self.rank("Music")
-        self.expect("2026.12.27", "73 / 76")
+        self.expect("2026.12.27", "73 / 77")
         self.tap("第 1 名", False)
         self.expect("艺人主页", "1,018,525")
         if record:
@@ -783,7 +827,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "early", "typing", "clips", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "typing", "clips", "credits", "guests", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,

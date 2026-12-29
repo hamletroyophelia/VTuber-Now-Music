@@ -167,7 +167,7 @@ enum Checks {
     static func snapshot(_ data: Archive) async throws -> Log {
         var t = Log()
         let people = Library.people
-        t.check(people.count == 76 && Set(people.map(\.id)).count == people.count, "channel identity")
+        t.check(people.count == 77 && Set(people.map(\.id)).count == people.count, "channel identity")
         let works = try await Library.bootstrap(.works)
         t.check(works.records.isEmpty && works.catalogues == data.catalogues, "open shows without statistical history")
         var reader = Dashboard()
@@ -257,6 +257,7 @@ enum Checks {
         t.check(guide.items(.release).first?.destination?.absoluteString == "https://hololive.hololivepro.com/en/music/891/", "publisher release")
         try await Task.sleep(nanoseconds: 25_000_000)
         t.check(guide.search("宵夜烤肉鋪").first?.key == "yCXDwSNGUjU" && guide.search("翻唱").count >= 157, "credit and category search")
+        try await checkCredits(guide, data, &t)
         try await Task.sleep(nanoseconds: 25_000_000)
         t.check(guide.search("索菲婭").first?.origin == "WzIIgU45u-M" && guide.search("no-match-3745561").isEmpty, "clip original")
         try await Task.sleep(nanoseconds: 25_000_000)
@@ -318,6 +319,38 @@ enum Checks {
         menu.jump(.music)
         t.check(!menu.isBoard && menu.browse.filter == .karaoke, "preserve Music section")
         return t
+    }
+
+    private static func checkCredits(_ guide: Guide, _ data: Archive, _ t: inout Log) async throws {
+        let kyoko = "UCSjQDxud2HkAO2DVD3lwxmw"
+        let expected = ["iuu8t8oJDaQ", "vzaTGNEhTAU", "yCXDwSNGUjU"]
+        let items = guide.all.filter { $0.artistIDs.contains(kyoko) }
+        t.check(items.map(\.key).sorted() == expected && data.available(for: kyoko).isEmpty,
+                "show and clip credits do not require chart history")
+        for term in ["百灯キョーコ", "Hyakuto Kyoko", "百灯响子", "百燈響子"] {
+            try await Task.sleep(nanoseconds: 25_000_000)
+            t.check(guide.search(term).map(\.key).sorted() == expected, "guide search " + term)
+        }
+        var older = Bulletin.bundled
+        guard let current = older.clips.first, current.artistIDs.count == 4,
+              let index = older.schedule.firstIndex(where: { $0.key == "vzaTGNEhTAU" }) else {
+            t.check(false, "four credited creators")
+            return
+        }
+        t.check(current.artists[2].id == kyoko && current.origin == "WzIIgU45u-M", "source and credit order")
+        older.schedule[index].artistIDs = []
+        older.clips[0].artistIDs.remove(at: 2)
+        let repaired = older.clips[0].restoringCredits()
+        t.check(repaired == current && repaired.restoringCredits() == repaired, "recover an old bookmark once")
+        var unrelated = older.clips[0]
+        unrelated.byline = "ときのそら"
+        unrelated.artistIDs = []
+        unrelated.title = "百灯キョーコ"
+        t.check(unrelated.restoringCredits().artistIDs == ["UCp6993wxpyDPHUpavwDFqgg"], "no title inference")
+        let bytes = try JSONEncoder().encode(older)
+        let restored = try GuideRefresh.decode(bytes, now: FeedSeed.collected)
+        t.check(restored.clips[0] == current && restored.schedule[index].artistIDs == [kyoko]
+                && restored.scheduleAt == older.scheduleAt, "retain source dates when repairing cached credits")
     }
 
     static func sources() async throws -> Log {

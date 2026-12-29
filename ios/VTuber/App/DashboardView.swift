@@ -390,7 +390,7 @@ struct DashboardView: View {
                 ready.following = Set(saved.filter { Library.byID[$0] != nil })
                 if let local = UserDefaults.standard.data(forKey: "watchLater.v1"),
                    let items = try? JSONDecoder().decode([Program].self, from: local) {
-                    ready.bookmarks = Program.unique(items.filter(\.valid))
+                    ready.bookmarks = Program.unique(items.filter(\.valid).map { $0.restoringCredits() })
                 }
                 if let local = UserDefaults.standard.data(forKey: "selectedWork.v1"),
                    let item = try? JSONDecoder().decode(Program.self, from: local) {

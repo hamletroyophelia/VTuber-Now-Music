@@ -20,7 +20,7 @@ enum GuideRefresh {
 
     static func decode(_ bytes: Data, now: Int64) throws -> Bulletin {
         guard bytes.count <= 3 * 1024 * 1024 else { throw SourceError.tooLarge }
-        let feed = try JSONDecoder().decode(Bulletin.self, from: bytes)
+        var feed = try JSONDecoder().decode(Bulletin.self, from: bytes)
         guard [feed.scheduleAt, feed.clipsAt, feed.releasesAt, feed.videosAt, feed.singingAt].allSatisfy({ Program.safe($0) && $0 <= now + 300 }),
               feed.schedule.count <= 600, feed.clips.count <= 200, feed.releases.count <= 100,
               feed.videos.count <= 240, feed.singing.count <= 120,
@@ -29,6 +29,8 @@ enum GuideRefresh {
               feed.schedule.allSatisfy({ $0.valid && $0.kind.scheduled }),
               feed.clips.allSatisfy({ $0.valid && $0.kind == .clip }),
               feed.releases.allSatisfy({ $0.valid && $0.kind == .release }) else { throw SourceError.invalid }
+        feed.clips = feed.clips.map { $0.restoringCredits() }
+        feed.schedule = feed.schedule.map { $0.restoringCredits() }
         return feed
     }
 

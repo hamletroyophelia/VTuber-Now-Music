@@ -42,6 +42,8 @@ Zeta|UCTvHWSfBZgtxE4sILOaurIQ
 櫻巫女|UC-hM6YJuNYVAmUWxeIr9FeA
 水宮樞|UCjk2nKmHzgH5Xy-C5qYRd5A
 白上吹雪|UCdn5BQ06XqgXoAxIhbqw5Rg
+百灯响子|UCSjQDxud2HkAO2DVD3lwxmw
+百燈響子|UCSjQDxud2HkAO2DVD3lwxmw
 綺綺羅羅薇薇|UCGzTVXqMQHa4AgJVJIVvtDQ
 蘿蔔子|UCDqI2jOz0weumE8s7paEk6g
 角卷綿芽|UCqm3BQLlJfvkTsX_hvm0UmA
@@ -60,7 +62,7 @@ planned|R19rLpQUwlw|1798574400|UCW5uhrG1eCBYditmhL0Ykjw|Elizabeth|🔴LIVE ｜�
 planned|SRkNCP_CprY|1798574400|UCDHABijvPBnJm7F-KlNME3w|Gigi|【FINAL FANTASY XIV】TREASURE MAPS! ALEXANDER! MY SPROUT FINISHING HEAVENSWARD! #ad||||
 planned|g5x_WqFM_DI|1798581600|UC8eitCE9Z6EwUCs-VUi1blg|熱千めら|【のじゃEnglish】2026年お面納めなのじゃ【ホロライブ/熱千めら】||||
 planned|iIUv46lTYR0|1798596000|UCgnfPPb9JI3e9A4cXHnWbyg|Shiori|Going back into the dish that is your dungeon 【Deep Dish Dungeon】||||
-planned|vzaTGNEhTAU|1798605000||百灯キョーコ|#13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】||||
+planned|vzaTGNEhTAU|1798605000|UCSjQDxud2HkAO2DVD3lwxmw|百灯キョーコ|#13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】||||
 planned|7LjqpPH274o|1798614000|UCYz_5n-uDuChHtLo7My1HnQ|Ollie|【MINECRAFT - TETSUSEN/鉄千】 DIGGING FOR A 1000 IRON!!! 【#ホロ鉄千】||||
 planned|tTnqH8uCJmQ|1798614000|UCK9V2B22uJYu3N7eR_BT9QA|尾丸ポルカ|【WINTICKET】年に1度のKEIRINグランプリ！みんなで当てろおおお！！【尾丸ポルカ/ホロライブ】||||
 planned|Znn9i3yJx2A|1798621200|UC8eitCE9Z6EwUCs-VUi1blg|熱千めら|15分でわかる熱千めら【ホロライブ】||||
@@ -71,7 +73,7 @@ planned|AO642IAiDb4|1798628400|UCvzGlP9oQwU--Y0r9id_jnA|大空スバル|【】�
 planned|mUKVxo3uVn8|1798628400|UCTvHWSfBZgtxE4sILOaurIQ|Zeta|【Silver Palace】I'm somewhat of a detective myself!||||
 planned|OAON9AIGCr4|1798632000|UC_vMYWcDjmfdpH6r4TTn1MQ|風真いろは|【#ホロ鉄千】チーム対抗鉄千🔥～年の瀬に鉄を掘る人達～【風真いろは/ホロライブ】||||
 planned|TMDk6YEYD2g|1798632000|UCtyWhCj3AqKh2dXctLkDtng|一条莉々華|【鉄千】鉄を1000個集めたら美味しいものが食べられるんですよね？【一条莉々華/hololive ReGLOSS】||||
-clip|yCXDwSNGUjU|1798542013|UCROQtXcp2loQEmvpe5rhJzQ,UC8eitCE9Z6EwUCs-VUi1blg,UCy9mgxB8pn2C4aNK_MPthDQ|宙科そぴあ、熱千めら、百灯キョーコ、鈴鳴つづり|索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】|宵夜烤肉鋪 Hololive中文|727135|WzIIgU45u-M|
+clip|yCXDwSNGUjU|1798542013|UCROQtXcp2loQEmvpe5rhJzQ,UC8eitCE9Z6EwUCs-VUi1blg,UCSjQDxud2HkAO2DVD3lwxmw,UCy9mgxB8pn2C4aNK_MPthDQ|宙科そぴあ、熱千めら、百灯キョーコ、鈴鳴つづり|索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】|宵夜烤肉鋪 Hololive中文|727135|WzIIgU45u-M|
 clip|sRfAg1JFM-g|1798541100|UCjk2nKmHzgH5Xy-C5qYRd5A|水宮樞|樞超屑發言，運氣甚麼的吸人家的就好，下一個就是莉歐娜【水宮枢】|角落烤肉|727099|NEBApr1VhYU|
 clip|yx0E67yhfCg|1798540237|UC-hM6YJuNYVAmUWxeIr9FeA|櫻巫女|2026的Miko會被大空警察逮捕嗎？【hololive中文│翻譯│精華│櫻巫女】|Chao Ch. 超櫻波|727066||
 clip|UGt5gZqnCUk|1798540223|UC-hM6YJuNYVAmUWxeIr9FeA,UCdn5BQ06XqgXoAxIhbqw5Rg|櫻巫女、白上吹雪|巫女開直播說要教訓吹雪，10 種方法試完，屁股最痛的卻是她自己【櫻巫女・白上吹雪｜Hololive翻譯】|現烤雜談舖|727093|PMkroS8jvhc|
@@ -88,7 +90,7 @@ clip|M0wbAuTJkX8|1798534801|UCDqI2jOz0weumE8s7paEk6g|蘿蔔子|不管是不是�
 clip|h-fbiJExYoM|1798534408||鮫升コモリ|2027 春新作發表！全語音戀愛遊戲公開，還能叫名字！？【Vtuber/鮫升コモリ】|深海的雜魚ちぇん|727177||
 clip|6qcMt75R4rg|1798532366|UC-hM6YJuNYVAmUWxeIr9FeA|櫻巫女|MIKO報告自己賭馬大賺224萬並在連動後請大家去吃了烤肉ww【櫻巫女／さくらみこ 】【ホロライブ切り抜き】【HOLOLIVE中文】|Teru ch. 大島輝【翻訳切り抜き】|727081|Uf11CVUwv_c|
 clip|6rhoO4pmXh0|1798532117|UC9p_lqQ0FEDz327Vgf5JwqA|Koseki Bijou|Biboo想直播玩王國之心但是授權條件卻很嚴格?! 只能全日文連說英文也不行…【Koseki Bijou】【Hololive 中文】|我是小恐龍 【Vtuber剪輯頻道】|727078||
-clip|iuu8t8oJDaQ|1798531805|UCCzUftO8KOVkV4wQG1vkUvg,UCGzTVXqMQHa4AgJVJIVvtDQ,UCvaTdHTWBGv3MKj3KVqJVCw|寶鐘瑪琳、百灯キョーコ、綺綺羅羅薇薇、貓又小粥|響子太愛人外系，愛到想當人外系的媽媽，夢想親自生下一隻異形w 【 百燈響子 貓又小粥 寶鐘瑪琳 綺綺羅羅薇薇 】【Hololive 】|R-YONG的DD烤肉頻道|727075|_JLxKF83S-s|
+clip|iuu8t8oJDaQ|1798531805|UCCzUftO8KOVkV4wQG1vkUvg,UCSjQDxud2HkAO2DVD3lwxmw,UCGzTVXqMQHa4AgJVJIVvtDQ,UCvaTdHTWBGv3MKj3KVqJVCw|寶鐘瑪琳、百灯キョーコ、綺綺羅羅薇薇、貓又小粥|響子太愛人外系，愛到想當人外系的媽媽，夢想親自生下一隻異形w 【 百燈響子 貓又小粥 寶鐘瑪琳 綺綺羅羅薇薇 】【Hololive 】|R-YONG的DD烤肉頻道|727075|_JLxKF83S-s|
 clip|JsEaZzkuWh0|1798530085|UCROQtXcp2loQEmvpe5rhJzQ|宙科そぴあ|一心多用天花板？索菲婭博士到底還有多少才能，各種爆速解題看傻全場w【宙科そぴあ】【hololive中文/翻譯/精華】|Dar烤肉!|727011|rfrwYabF6_w|
 clip|ZzFxLOliHCg|1798529475|UCt9H_RpQzhxzlyBxFqrdHqA|Fuwawa Abyssgard|史上最萌的Fuwawa蝙蝠俠 [Fuwawa] [Hololive-EN] #hololive精華 #vtuber #fuwamoco #hololive中文 #hololive|玄武烤肉屋|727072|v58q8W_rFUw|
 archive|mYog-FN5M9E|1798546561|UCdn5BQ06XqgXoAxIhbqw5Rg|白上フブキ|【世界のアソビ大全51】ホロメン各位！ヨットしないか！？【ホロライブ/白上フブキ】||||

@@ -48,17 +48,29 @@ def compare(data):
             raise ValueError(f"{path.name} differs at byte {offset}, line {line}")
         print(sha256(actual).hexdigest(), path.name)
 
-    channels = {line.partition("|")[0] for line in payload(snapshot, "people").splitlines()}
+    people = list(rows(payload(snapshot, "people"), 8, "Artist"))
+    channels = {person[0] for person in people}
+    index = [line.split("\t") for line in (data / "hololive.tsv").read_text().splitlines()[1:]]
+    # iOS can use a Scripting accent override. Every identity field must agree.
+    if (len(people) != len(channels) or len(people) != len(index)
+            or any(len(b) != 8 or a[:6] + a[7:] != b[:6] + b[7:] for a, b in zip(people, index))):
+        raise ValueError("Inconsistent channel identity across the two guides")
+    names = {name.lower(): row[0] for row in people for name in row[1:3] if name}
     for alias, channel in rows(aliases, 2, "Alias"):
-        if not alias or channel not in channels:
+        if not alias or channel not in channels or names.get(alias.lower(), channel) != channel:
             raise ValueError(f"Unresolved alias {alias!r}")
+        names[alias.lower()] = channel
+    print("Matching artist identities:", len(channels))
 
     seen = set()
     kinds = Counter()
     sources = 0
-    for kind, key, _, artists, _, title, translator, article, original, _ in rows(programs, 10, "Program"):
+    for kind, key, _, artists, byline, title, translator, article, original, _ in rows(programs, 10, "Program"):
         if not title or not key or key in seen or (artists and not set(artists.split(",")) <= channels):
             raise ValueError(f"Invalid program title, artist or duplicate ID for {key}")
+        resolved = dict.fromkeys(names[n.lower()] for n in byline.split("、") if n.lower() in names)
+        if artists != ",".join(resolved):
+            raise ValueError(f"Missing or misordered creator links for {key}")
         seen.add(key)
         kinds[kind] += 1
         if kind == "clip":

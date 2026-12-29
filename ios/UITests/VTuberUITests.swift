@@ -40,6 +40,21 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(button(startingWith: "查看音乐发行").waitForExistence(timeout: 5))
     }
 
+    func testFollowGuestFromTranslatedClip() {
+        app.buttons["烤肉"].tap()
+        button(startingWith: "查看中文烤肉").tap()
+        let follow = app.buttons["关注百灯キョーコ"]
+        for _ in 0..<3 where !follow.isHittable { app.swipeUp() }
+        XCTAssertTrue(follow.isHittable)
+        follow.tap()
+        XCTAssertTrue(app.buttons["取消关注百灯キョーコ"].waitForExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        app.buttons["关注"].tap()
+        XCTAssertTrue(button(startingWith: "查看预告 #13").waitForExistence(timeout: 5))
+        XCTAssertTrue(button(startingWith: "查看中文烤肉 索菲婭").waitForExistence(timeout: 5))
+        XCTAssertTrue(button(startingWith: "查看中文烤肉 響子太愛").waitForExistence(timeout: 5))
+    }
+
     func testLandscapeStartsWithAReadableProgram() {
         let device = XCUIDevice.shared
         let previous = device.orientation
