@@ -123,6 +123,26 @@ actor Repository {
         return result
     }
 
+    func importHistory(_ url: URL, existing: Archive) -> UpdateResult {
+        guard !busy else { return UpdateResult(message: "正在更新其他记录") }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let data = try handle.read(upToCount: HistoryExchange.byteLimit + 1) ?? Data()
+            let update = try HistoryExchange.imported(data, existing: existing, people: Library.people, today: UTC.today)
+            guard update.count != 0 else { return UpdateResult(message: "没有需要补充的记录") }
+            var result = UpdateResult(update: update, message: "已补充 \(update.count) 条历史记录")
+            persist(&result)
+            return result
+        } catch SourceError.tooLarge {
+            return UpdateResult(message: "文件超过 24 MB，未导入")
+        } catch {
+            return UpdateResult(message: "无法读取此历史文件，现有记录未更改")
+        }
+    }
+
     private func persist(_ result: inout UpdateResult) {
         var next = cache
         next.merge(result.update)

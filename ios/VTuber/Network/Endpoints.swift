@@ -3,6 +3,7 @@ import Foundation
 enum Endpoint: Equatable {
     case channel(String)
     case international(String)
+    case videos(String)
     case spotify
     case songs(Artist, Int)
 
@@ -13,6 +14,9 @@ enum Endpoint: Equatable {
             guard Identifier.isChannel(id) else { return nil }
             let prefix = self == .channel(id) ? "ja/" : ""
             raw = "https://digitalcreators.jp/channel/\(prefix)\(id)/"
+        case .videos(let id):
+            guard Identifier.isChannel(id) else { return nil }
+            raw = "https://digitalcreators.jp/channel/ja/\(id)/videos"
         case .spotify:
             raw = "https://kunesj.github.io/holo-spotify-stats/stats.json"
         case .songs(let person, let index):
@@ -25,8 +29,14 @@ enum Endpoint: Equatable {
     /// DigitalCreators moves some channels to a language-neutral canonical URL.
     /// Permit that one redirect only, for the same channel and exact HTTPS host.
     func allowsRedirect(to destination: URL) -> Bool {
-        guard case .channel(let id) = self else { return false }
-        return destination.absoluteString == Endpoint.international(id).url?.absoluteString
+        switch self {
+        case .channel(let id):
+            return destination.absoluteString == Endpoint.international(id).url?.absoluteString
+        case .videos(let id):
+            guard Identifier.isChannel(id) else { return false }
+            return destination.absoluteString == "https://digitalcreators.jp/channel/\(id)/videos"
+        default: return false
+        }
     }
 }
 
@@ -68,9 +78,28 @@ enum FetchJob: Hashable {
         var result: Archive
         switch self {
         case .channel(let person):
-            let data = try await request(.channel(person.id))
-            guard let text = String(data: data, encoding: .utf8) else { throw SourceError.invalid }
-            result = try PublicHistory.channel(text, id: person.id, today: day)
+            // The Scripting endpoint may have newer dates. Some channels
+            // return an empty chart there and publish it on the overview.
+            let videoPage = try await request(.videos(person.id))
+            guard let text = String(data: videoPage, encoding: .utf8) else { throw SourceError.invalid }
+            do {
+                result = try PublicHistory.channel(text, id: person.id, today: day)
+            } catch SourceError.unavailable {
+                result = Archive()
+            } catch SourceError.invalid {
+                result = Archive()
+            }
+            if result.available(for: person.id).count < 2 {
+                do {
+                    let data = try await request(.channel(person.id))
+                    guard let page = String(data: data, encoding: .utf8) else { throw SourceError.invalid }
+                    var fallback = try PublicHistory.channel(page, id: person.id, today: day)
+                    fallback.merge(result)
+                    result = fallback
+                } catch {
+                    if result.records.isEmpty || Task.isCancelled { throw error }
+                }
+            }
             for metric in [Metric.subscribers, .views] where !result.series(person.id, metric).isEmpty {
                 result.checked[metric.rawValue + "." + person.id] = time
             }
@@ -86,7 +115,7 @@ enum FetchJob: Hashable {
                 try Task.checkCancellation()
                 let data = try await request(.songs(person, index))
                 guard let text = String(data: data, encoding: .utf8) else { throw SourceError.invalid }
-                let page = try PublicSongs.parse(text, artist: person, page: index, today: day)
+                let page = try await PublicSongs.parse(text, artist: person, page: index, today: day)
                 pages.append(page)
                 if !page.next { break }
             }

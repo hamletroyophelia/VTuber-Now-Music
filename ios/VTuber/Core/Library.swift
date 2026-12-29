@@ -70,3 +70,28 @@ struct Comparison {
         zip(left.points, right.points).map { Point(day: $0.day, total: $0.total - $1.total) }
     }
 }
+
+struct SongMatch: Identifiable {
+    let artist: Artist
+    let song: Song
+    var id: String { song.id }
+
+    static func search(_ archive: Archive, people: [Artist], term: String, category: Category) async throws -> [SongMatch] {
+        let term = term.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var seen = Set<String>()
+        var results = [SongMatch]()
+        for (index, artist) in people.enumerated() {
+            if index % 16 == 0 {
+                try Task.checkCancellation()
+                await Task.yield()
+            }
+            let artistMatches = artist.matches(term)
+            for song in archive.catalogues[artist.id] ?? [] where category.includes(song) {
+                if (artistMatches || song.title.lowercased().contains(term)) && seen.insert(song.id).inserted {
+                    results.append(SongMatch(artist: artist, song: song))
+                }
+            }
+        }
+        return results.sorted { ($0.song.day ?? 0) > ($1.song.day ?? 0) }
+    }
+}

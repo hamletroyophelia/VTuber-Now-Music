@@ -37,7 +37,13 @@ struct CheckReport: View {
                     summary = "TS case \(i + 1) of \(Reference.cases.count) · \(failures.count) failures"
                     try await Task.sleep(nanoseconds: 22_000_000)
                 }
-                summary = (failures.isEmpty ? "PASS" : "FAIL") + " · \(total) checks · \(Reference.cases.count) TS boards · \(Reference.probes.flatMap { $0 }.count) cursor probes\n" +
+                let data = try await Library.bootstrap()
+                for i in Reference.historical.indices {
+                    failures += try Parity.historical(i, data)
+                    summary = "Public case \(i + 1) of \(Reference.historical.count) · \(failures.count) failures"
+                    try await Task.sleep(nanoseconds: 22_000_000)
+                }
+                summary = (failures.isEmpty ? "PASS" : "FAIL") + " · \(total) checks · \(Reference.cases.count) TS boards · \(Reference.historical.count) public boards · \(Reference.probes.flatMap { $0 }.count) cursor probes\n" +
                     failures.prefix(6).joined(separator: "\n")
             } catch {
                 summary = "ERROR after \(total) · \(error)\n" + failures.prefix(3).joined(separator: "\n")

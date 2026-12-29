@@ -53,7 +53,15 @@ enum Parity {
     }()
 
     static func test(_ index: Int) throws -> [String] {
-        let ref = try JSONDecoder().decode(Expected.self, from: Data(Reference.cases[index].utf8))
+        try compare(Reference.cases[index], label: "synthetic #\(index)", archive, artists)
+    }
+
+    static func historical(_ index: Int, _ snapshot: Archive) throws -> [String] {
+        try compare(Reference.historical[index], label: "public #\(index)", snapshot, Library.people)
+    }
+
+    private static func compare(_ json: String, label: String, _ archive: Archive, _ artists: [Artist]) throws -> [String] {
+        let ref = try JSONDecoder().decode(Expected.self, from: Data(json.utf8))
         let filter = Filter(metric: ref.field, growth: ref.growth, recent: ref.recent, weekly: ref.period == 7)
         let board = Board(filter, archive, artists)
         var problems = [String]()
@@ -73,7 +81,7 @@ enum Parity {
                 break
             }
         }
-        return problems.map { "#\(index) " + $0 }
+        return problems.map { label + " " + $0 }
     }
 
     static func plot() -> [String] {

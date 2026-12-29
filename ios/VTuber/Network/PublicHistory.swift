@@ -25,7 +25,9 @@ enum Markup {
     }
 
     static func plain(_ text: String) -> String {
-        var value = text.replacingOccurrences(of: "<[^>]*>", with: "", options: .regularExpression)
+        var value = text.contains("<")
+            ? text.replacingOccurrences(of: "<[^>]*>", with: "", options: .regularExpression) : text
+        if !value.contains("&") { return value.trimmingCharacters(in: .whitespacesAndNewlines) }
         for (escaped, unescaped) in [("&nbsp;", " "), ("&quot;", "\""), ("&#x27;", "'"),
                                      ("&#39;", "'"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")] {
             value = value.replacingOccurrences(of: escaped, with: unescaped)

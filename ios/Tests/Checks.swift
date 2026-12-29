@@ -110,6 +110,10 @@ enum Checks {
         playback.toggle(b.id)
         playback.tick()
         t.check(playback.date == 31 && playback.expanded == b.id && !playback.running, "expand pauses")
+        playback.play()
+        t.check(playback.running && !playback.canResume && playback.expanded == nil, "resume")
+        playback.pause()
+        t.check(playback.canResume && !playback.running, "pause")
         playback.seek(0)
         t.check(playback.date == 31 && playback.adjacent(-1) == nil, "invalid manual date")
         data.checked["channel"] = 100
@@ -148,33 +152,33 @@ enum Checks {
         t.check(audience.series(a.id, .listeners).count == 2 && audience.series(a.id, .followers)[now] == nil, "duplicate metric conflict")
         t.check(audience.series(a.id, .followers)[now-2]?.value == 0, "explicit follower zero")
         t.check(audience.available(for: b.id) == [.followers] && audience.series(b.id, .followers).count == 1, "independent followers")
-        let profileResult = try PublicSongs.parse(profile, artist: a, page: 0, today: now)
-        let first = try PublicSongs.parse(page1, artist: a, page: 1, today: now)
-        let second = try PublicSongs.parse(page2, artist: a, page: 2, today: now)
+        let profileResult = try await PublicSongs.parse(profile, artist: a, page: 0, today: now)
+        let first = try await PublicSongs.parse(page1, artist: a, page: 1, today: now)
+        let second = try await PublicSongs.parse(page2, artist: a, page: 2, today: now)
         t.check(profileResult.next && profileResult.tracks.count == 2, "sing anchor")
         t.check(first.next && !second.next && first.tracks.count == 3, "catalogue pagination")
         t.check(first.tracks.first?.title == "A & B" && first.tracks.first?.day == UTC.day("2026-03-22"), "song title and day")
-        t.check((try? PublicSongs.parse(profile, artist: b, page: 0, today: now)) == nil, "artist identity")
+        t.check((try? await PublicSongs.parse(profile, artist: b, page: 0, today: now)) == nil, "artist identity")
         t.check((try? PublicSongs.finish([profileResult, first])) == nil, "no partial total")
         let catalogue = try PublicSongs.finish([profileResult, first, second])
         t.check(catalogue.tracks.count == 6 && catalogue.total == 132, "deduplicate overlap")
         t.check(catalogue.tracks.filter(Category.karaoke.includes).count == 2 && catalogue.tracks.filter(Category.cover.includes).count == 1, "categories")
         t.check(catalogue.tracks.filter(Category.all.includes).count == 6 && catalogue.tracks.filter(Category.original.includes).count == 2, "unknown only in all")
         let missing = page2.replacingOccurrences(of: #""initial":29"#, with: #""initial":null"#)
-        let missingPage = try PublicSongs.parse(missing, artist: a, page: 2, today: now)
+        let missingPage = try await PublicSongs.parse(missing, artist: a, page: 2, today: now)
         let noTotal = try PublicSongs.finish([profileResult, first, missingPage])
         t.check(noTotal.total == nil && noTotal.tracks.count == 6, "missing count")
         let conflict = page2.replacingOccurrences(of: "data-kind=\"original\"", with: "data-kind=\"cover\"")
-        let wrong = try PublicSongs.parse(conflict, artist: a, page: 2, today: now)
+        let wrong = try await PublicSongs.parse(conflict, artist: a, page: 2, today: now)
         t.check((try? PublicSongs.finish([profileResult, first, wrong])) == nil, "conflicting category")
         let end = page2.replacingOccurrences(of: "/songs/2/", with: "/songs/10/") + "<a href=\"/v/a/songs/11/\">next</a>"
-        t.check((try? PublicSongs.parse(end, artist: a, page: 10, today: now)) == nil, "page cap")
+        t.check((try? await PublicSongs.parse(end, artist: a, page: 10, today: now)) == nil, "page cap")
         let time = Double(now) * 86_400 + 327
         let jobs = FetchJob.jobs(for: a, metric: .views, priority: [], people: [a,b])
         let result = await Refresh.execute(jobs: jobs, cached: Archive(), people: [a,b],
                                            now: { time }, progress: { _, _ in }) { endpoint in
             switch endpoint {
-            case .channel: return Data(partial.utf8)
+            case .channel, .videos: return Data(partial.utf8)
             case .spotify: throw SourceError.unavailable
             case .songs(_, 0): return Data(profile.utf8)
             case .songs(_, 1): return Data(page1.utf8)
@@ -197,6 +201,63 @@ enum Checks {
                                              now: { time }, progress: { _, _ in }) { _ in throw SourceError.throttled }
         earlier.merge(failures.update)
         t.check(earlier == published && !failures.message.isEmpty, "offline retains data")
+        let combined = try await FetchJob.channel(a).fetch(people: [a,b], time: time) { endpoint in
+            switch endpoint {
+            case .videos: return Data(onlyViews.utf8)
+            case .channel: return Data(partial.utf8)
+            default: throw SourceError.invalid
+            }
+        }
+        t.check(combined.available(for: a.id) == [.subscribers, .views], "separate page metrics")
+        t.check(combined.series(a.id, .views)[now]?.value == 2_345_678_987, "fallback preserves primary")
+        let proper = URL(string: "https://digitalcreators.jp/channel/\(a.id)/videos")!
+        t.check(Endpoint.videos(a.id).allowsRedirect(to: proper) && !Endpoint.videos(b.id).allowsRedirect(to: proper), "typed video redirect")
+        var requests = [Endpoint]()
+        let blocked = await Refresh.execute(jobs: [.channel(a), .channel(b), .audience], cached: Archive(),
+                                            people: [a,b], now: { time }, progress: { _, _ in }) { endpoint in
+            requests.append(endpoint)
+            if endpoint == .spotify { return Data(spotify.utf8) }
+            throw SourceError.throttled
+        }
+        t.check(requests == [.videos(a.id), .spotify] && blocked.update.available(for: a.id).contains(.listeners), "one host limited")
+        t.check(FetchJob.audience.fresh(blocked.update, at: time + 86_399) && !FetchJob.audience.fresh(blocked.update, at: time + 86_400), "audience expiry")
+
+        let backup = """
+        {"now_channel_days_v1":{"\(a.id)":[[\(now-1),123,null],[\(now),456,500,{"views":[500,-8]}],[\(now+1),900,10]]},
+        "hm_listener_history_v1":{"series":{"\(a.spotify)":[[\(now),40],[\(now-1),30]]}},
+        "music_original_a":{"points":[[\(now),70],[\(now-1),90]]},"unrelated_key":"ignored"}
+        """
+        let recovered = try HistoryExchange.imported(Data(backup.utf8), existing: subs, people: [a,b], today: now)
+        t.check(recovered.series(a.id, .subscribers).count == 1 && recovered.series(a.id, .subscribers)[now-1]?.value == 123, "non-destructive import")
+        t.check(recovered.series(a.id, .views)[now-1] == nil && recovered.series(a.id, .views)[now]?.monthly == -8, "null and report import")
+        t.check(recovered.series(a.id, .listeners)[now]?.value == 40 && recovered.series(a.id, .originals)[now]?.value == 70, "legacy IDs")
+        t.check(recovered.count == 6 && recovered.checked.isEmpty, "no extra import")
+        let backupData = try HistoryExchange.export(result.update)
+        let restored = try HistoryExchange.imported(backupData, existing: Archive(), people: [a,b], today: now)
+        t.check(restored.records == result.update.records && restored.catalogues.isEmpty && restored.checked.isEmpty, "export is history only")
+        let duplicate = try HistoryExchange.imported(backupData, existing: restored, people: [a,b], today: now)
+        t.check(duplicate.count == 0, "repeated import")
+        let bad = Data("{}".utf8)
+        t.check((try? HistoryExchange.imported(bad, existing: Archive(), people: [a,b], today: now)) == nil, "unknown backup")
+        var library = result.update
+        library.catalogues[b.id] = catalogue.tracks
+        let hits = try await SongMatch.search(library, people: [a,b], term: "", category: .all)
+        t.check(hits.count == 6, "collaboration search dedup")
+        let filtered = try await SongMatch.search(library, people: [a,b], term: "Test B", category: .karaoke)
+        t.check(filtered.count == 2 && filtered.allSatisfy { $0.artist == b }, "match aliases then dedup")
+        let query = try await SongMatch.search(library, people: [a,b], term: "final", category: .cover)
+        t.check(query.isEmpty, "category exclusion")
+
+        var hub = Dashboard()
+        hub.install(library)
+        hub.toggleFollow(a)
+        hub.jump(.music)
+        hub.select(2)
+        t.check(hub.following == [a.id] && hub.active.filter.metric == .followers, "shared follow and independent boards")
+        hub.jump(.now)
+        t.check(hub.active.filter == .now && hub.artists == 2, "restore tabs")
+        hub.toggleFollow(a)
+        t.check(hub.following.isEmpty, "unfollow")
         return t
     }
 }

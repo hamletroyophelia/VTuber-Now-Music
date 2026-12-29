@@ -22,7 +22,7 @@ enum PublicSongs {
         return page == 0 ? base : base + (page == 1 ? "songs/" : "songs/\(page)/")
     }
 
-    static func parse(_ html: String, artist: Artist, page: Int, today: Day) throws -> Page {
+    static func parse(_ html: String, artist: Artist, page: Int, today: Day) async throws -> Page {
         let path = try Self.path(artist, page: page)
         guard Markup.canonical(html) == root + path else { throw SourceError.identity }
         let payload = html.replacingOccurrences(of: #"\""#, with: "\"")
@@ -50,7 +50,10 @@ enum PublicSongs {
         } else {
             let blocks = html.components(separatedBy: "data-kind=\"").dropFirst()
             guard !blocks.isEmpty else { throw SourceError.invalid }
-            for fragment in blocks {
+            for (i, fragment) in blocks.enumerated() {
+                // Make a long page cancellable and yield to the single-threaded
+                // verification target without committing incomplete data.
+                if i % 8 == 0 { try await Task.sleep(nanoseconds: 1_000_000) }
                 let type = fragment.prefix { $0 != "\"" }
                 let kind: Song.Kind = type == "original" ? .original : type == "cover" ? .cover : .unknown
                 tracks.append(try track(fragment, kind: kind, counter: counters, today: today))

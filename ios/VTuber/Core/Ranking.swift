@@ -134,6 +134,7 @@ struct Playback {
     private(set) var date: Day?
     private(set) var previous: Day?
     private(set) var running = false
+    private(set) var canResume = false
     private(set) var expanded: String?
     var filter: Filter { board.selection }
     private(set) var rows = [Placed]()
@@ -145,7 +146,7 @@ struct Playback {
     }
 
     mutating func go(to index: Int) {
-        running = false
+        pause()
         expanded = nil
         page = max(0, index)
     }
@@ -156,7 +157,7 @@ struct Playback {
     }
 
     mutating func reload(_ updated: Board, preserve: Bool) {
-        let keep = preserve && filter == updated.selection && !running
+        let keep = preserve && filter == updated.selection && !running && (expanded != nil || date != board.initial)
         let old = date
         let opened = expanded
         board = updated
@@ -177,6 +178,7 @@ struct Playback {
     mutating func seek(_ day: Day?) {
         guard day == nil || day.map(board.dates.contains) == true else { return }
         running = false
+        canResume = false
         expanded = nil
         date = day
         previous = adjacent(-1)
@@ -185,7 +187,7 @@ struct Playback {
     }
 
     mutating func toggle(_ id: String) {
-        running = false
+        pause()
         expanded = expanded == id ? nil : id
     }
 
@@ -195,7 +197,21 @@ struct Playback {
         running = true
     }
 
-    mutating func pause() { running = false }
+    mutating func pause() {
+        if running { canResume = true }
+        running = false
+    }
+
+    mutating func play() {
+        if canResume, let date, date != board.frames.last, board.frames.contains(date) {
+            canResume = false
+            expanded = nil
+            page = 0
+            running = true
+        } else {
+            start()
+        }
+    }
 
     mutating func tick() {
         guard running, let date, let i = board.frames.firstIndex(of: date),
