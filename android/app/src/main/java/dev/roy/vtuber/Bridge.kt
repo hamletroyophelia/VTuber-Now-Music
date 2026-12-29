@@ -74,7 +74,7 @@ data class Detail(
     val artist: Artist, val metric: String, val panel: String, val all: Boolean, val relative: Boolean,
     val kind: String, val page: Int, val pages: Int, val count: Int, val more: Boolean, val originals: Int,
     val trend: Trend = Trend(), val songs: List<Track> = emptyList(), val releases: List<Release> = emptyList(),
-    val peer: Artist? = null, val picker: ComparePicker? = null,
+    val peer: Artist? = null, val picker: ComparePicker? = null, val shows: List<Program> = emptyList(),
 )
 @Serializable
 data class Coverage(val day: String, val count: Int, val latest: Int)
@@ -84,6 +84,26 @@ data class CalendarDay(val date: String, val observed: Int, val pending: Int)
 data class RankCalendar(
     val month: String, val previous: String? = null, val next: String? = null, val days: List<CalendarDay>,
 )
+@Serializable
+data class Program(
+    val key: String, val title: String, val kind: String, val stamp: Long? = null,
+    val artists: List<String> = emptyList(), val byline: String, val credit: String = "",
+    val article: String = "", val origin: String = "", val cover: String = "",
+) {
+    val id get() = if (kind == "release") "release:" + key else key
+}
+
+@Serializable
+data class Shelf(val section: String, val items: List<Program>)
+
+@Serializable
+data class Guide(
+    val section: String, val options: List<String>, val at: Long, val recent: Boolean,
+    val shelves: List<Shelf> = emptyList(), val items: List<Program> = emptyList(),
+    val page: Int = 0, val pages: Int = 0, val opened: Program? = null, val saved: Boolean = false,
+    val artists: List<Artist> = emptyList(), val canQueue: Boolean = false,
+)
+
 @Serializable
 data class Ui(
     val tab: String = "now", val org: Int = 0, val groups: List<String> = emptyList(),
@@ -100,7 +120,7 @@ data class Ui(
     val canPrevious: Boolean = false, val canNext: Boolean = false,
     val following: Boolean = false, val followed: Int = 0, val followedRanked: Int = 0,
     val spotlight: String? = null, val coverage: Coverage? = null,
-    val calendar: RankCalendar? = null,
+    val calendar: RankCalendar? = null, val guide: Guide? = null,
 )
 internal val snapshotJson = Json { ignoreUnknownKeys = true }
 

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.robolectric.Shadows.shadowOf
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
@@ -37,10 +38,68 @@ class ComposeTest {
             92, 128, null, 1))
     private fun show(ui: Ui, scale: Float = 1f) {
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale), LocalInspectionMode provides true) {
                 VTuberTheme(ui.tab == "music") { VTuberApp(ui, send) }
             }
         }
+    }
+
+    @Test fun contentEntryAndCategoryActions() {
+        val p = Program("abcdefghijk", "Test stream", "live", 1736899200, byline = "Example")
+        val home = Guide("home", listOf("home","live","planned","clip","archive"), 1736899300, false,
+            shelves = listOf(Shelf("live", listOf(p))))
+        show(Ui(guide = home, groups = listOf("Hololive")))
+        rule.onNodeWithTag("rank-list").assertDoesNotExist()
+        rule.onNodeWithTag("program-abcdefghijk").performScrollTo().assertIsDisplayed().performClick()
+        rule.onNodeWithTag("section-clip").performClick()
+        rule.onNodeWithTag("show-ranking").performClick()
+        assertEquals(listOf("programOpen" to p.key, "browse" to "clip", "tab" to "now"), commands)
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun accessibleClipAndNoResultLayout() {
+        val home = Guide("clip", listOf("home","live","planned","clip","archive"), 1736899300, false)
+        show(Ui(guide = home, groups = listOf("Hololive")), 1.65f)
+        rule.onNodeWithTag("section-clip").performScrollTo().assertIsDisplayed().assertIsSelected()
+        rule.onNodeWithTag("empty").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("搜索内容").performClick()
+        rule.onNodeWithTag("search").performTextInput("clip")
+        rule.mainClock.advanceTimeBy(300)
+        assertTrue(commands.contains("query" to "clip"))
+    }
+
+    @Test fun clipInformationPreservesTheThreeDestinations() {
+        val clip = Program("ABCDEFGHIJK","Translated", "clip", 1736899300, byline="Creator", credit="Translator",
+            origin="abcdefghijk", article="123")
+        val home = Guide("clip",listOf("home","live","clip"),1736899300,false, opened=clip)
+        show(Ui(guide=home))
+        rule.onNodeWithTag("program-link").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("clip-origin").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("clip-article").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("save-program").performScrollTo().performClick()
+        assertEquals("saveProgram" to null, commands.single())
+        rule.onNodeWithTag("select-song").assertDoesNotExist()
+    }
+
+    @Config(qualifiers = "w320dp-h640dp-normal-port-hdpi")
+    @Test fun musicDiscoveryKeepsTitleFiltersAndRefreshAtLargeText() {
+        val home = Guide("home",listOf("home","mv","original","cover","karaoke","release"),0,false)
+        show(Ui(tab = "music", guide = home, groups = listOf("Hololive")), 1.65f)
+        assertIntactLine(rule.onNode(hasText("Music") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)))
+        rule.onNodeWithTag("section-release").performScrollTo().assertIsDisplayed().performClick()
+        rule.onNodeWithContentDescription("刷新节目和作品").performScrollTo().performClick()
+        rule.onNodeWithTag("show-ranking").assertIsDisplayed().performClick()
+        assertEquals(listOf("browse" to "release", "refresh" to null, "tab" to "music"), commands)
+    }
+
+    @Test fun artistProgramsLeadToDetailAndOtherCatalogues() {
+        val item = Program("abcdefghijk", "Fixture programme", "planned", 1736899200, byline = "Test")
+        show(board.copy(detail = detail.copy(panel = "shows", shows = listOf(item))))
+        rule.onNodeWithTag("choice-shows").assertIsSelected()
+        rule.onNodeWithTag("program-abcdefghijk").performScrollTo().performClick()
+        rule.onNodeWithTag("choice-songs").performScrollTo().performClick()
+        rule.onNodeWithTag("choice-trend").performScrollTo().performClick()
+        assertEquals(listOf("programOpen" to item.key, "panel" to "songs", "panel" to "trend"), commands)
     }
 
     @Test fun rankAccessibilityAndActions() {
@@ -50,7 +109,7 @@ class ComposeTest {
         rule.onNodeWithTag("race").performScrollTo().assertIsEnabled().performClick()
         rule.onNodeWithContentDescription("上一期").performClick()
         rule.onNodeWithTag("nav-music").performClick()
-        assertEquals(listOf("artist" to "fixture", "toggle" to null, "step" to -1, "tab" to "music"), commands)
+        assertEquals(listOf("artist" to "fixture", "toggle" to null, "step" to -1, "discover" to "music"), commands)
     }
 
     private fun assertIntactLine(node: SemanticsNodeInteraction) {
@@ -203,7 +262,7 @@ class ComposeTest {
         val label = Artist("fixture", "星街すいせい", "Hoshimachi Suisei")
         var scale by mutableStateOf(1f)
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale)) {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, scale), LocalInspectionMode provides true) {
                 VTuberTheme(false) { VTuberApp(board.copy(detail = detail.copy(artist = label)), send) }
             }
         }
@@ -223,7 +282,7 @@ class ComposeTest {
         rule.onNodeWithTag("coverage").assertDoesNotExist()
         rule.onNodeWithTag("following").assert(hasText("尚未关注"))
         rule.onNodeWithText("去关注艺人").assertIsDisplayed().performClick()
-        assertEquals("tab" to "library", commands.single())
+        assertEquals("discover" to "library", commands.single())
     }
 
     @Test fun followingAndSpotlightKeepGlobalRank() {
@@ -265,7 +324,7 @@ class ComposeTest {
         rule.onNodeWithText("查看全榜").performScrollTo().performClick()
         rule.runOnIdle { state = state.copy(followedRanked = 1, query = "其他") }
         rule.onNodeWithText("搜索全榜").performScrollTo().performClick()
-        assertEquals(listOf("tab" to "library", "following" to null, "following" to null), commands)
+        assertEquals(listOf("discover" to "library", "following" to null, "following" to null), commands)
     }
 
     private val other = Artist("peer", "另一频道")
@@ -424,6 +483,6 @@ class ComposeTest {
         rule.mainClock.advanceTimeBy(300)
         rule.onNodeWithTag("nav-now").performClick()
         assertTrue(commands.contains("query" to "abc"))
-        assertEquals("tab" to "now", commands.last())
+        assertEquals("discover" to "now", commands.last())
     }
 }

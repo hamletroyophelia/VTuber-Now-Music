@@ -46,9 +46,74 @@ class AppEntryTest {
         rule.waitUntil(120_000) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun contentHomeAndOfficialHandoff() {
+        awaitTag("program-list")
+        rule.onNodeWithTag("rank-list").assertDoesNotExist()
+        rule.onNodeWithTag("section-clip").performScrollTo().performClick()
+        awaitTag("section-clip")
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasTestTag("section-clip") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        val programs = rule.onAllNodes(SemanticsMatcher("program") { n ->
+            n.config.contains(SemanticsProperties.TestTag) && n.config[SemanticsProperties.TestTag].startsWith("program-") &&
+                n.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        })
+        rule.waitUntil(60_000) { programs.fetchSemanticsNodes().isNotEmpty() }
+        val key = programs.fetchSemanticsNodes().first().config[SemanticsProperties.TestTag].removePrefix("program-")
+        programs.onFirst().performClick()
+        awaitTag("program-info")
+        val taps = CopyOnWriteArrayList<Intent>()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val capture = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult {
+                taps.add(intent)
+                return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+            }
+        }
+        instrumentation.addMonitor(capture)
+        try {
+            rule.onNodeWithTag("program-link").performScrollTo().performClick()
+            rule.onNodeWithTag("clip-article").performScrollTo().performClick()
+            rule.waitUntil(60_000) { taps.size == 2 }
+            assertEquals(youtube(key), taps[0].dataString)
+            assertEquals("holo-clips.com", taps[1].data?.host)
+            assertTrue(taps.all { it.action == Intent.ACTION_VIEW && it.data?.scheme == "https" })
+        } finally {
+            instrumentation.removeMonitor(capture)
+        }
+        if (rule.onAllNodesWithText("收藏到稍后看").fetchSemanticsNodes().isNotEmpty()) {
+            rule.onNodeWithTag("save-program").performScrollTo().performClick()
+        }
+        rule.waitUntil(60_000) { rule.onAllNodesWithText("从稍后看移除").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("关闭节目详情").performScrollTo().performClick()
+        rule.onNodeWithTag("nav-following").performClick()
+        awaitTag("section-saved")
+        rule.onNodeWithTag("section-saved").performClick()
+        awaitTag("program-" + key)
+        rule.onNodeWithTag("nav-music").performClick()
+        awaitTag("section-karaoke")
+        rule.onNodeWithTag("section-karaoke").performScrollTo().performClick()
+        rule.waitUntil(60_000) {
+            rule.onAllNodes(hasTestTag("section-karaoke") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        programs.onFirst().performClick()
+        awaitTag("select-song")
+        rule.onNodeWithTag("select-song").performScrollTo().performClick()
+        awaitTag("mini-player")
+        rule.onNodeWithTag("mini-player").performClick()
+        awaitTag("play-options")
+        rule.onNodeWithContentDescription("收起播放选项").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("关闭所选曲目").performClick()
+        rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("section-clip")
+        rule.onNodeWithTag("section-clip").assertIsSelected()
+    }
+
     @Test fun recreateWhileSwitchingMetrics() {
         awaitTag("nav-now")
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-views")
         rule.onNodeWithTag("choice-views").performClick()
         rule.activityRule.scenario.recreate()
@@ -65,19 +130,23 @@ class AppEntryTest {
     @Test fun navigateAcrossNativeScreens() {
         awaitTag("nav-now")
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-subs")
         rule.onNodeWithTag("choice-views").performClick()
         rule.waitUntil(60_000) {
             rule.onAllNodes(hasTestTag("choice-views") and isSelected()).fetchSemanticsNodes().isNotEmpty()
         }
         rule.onNodeWithTag("nav-music").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-listeners")
         rule.onNodeWithTag("choice-listeners").assertIsSelected()
         rule.onNodeWithTag("nav-library").performClick()
         awaitTag("artist-list")
         rule.onAllNodesWithText("ときのそら").onFirst().performClick()
-        awaitTag("chart-card")
-        rule.onNodeWithTag("choice-songs").performClick()
+        awaitTag("choice-songs")
+        rule.onNodeWithTag("choice-songs").assertIsSelected()
         awaitTag("choice-karaoke")
         rule.onNodeWithTag("choice-karaoke").performClick()
         rule.waitUntil(60_000) {
@@ -86,6 +155,8 @@ class AppEntryTest {
         rule.onNodeWithContentDescription("返回").performClick()
         awaitTag("artist-list")
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("rank-list")
     }
 
@@ -94,6 +165,8 @@ class AppEntryTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("publicCache") == "true")
         awaitTag("nav-now")
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-views")
         rule.onNodeWithTag("choice-views").performClick()
         awaitTag("rank-1")
@@ -110,6 +183,8 @@ class AppEntryTest {
         rule.onNodeWithTag("chart-value").assertIsDisplayed()
         rule.onNodeWithContentDescription("上一条观测").performScrollTo().performClick()
         rule.onNodeWithTag("nav-music").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-listeners")
         awaitTag("rank-1")
         rule.onNodeWithTag("rank-1").performScrollTo().performClick()
@@ -125,6 +200,8 @@ class AppEntryTest {
         }
         checkPlaybackHandoff()
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("rank-list")
     }
 
@@ -133,6 +210,8 @@ class AppEntryTest {
         assumeTrue(InstrumentationRegistry.getArguments().getString("publicCache") == "true")
         awaitTag("nav-now")
         rule.onNodeWithTag("nav-now").performClick()
+        awaitTag("show-ranking")
+        rule.onNodeWithTag("show-ranking").performClick()
         awaitTag("choice-views")
         rule.onNodeWithTag("choice-views").performClick()
         rule.waitUntil(60_000) {

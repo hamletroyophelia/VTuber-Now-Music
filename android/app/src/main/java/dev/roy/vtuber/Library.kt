@@ -164,11 +164,11 @@ fun SourceSheet(ui: Ui, send: Send, dismiss: () -> Unit) {
                     }
                 }
             }
-            Text("密钥仅发送给 Holodex，仅保留在当前应用进程中。公开数据、关注与选曲记录保存在此设备上。",
+            Text("密钥仅发送给 Holodex，仅保留在当前应用进程中。公开数据、关注、稍后看与选曲记录保存在此设备上。",
                 style = MaterialTheme.typography.bodySmall, color = muted)
             HorizontalDivider()
             Text("公开元数据", fontWeight = FontWeight.Bold)
-            Text("频道历史来自 DigitalCreators。听众与关注者来自 Hololive Spotify Stats。原创曲及演出来自 VTUBER CHART LOG。发行和日程来自 hololive 官方网站。",
+            Text("直播和预告来自 hololive 官方日程，按视频 ID 匹配 VSTATS 标题。中文烤肉来自 Holo Clips，翻译和剪辑归各字幕组。MV 与歌回来自 VTUBER CHART LOG，新发行来自 hololive 官网。频道历史来自 DigitalCreators，听众与关注者来自 Hololive Spotify Stats。",
                 style = MaterialTheme.typography.bodyMedium, color = muted)
             Text("每月听众和关注者按观测日期显示。$STATS_NOTICE",
                 style = MaterialTheme.typography.bodySmall, color = muted)
@@ -177,10 +177,10 @@ fun SourceSheet(ui: Ui, send: Send, dismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall, color = muted)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { context.openSite("https://docs.holodex.net/#section/LICENSE") }) { Text("Holodex 许可") }
-                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/tree/main/android") }) { Text("项目与数据说明") }
+                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/tree/android/content-home/android") }) { Text("项目与数据说明") }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/blob/main/android/PRIVACY.md") }) {
+                TextButton(onClick = { context.openSite("https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/PRIVACY.md") }) {
                     Text("隐私与本地记录")
                 }
                 TextButton(onClick = { licenses = true }) { Text("第三方软件许可") }

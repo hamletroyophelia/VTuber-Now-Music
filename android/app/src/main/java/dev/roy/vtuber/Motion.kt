@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 private val LocalStage = compositionLocalOf<SharedTransitionScope?> { null }
@@ -23,7 +24,7 @@ private val LocalPage = compositionLocalOf<AnimatedVisibilityScope?> { null }
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ArtistTransition(ui: Ui, content: @Composable (Ui) -> Unit) {
-    SharedTransitionLayout(Modifier.fillMaxSize()) {
+    SharedTransitionLayout(Modifier.fillMaxSize().clipToBounds()) {
         val stage = this
         AnimatedContent(
             targetState = ui,

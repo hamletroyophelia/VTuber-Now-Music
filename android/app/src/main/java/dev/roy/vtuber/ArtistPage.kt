@@ -48,7 +48,7 @@ fun ArtistPage(ui: Ui, d: Detail, list: LazyListState, send: Send, pick: (Track)
         list.scrollToItem(if (compare) { if (hasNotice) 3 else 2 } else 0)
         shown = section
     }
-    val tabs = listOf("trend" to "趋势", "songs" to "歌曲", "releases" to "发行")
+    val tabs = listOf("shows" to "节目", "songs" to "歌曲", "releases" to "发行", "trend" to "趋势")
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("detail-list"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -86,6 +86,13 @@ fun ArtistPage(ui: Ui, d: Detail, list: LazyListState, send: Send, pick: (Track)
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
+            }
+            "shows" -> {
+                if (d.shows.isEmpty()) item {
+                    EmptyState(if (ui.busy) "正在查找节目" else "这期没有相关节目",
+                        "仅列出能核实艺人身份的直播、预告、往期节目和中文烤肉。歌回可在歌曲中查看。", ui.busy)
+                }
+                items(d.shows, key = { it.id }) { item -> ProgramCard(item, false, send) }
             }
             "songs" -> {
                 item(key = "kind") { Selector(categories.toList(), d.kind) { send("kind", it) } }

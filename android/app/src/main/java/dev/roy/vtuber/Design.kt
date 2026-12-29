@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
@@ -120,7 +121,7 @@ fun Glyph(name: String, modifier: Modifier = Modifier, color: Color = LocalConte
         fun line(x: Int, y: Int, xx: Int, yy: Int, width: Float = 2f) =
             drawLine(color, p(x, y), p(xx, yy), width * k, StrokeCap.Round)
         when (name) {
-            "now" -> {
+            "ranking" -> {
                 line(5, 19, 5, 12, 3.5f)
                 line(12, 19, 12, 4, 3.5f)
                 line(19, 19, 19, 8, 3.5f)
@@ -129,7 +130,7 @@ fun Glyph(name: String, modifier: Modifier = Modifier, color: Color = LocalConte
                 line(9, 17, 9, 6); line(9, 6, 20, 3, 3f); line(20, 3, 20, 14)
                 drawCircle(color, 3.7f * k, p(6, 17)); drawCircle(color, 3.7f * k, p(17, 14))
             }
-            "live" -> {
+            "now", "live" -> {
                 drawCircle(color, 2.7f * k, center)
                 for (r in listOf(6f, 10f)) for (a in listOf(-44f, 136f)) {
                     drawArc(color, a, 88f, false, center - Offset(r * k, r * k), Size(2 * r * k, 2 * r * k), style = stroke)
@@ -170,9 +171,10 @@ private val images = Dispatchers.IO.limitedParallelism(3)
 @Composable
 fun Artwork(uri: String, modifier: Modifier, fallback: @Composable BoxScope.() -> Unit) {
     val context = LocalContext.current
-    val path by produceState<String?>(null, uri) {
+    val inspect = LocalInspectionMode.current
+    val path by produceState<String?>(null, uri, inspect) {
         value = null
-        if (uri.isNotBlank()) {
+        if (!inspect && uri.isNotBlank()) {
             value = withContext(images) { NativeBridge.artwork(context.filesDir.absolutePath, uri) }.ifBlank { null }
         }
     }

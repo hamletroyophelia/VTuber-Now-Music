@@ -12,7 +12,10 @@ class BridgeTest {
     @Test fun rustSessionAndWireFormat() {
         fun dispatch(json: String) = snapshotJson.decodeFromString<Ui>(NativeBridge.dispatch(tmp.root.absolutePath, json))
         val first = dispatch("""{"cmd":"open"}""")
-        assertTrue(first.busy)
+        assertEquals("live", first.guide!!.shelves.first().section)
+        assertEquals("CK6R7mxtX7w", first.guide.shelves.first().items.first().key)
+        assertEquals("clip", first.guide.shelves[1].section)
+        assertEquals("home", first.guide.section)
         assertTrue(first.rows.isEmpty())
         assertEquals("subs", first.metric)
         assertEquals(76, first.roster)
@@ -23,6 +26,9 @@ class BridgeTest {
         assertEquals("星街すいせい", artist.name)
         val detail = dispatch("""{"cmd":"artist","id":"$CHANNEL"}""").detail!!
         assertEquals(artist, detail.artist)
+        assertEquals("songs", detail.panel)
+        assertTrue(detail.songs.isNotEmpty())
+        dispatch("""{"cmd":"panel","value":"trend"}""")
         assertTrue(detail.trend.points.isEmpty())
         val picker = dispatch("""{"cmd":"compareSearch","value":"$OTHER"}""").detail!!.picker!!
         assertEquals(OTHER, picker.query)
@@ -34,7 +40,7 @@ class BridgeTest {
         assertNull(paired.picker)
         assertTrue(paired.trend.points.isEmpty())
         assertNull(dispatch("""{"cmd":"compare"}""").detail!!.peer)
-        assertEquals("original", dispatch("""{"cmd":"panel","value":"songs"}""").detail!!.kind)
+        assertEquals("all", dispatch("""{"cmd":"panel","value":"songs"}""").detail!!.kind)
         assertEquals("listeners", dispatch("""{"cmd":"tab","value":"music"}""").metric)
         dispatch("""{"cmd":"star","id":"$CHANNEL"}""")
         val following = dispatch("""{"cmd":"following"}""")
@@ -49,6 +55,8 @@ class BridgeTest {
     @Test fun localTimeKeepsTheCorrectDay() {
         assertEquals("01/01 09:00", clock(0, ZoneId.of("Asia/Tokyo")))
         assertEquals("12/31 16:00", clock(0, ZoneId.of("America/Los_Angeles")))
+        assertEquals("1970/01/01 09:00", programClock(0, ZoneId.of("Asia/Tokyo")))
+        assertEquals("1969/12/31 16:00", programClock(0, ZoneId.of("America/Los_Angeles")))
         assertEquals("11/03 01:30", clock(1730611800, ZoneId.of("America/New_York")))
         assertEquals("11/03 01:30", clock(1730615400, ZoneId.of("America/New_York")))
     }

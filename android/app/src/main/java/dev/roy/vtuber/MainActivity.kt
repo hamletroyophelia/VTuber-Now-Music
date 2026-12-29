@@ -76,9 +76,12 @@ class MainActivity : ComponentActivity() {
                             while (isActive) { delay(850); send("tick") }
                         }
                     }
-                    LaunchedEffect(lifecycle, ui.tab) {
-                        if (ui.tab == "live") lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                            while (isActive) { delay(60_000); send("open") }
+                    LaunchedEffect(lifecycle, ui.tab, ui.guide != null) {
+                        if (ui.guide != null || ui.tab == "live") lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                            while (isActive) {
+                                delay(if (ui.tab == "live") 60_000 else 300_000)
+                                if (engine.ui.value?.detail == null && engine.ui.value?.busy == false) send("open")
+                            }
                         }
                     }
                     VTuberApp(ui, send)
@@ -88,7 +91,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val navigation = listOf("now" to "Now", "music" to "Music", "live" to "日程", "library" to "艺人")
+private val navigation = listOf("now" to "Now", "music" to "Music", "following" to "关注", "library" to "艺人")
 
 @Composable
 fun VTuberApp(ui: Ui, send: Send) {
@@ -100,6 +103,15 @@ fun VTuberApp(ui: Ui, send: Send) {
     val liveState = rememberLazyListState()
     val libraryState = rememberLazyListState()
     val artistState = rememberLazyListState()
+    val watchState = rememberLazyListState()
+    val listenState = rememberLazyListState()
+    val followingState = rememberLazyListState()
+    val homeState = when (ui.tab) {
+        "music" -> listenState
+        "following" -> followingState
+        else -> watchState
+    }
+    val chart = ui.guide == null && ui.detail == null && (ui.tab == "now" || ui.tab == "music")
     val scope = rememberCoroutineScope()
     var recent by rememberSaveable { mutableStateOf(false) }
     var lastQuery by remember { mutableStateOf(ui.query) }
@@ -107,7 +119,7 @@ fun VTuberApp(ui: Ui, send: Send) {
     LaunchedEffect(ui.query) {
         if (lastQuery != ui.query && ui.spotlight == null) {
             lastQuery = ui.query
-            when (ui.tab) {
+            if (ui.guide != null) homeState.scrollToItem(0) else when (ui.tab) {
                 "music" -> musicState
                 "library" -> libraryState
                 else -> nowState
@@ -126,22 +138,24 @@ fun VTuberApp(ui: Ui, send: Send) {
     }
     val back = {
         when {
+            ui.guide?.opened != null -> send("closeProgram")
             ui.calendar != null -> send("calendar")
             ui.detail?.picker != null -> send("compareSearch")
             ui.detail != null -> send("back")
             searching -> { searching = false; send("query", "") }
-            else -> send("tab", "now")
+            chart -> send("discover", ui.tab)
+            else -> send("discover", "now")
         }
     }
-    BackHandler(enabled = ui.calendar != null || ui.detail != null || searching || ui.tab != "now", onBack = back)
+    BackHandler(enabled = chart || ui.guide?.opened != null || ui.calendar != null || ui.detail != null || searching || ui.tab != "now", onBack = back)
     fun navigate(key: String) {
-        if (key != ui.tab || ui.detail != null) {
+        if (key != ui.tab || ui.detail != null || chart) {
             searching = false
             focus.clearFocus()
-            send("tab", key)
+            send("discover", key)
         } else {
             scope.launch {
-                when (key) {
+                if (ui.guide != null) homeState.animateScrollToItem(0) else when (key) {
                     "music" -> musicState
                     "library" -> libraryState
                     "live" -> liveState
@@ -153,6 +167,7 @@ fun VTuberApp(ui: Ui, send: Send) {
     fun openSources() { send("pause"); showSources = true }
     fun pick(track: Track) { send("pick", track); showTrack = true }
     val selection = ui.selection
+    if (ui.guide?.opened != null) ProgramSheet(ui.guide.opened, ui.guide, ui.favorites, send)
     if (showSources) SourceSheet(ui, send) { showSources = false }
     if (showTrack && selection != null) TrackSheet(selection, ui.canPrevious, ui.canNext, send) { showTrack = false }
     if (ui.detail?.picker != null) ComparisonSheet(ui.detail, ui.detail.picker, ui.favorites, send)
@@ -164,7 +179,7 @@ fun VTuberApp(ui: Ui, send: Send) {
                 Spacer(Modifier.height(16.dp))
                 navigation.forEach { (key, name) ->
                     NavigationRailItem(selected = ui.tab == key, onClick = { navigate(key) },
-                        icon = { Glyph(key) }, label = { Text(name) }, modifier = Modifier.testTag("nav-$key"))
+                        icon = { if (key == "following") Icon(Icons.Rounded.Favorite, null) else Glyph(key) }, label = { Text(name) }, modifier = Modifier.testTag("nav-$key"))
                 }
             }
             Scaffold(
@@ -181,7 +196,7 @@ fun VTuberApp(ui: Ui, send: Send) {
                             navigation.forEach { (key, name) ->
                                 NavigationBarItem(
                                     selected = ui.tab == key, onClick = { navigate(key) },
-                                    icon = { Glyph(key) }, label = { Text(name, fontWeight = FontWeight.SemiBold) },
+                                    icon = { if (key == "following") Icon(Icons.Rounded.Favorite, null) else Glyph(key) }, label = { Text(name, fontWeight = FontWeight.SemiBold) },
                                     colors = NavigationBarItemDefaults.colors(
                                         indicatorColor = palette.primaryContainer, selectedIconColor = palette.onPrimaryContainer,
                                         selectedTextColor = accent, unselectedIconColor = muted, unselectedTextColor = muted),
@@ -212,7 +227,11 @@ fun VTuberApp(ui: Ui, send: Send) {
                             OutlinedTextField(value = search, onValueChange = { search = it.take(120) },
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-                                singleLine = true, placeholder = { Text("按艺人名称或频道 ID 搜索") },
+                                singleLine = true, placeholder = {
+                                    Text(if (ui.guide == null) "按艺人名称或频道 ID 搜索"
+                                        else if (ui.tab == "music") "按歌名、分类或艺人搜索" else "按节目、艺人或烤肉组搜索",
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                },
                                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
                                 trailingIcon = { ActionIcon(Icons.Rounded.Close, "清除搜索") { search = "" } },
                                 shape = RoundedCornerShape(20.dp),
@@ -222,6 +241,7 @@ fun VTuberApp(ui: Ui, send: Send) {
                             val detail = page.detail
                             when {
                                 detail != null -> ArtistPage(page, detail, artistState, send, ::pick, ::openSources)
+                                page.guide != null -> DiscoverPage(page, page.guide, homeState, send, ::openSources)
                                 page.tab == "live" -> LivePage(page, liveState, send, ::openSources)
                                 page.tab == "library" -> LibraryPage(page, libraryState, send, ::pick, recent) {
                                     recent = it
@@ -256,26 +276,42 @@ private fun Header(
     Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(start = if (d == null) 17.dp else 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
         if (d == null) {
-            BrandMark()
+            val ranking = ui.guide == null && (ui.tab == "now" || ui.tab == "music")
+            if (ranking || ui.tab == "live") ActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, "返回内容", action = back)
+            else if (LocalDensity.current.fontScale < 1.45f) BrandMark()
             Spacer(Modifier.width(9.dp))
-            val name = when (ui.tab) { "now" -> "Now"; "music" -> "Music"; "library" -> "艺人"; else -> "直播日程" }
+            val name = when (ui.tab) { "now" -> "Now"; "music" -> "Music"; "library" -> "艺人"; "following" -> "我的关注"; else -> "直播日程" }
             BoxWithConstraints(Modifier.weight(1f)) {
-                val showBrand = (ui.tab == "now" || ui.tab == "music") &&
-                    maxWidth >= 134.dp * LocalDensity.current.fontScale
+                val typeWidth = maxWidth / LocalDensity.current.fontScale
+                val showBrand = (ui.tab == "now" || ui.tab == "music") && typeWidth >= 142.dp
+                val shortRank = ranking && typeWidth < 111.dp
                 Column {
-                    Text(if (showBrand) "VTuber $name" else name,
-                        fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
+                    Text(if (shortRank) "排行" else if (ranking) "$name 排行" else if (showBrand) "VTuber $name" else name,
+                        fontSize = (if (typeWidth < 69.dp) 18 else 21).sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                    Text(ui.groups.getOrNull(ui.org).orEmpty(), color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                    Text((if (shortRank) "$name · " else "") + ui.groups.getOrNull(ui.org).orEmpty(), color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1)
+                }
+            }
+            if (ui.guide != null && ui.tab != "following") {
+                TextButton(onClick = { if (searching) search(); send("tab", ui.tab) },
+                    contentPadding = PaddingValues(horizontal = 5.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("show-ranking")
+                        .semantics { contentDescription = "打开" + ui.tab.replaceFirstChar { it.uppercase() } + "排行" }) {
+                    Glyph("ranking", Modifier.size(16.dp))
+                    if (LocalDensity.current.fontScale < 1.45f) {
+                        Spacer(Modifier.width(3.dp))
+                        Text("排行", fontSize = 13.sp)
+                    }
                 }
             }
             if (ui.tab != "live") ActionIcon(if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
-                if (searching) "退出搜索" else "搜索艺人", action = search)
+                if (searching) "退出搜索" else if (ui.guide != null) "搜索内容" else "搜索艺人", action = search)
         } else {
             ActionIcon(Icons.AutoMirrored.Rounded.ArrowBack, "返回", action = back)
             val title = when (d.panel) {
                 "trend" -> if (d.peer != null) "同日对比" else "个人趋势"
                 "songs" -> "艺人歌曲"
+                "shows" -> "艺人节目"
                 else -> "官方发行"
             }
             val collapsed by remember(artistState) { derivedStateOf { artistState.firstVisibleItemIndex > 0 } }
@@ -293,8 +329,10 @@ private fun Header(
             ActionIcon(if (followed) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 if (followed) "取消关注" else "关注艺人", tint = if (followed) accent else ink) { send("star", d.artist.id) }
         }
-        if (ui.busy) ActionIcon(Icons.Rounded.Close, "停止更新") { send("cancel") }
-        else ActionIcon(Icons.Rounded.Refresh, "刷新") { send("refresh") }
+        if (ui.guide == null || d != null || ui.tab == "following") {
+            if (ui.busy) ActionIcon(Icons.Rounded.Close, "停止更新") { send("cancel") }
+            else ActionIcon(Icons.Rounded.Refresh, "刷新") { send("refresh") }
+        }
         ActionIcon(Icons.Rounded.MoreVert, "组织与数据源", action = sources)
     }
 }

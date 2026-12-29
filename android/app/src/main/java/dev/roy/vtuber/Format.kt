@@ -49,6 +49,9 @@ fun displayScore(n: Long, metric: String, growth: Boolean): String = when {
 fun clock(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DateTimeFormatter.ofPattern("MM/dd HH:mm", Locale.US).withZone(zone).format(Instant.ofEpochSecond(time))
 
+fun programClock(time: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm", Locale.US).withZone(zone).format(Instant.ofEpochSecond(time))
+
 fun timestamp(sec: Int): String {
     val minutes = (sec / 60 % 60).toString().padStart(2, '0')
     val seconds = (sec % 60).toString().padStart(2, '0')
@@ -69,7 +72,7 @@ internal fun isAudience(metric: String) = metric == "listeners" || metric == "fo
 private val allowedHosts = setOf(
     "www.youtube.com", "music.youtube.com", "open.spotify.com", "hololive.hololivepro.com",
     "holodex.net", "docs.holodex.net", "vtuber.lunaety.com", "digitalcreators.jp",
-    "schedule.hololive.tv", "github.com",
+    "schedule.hololive.tv", "github.com", "holo-clips.com",
 )
 fun Context.openSite(url: String) {
     val uri = url.toUri()
