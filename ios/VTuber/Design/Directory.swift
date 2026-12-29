@@ -37,6 +37,7 @@ struct Directory: View {
     let catalogueRevision: Int
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
+    let chooseSong: (Song) -> Void
     @State private var found = [SongMatch]()
     @State private var showing: String?
     @Environment(\.colorScheme) private var scheme
@@ -111,7 +112,8 @@ struct Directory: View {
                 EmptyNote(icon: "magnifyingglass", title: "没有找到作品", detail: "试试其他关键词或分类。")
             } else {
                 ForEach(Pages.slice(found, page: page)) { match in
-                    SongRow(song: match.song, person: match.artist) { visit(match.artist, .originals) }
+                    SongRow(song: match.song, person: match.artist, visit: { visit(match.artist, .originals) },
+                            keep: { chooseSong(match.song) })
                 }
                 PageLinks(page: page, count: found.count, tint: palette.music) { position.page = $0 }
             }
@@ -166,6 +168,7 @@ struct SongRow: View {
     let song: Song
     var person: Artist?
     var visit: (() -> Void)?
+    let keep: () -> Void
     @State private var details = false
     @Environment(\.colorScheme) private var scheme
 
@@ -200,6 +203,9 @@ struct SongRow: View {
                             .frame(minHeight: 44)
                     }
                     if let url = song.youtube {
+                        Button("收至迷你栏", action: keep)
+                            .font(.subheadline.bold()).foregroundStyle(palette.music)
+                            .frame(minHeight: 44)
                         OfficialLink(title: "在 YouTube 打开", url: url, tint: palette.music)
                     }
                 }

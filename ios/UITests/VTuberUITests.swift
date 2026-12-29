@@ -40,6 +40,25 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(button(startingWith: "查看音乐发行").waitForExistence(timeout: 5))
     }
 
+    func testSelectedWorkAcrossTabs() {
+        app.buttons["Music"].tap()
+        app.buttons["歌回"].tap()
+        button(startingWith: "查看歌回").tap()
+        let pin = app.buttons["收至迷你栏"]
+        XCTAssertTrue(pin.waitForExistence(timeout: 5))
+        if !pin.isHittable { app.swipeUp() }
+        pin.tap()
+        let mini = button(startingWith: "打开已选作品")
+        XCTAssertTrue(mini.waitForExistence(timeout: 5))
+        XCTAssertTrue(mini.label.contains("寝かしつけ"))
+        app.buttons["Now"].tap()
+        mini.tap()
+        XCTAssertTrue(app.buttons["收至迷你栏"].waitForExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        app.buttons["清除迷你栏"].tap()
+        XCTAssertFalse(mini.exists)
+    }
+
     func testShowAndArtistCatalogue() {
         button(startingWith: "查看采集时在播").tap()
         let performer = button(startingWith: "ときのそら，查看主页")

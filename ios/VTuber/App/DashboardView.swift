@@ -98,7 +98,11 @@ struct DashboardView: View {
                     }
                     #endif
                     if app.ranking && launch.shows(.navigation) {
-                        PillPicker(labels: app.choices, selected: app.page, tint: accent) { app.select($0) }
+                        PillPicker(labels: app.choices, selected: app.page, tint: accent) { index in
+                            guard index != app.page else { return }
+                            app.select(index)
+                            stageBoard()
+                        }
                             .padding(.bottom, 4)
                     }
                     if app.isBoard && launch.shows(.calendar) {
@@ -113,6 +117,12 @@ struct DashboardView: View {
                 .id(app.tab.rawValue + String(app.ranking) + app.browse.filter.rawValue + String(app.browse.page) + String(app.browse.section))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 if launch.shows(.dock) {
+                    if let selected = app.selectedWork {
+                        WorkBar(item: selected, open: {
+                            let latest = app.guide.works.first { $0.id == selected.id }
+                            app.open(.program(latest ?? selected))
+                        }, clear: { keep(nil) })
+                    }
                     Dock(tab: app.tab) { app.jump($0) }
                 }
             }
@@ -151,7 +161,10 @@ struct DashboardView: View {
                         if refreshing { feedJob?.cancel() } else { refreshFeed(force: true) }
                     }
                     #endif
-                    Button { app.showChart(true) } label: {
+                    Button {
+                        app.showChart(true)
+                        stageBoard()
+                    } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "chart.bar.fill").font(.subheadline)
                             Text("排行").font(.subheadline.weight(.semibold))
@@ -195,7 +208,8 @@ struct DashboardView: View {
 
     @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
         if !app.ranking {
-            DiscoverView(app: $app, ready: launch.shows(.navigation), catalogueRevision: catalogueRevision, visit: visit, follow: follow)
+            DiscoverView(app: $app, ready: launch.shows(.navigation), catalogueRevision: catalogueRevision,
+                         visit: visit, follow: follow, chooseSong: chooseSong)
         } else if !launch.shows(.firstRows) {
             Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
                 .frame(maxWidth: .infinity).padding(.vertical, 18)
@@ -211,7 +225,7 @@ struct DashboardView: View {
                 .scrollIf(!short)
         } else {
             Directory(tab: app.tab, archive: app.archive, guide: app.guide, following: app.following, position: $app.directory,
-                      insideScroll: short, catalogueRevision: catalogueRevision, visit: visit, follow: follow)
+                      insideScroll: short, catalogueRevision: catalogueRevision, visit: visit, follow: follow, chooseSong: chooseSong)
                 .id(app.tab.rawValue)
         }
     }
@@ -222,12 +236,12 @@ struct DashboardView: View {
             switch route {
             case .program(let item):
                 ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id }, following: app.following,
-                             bookmark: { bookmark(item) }, follow: follow, visit: visit, close: dismiss)
+                             bookmark: { bookmark(item) }, keep: { keep(item) }, follow: follow, visit: visit, close: dismiss)
             case .profile(let artist, let metric):
                 ArtistView(artist: artist, initial: metric, archive: app.archive,
                            songs: app.guide.catalogue(for: artist.id, archive: app.archive),
                            programs: app.guide.all.filter { $0.artistIDs.contains(artist.id) && !$0.kind.isWork },
-                           showProgram: { app.open(.program($0)) },
+                           showProgram: { app.open(.program($0)) }, chooseSong: chooseSong,
                            followed: app.following.contains(artist.id), syncing: syncing, notice: notice,
                            follow: { follow(artist) }, refresh: { refresh(artist) }, close: dismiss)
             case .sources:
@@ -238,10 +252,38 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func dismiss() { app.route = nil }
+    private func dismiss() {
+        app.route = nil
+        stageBoard()
+    }
+
+    /// Only the single-worker preview removes the underlying page when a
+    /// sheet opens. Restore the controls before mounting all the chart rows.
+    private func stageBoard() {
+        #if !os(iOS)
+        if app.isBoard { launch = .calendar }
+        #endif
+    }
 
     private func visit(_ person: Artist, _ metric: Metric) {
         app.open(.profile(person, metric))
+    }
+
+    private func chooseSong(_ song: Song) {
+        if let item = app.guide.works.first(where: { $0.key == song.id }) { keep(item) }
+    }
+
+    private func keep(_ item: Program?) {
+        app.keepWork(item)
+        if item != nil, app.route != nil { dismiss() }
+        #if os(iOS)
+        guard !isolatedGuide else { return }
+        if let selected = app.selectedWork, let data = try? JSONEncoder().encode(selected) {
+            UserDefaults.standard.set(data, forKey: "selectedWork.v1")
+        } else {
+            UserDefaults.standard.removeObject(forKey: "selectedWork.v1")
+        }
+        #endif
     }
 
     private func bookmark(_ item: Program) {
@@ -283,6 +325,10 @@ struct DashboardView: View {
                    let items = try? JSONDecoder().decode([Program].self, from: local) {
                     ready.bookmarks = Program.unique(items.filter(\.valid))
                 }
+                if let local = UserDefaults.standard.data(forKey: "selectedWork.v1"),
+                   let item = try? JSONDecoder().decode(Program.self, from: local) {
+                    ready.keepWork(item)
+                }
                 let restored = await Repository.shared.restore()
                 data.restoreOverBundle(restored.update, now: Date().timeIntervalSince1970)
                 notice = restored.message
@@ -290,6 +336,7 @@ struct DashboardView: View {
             #else
             // The preview shares a worker with layout. Decode in the same
             // cooperative batches without repainting a progress bar 11 times.
+            try await Task.sleep(nanoseconds: 80_000_000)
             let data = try await Library.bootstrap()
             #endif
             try Task.checkCancellation()
@@ -299,7 +346,9 @@ struct DashboardView: View {
                 ? Bulletin.bundled : await Repository.shared.restoreBulletin(at: Int64(Date().timeIntervalSince1970))
             ready.guide.load(feed, archive: data)
             #else
-            ready.guide.load(.bundled, archive: data)
+            let feed = Bulletin.bundled
+            try await Task.sleep(nanoseconds: 24_000_000)
+            ready.guide.load(feed, archive: data)
             #endif
             reportProgress(100)
             try await Task.sleep(nanoseconds: 16_000_000)

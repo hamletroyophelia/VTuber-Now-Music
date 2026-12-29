@@ -166,11 +166,44 @@ struct ProgramCard: View {
     }
 }
 
+/// A shortcut to the selected work. The official provider controls playback.
+struct WorkBar: View {
+    let item: Program
+    let open: () -> Void
+    let clear: () -> Void
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let palette = Palette(scheme)
+        HStack(spacing: 0) {
+            Button(action: open) {
+                HStack(spacing: 9) {
+                    ProgramArt(item: item).frame(width: 52, height: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.headline).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text(item.kind.label + " · " + item.byline)
+                            .font(.caption).foregroundStyle(palette.secondary).lineLimit(1)
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.up").font(.subheadline.bold()).foregroundStyle(palette.music)
+                }.frame(minHeight: 52).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("打开已选作品 " + item.headline + " " + item.byline)
+            IconButton(icon: "xmark", title: "清除迷你栏", color: palette.secondary, perform: clear)
+        }
+        .padding(.leading, 6).padding(.vertical, 5)
+        .panel(palette.paper, radius: 18)
+        .shadow(color: .black.opacity(0.06), radius: 6, y: 1)
+        .frame(maxWidth: 520)
+    }
+}
+
 struct ProgramSheet: View {
     let item: Program
     let saved: Bool
     let following: Set<String>
     let bookmark: () -> Void
+    let keep: () -> Void
     let follow: (Artist) -> Void
     let visit: (Artist, Metric) -> Void
     let close: () -> Void
@@ -198,12 +231,22 @@ struct ProgramSheet: View {
                         Text("日程可能变动。直播状态和回放能否观看以 YouTube 页面为准。")
                             .font(.caption).foregroundStyle(palette.secondary)
                     }
-                    Button(action: bookmark) {
-                        HStack {
-                            Image(systemName: saved ? "bookmark.fill" : "bookmark")
-                            Text(saved ? "已收藏" : "收藏到稍后看").fontWeight(.semibold)
-                        }.frame(maxWidth: .infinity, minHeight: 44).panel(tint.opacity(0.12))
-                    }.buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel(saved ? "取消收藏" : "收藏到稍后看")
+                    HStack(spacing: 8) {
+                        Button(action: bookmark) {
+                            HStack(spacing: 4) {
+                                Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                                Text(saved ? "已收藏" : (item.kind.isWork ? "稍后看" : "收藏到稍后看"))
+                                    .fontWeight(.semibold)
+                            }.frame(maxWidth: .infinity, minHeight: 44).panel(tint.opacity(0.12))
+                        }.buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel(saved ? "取消收藏" : "收藏到稍后看")
+                        if item.kind.isWork {
+                            Button(action: keep) {
+                                Text("收至迷你栏").font(.subheadline.bold())
+                                    .foregroundStyle(tint)
+                                    .frame(maxWidth: .infinity, minHeight: 44).panel(tint.opacity(0.12))
+                            }.buttonStyle(.plain)
+                        }
+                    }
                     links
                     ForEach(item.artists) { artist in
                         #if os(iOS)

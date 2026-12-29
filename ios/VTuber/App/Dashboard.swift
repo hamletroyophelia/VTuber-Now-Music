@@ -64,6 +64,7 @@ struct Dashboard {
     var tab = SectionTab.now
     var guide = Guide()
     var bookmarks = [Program]()
+    private(set) var selectedWork: Program?
     var ranking = false
     var browsing = [SectionTab: BrowseState]()
     var browse: BrowseState {
@@ -128,6 +129,13 @@ struct Dashboard {
         } else {
             bookmarks.insert(program, at: 0)
         }
+    }
+
+    /// This is a pointer to a work, independent of the watch-later list.
+    /// There is no local player or inferred progress on an external service.
+    mutating func keepWork(_ item: Program?) {
+        if let item, !item.kind.isWork || !item.valid { return }
+        selectedWork = item
     }
 
     mutating func showChart(_ show: Bool) {

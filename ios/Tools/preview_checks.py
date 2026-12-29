@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone", "clips", "discover") or mobile
+        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -75,9 +75,9 @@ class Preview:
         until = time.monotonic() + 9
         while True:
             content = self.text()
-            # A headline is available before the path and the catalogue are
-            # mounted. Exercise and photograph the finished chart.
-            pending = any(label in content for label in ("正在绘制趋势", "正在整理作品"))
+            # Read the finished page, including deferred cards and chart rows.
+            pending = any(label in content for label in
+                          ("正在绘制趋势", "正在整理作品", "正在整理榜单", "正在载入节目"))
             if not pending and all(word in content for word in words):
                 print("✓", *words, flush=True)
                 return content
@@ -108,6 +108,7 @@ class Preview:
     def rank(self, tab):
         self.tap("打开" + tab + "排行", pause=1000)
         self.button("第 1 名", False).wait_for()
+        self.expect("· UTC")
 
     def home(self):
         self.capture("home")
@@ -205,6 +206,40 @@ class Preview:
         self.expect("Burning hope")
         self.tap("Now")
         self.expect("宵夜烤肉鋪")
+
+    def mini(self):
+        self.tap("Music")
+        self.tap("歌回")
+        self.expect("寝かしつけ")
+        self.tap("查看歌回", False)
+        self.expect("noDa7fV9yew", "桃鈴ねね")
+        self.capture("singing-detail")
+        self.tap("收藏到稍后看")
+        self.tap("收至迷你栏")
+        self.button("打开已选作品", False).wait_for()
+        self.expect("寝かしつけ")
+        self.capture("mini")
+        self.tap("Now")
+        self.expect("夜にまったり", "寝かしつけ", "THEY SAID")
+        self.capture("mini-on-now")
+        self.tap("打开已选作品", False)
+        self.expect("noDa7fV9yew", "已收藏")
+        self.tap("关闭")
+        self.tap("Music")
+        self.tap("翻唱")
+        self.expect("めにしゅき")
+        self.tap("查看翻唱 MV", False)
+        self.expect("Y1OdONXfcjo")
+        self.tap("收至迷你栏")
+        self.button("打开已选作品 めにしゅき", False).wait_for()
+        self.tap("打开已选作品", False)
+        self.expect("Y1OdONXfcjo")
+        self.tap("关闭")
+        self.tap("清除迷你栏")
+        self.button("打开已选作品", False).wait_for(state="detached")
+        self.tap("关注")
+        self.tap("稍后看")
+        self.expect("寝かしつけ")
 
     def resize(self):
         self.tap("烤肉")
@@ -384,7 +419,8 @@ class Preview:
         self.expect("共同记录", "兎田ぺこら", "2026-12-24")
         self.tap("Music")
         self.tap("Now")
-        self.rank("Now")
+        # The remembered subpage is comparison, which has no rank-one row.
+        self.tap("打开Now排行")
         self.expect("共同记录", "兎田ぺこら", "2026-12-24")
 
     def gaps(self):
@@ -614,7 +650,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "clips", "discover", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "clips", "discover", "mini", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,

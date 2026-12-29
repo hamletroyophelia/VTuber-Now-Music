@@ -21,6 +21,7 @@ struct ArtistView: View {
     let songs: [Song]
     let programs: [Program]
     let showProgram: (Program) -> Void
+    let chooseSong: (Song) -> Void
     let followed: Bool
     let syncing: Bool
     let notice: String
@@ -173,7 +174,9 @@ struct ArtistView: View {
             if songs.isEmpty {
                 EmptyNote(icon: "music.note", title: "该分类暂无记录", detail: "切换到「全部」查看其他已收录的作品。")
             } else {
-                ForEach(Pages.slice(songs, page: worksPage)) { song in SongRow(song: song) }
+                ForEach(Pages.slice(songs, page: worksPage)) { song in
+                    SongRow(song: song, keep: { chooseSong(song) })
+                }
                 PageLinks(page: worksPage, count: songs.count, tint: palette.music) { worksPage = $0 }
             }
         }

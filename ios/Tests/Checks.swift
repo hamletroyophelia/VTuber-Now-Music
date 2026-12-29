@@ -232,6 +232,29 @@ enum Checks {
         try await Task.sleep(nanoseconds: 25_000_000)
         t.check(guide.search("歌会").contains { $0.key == "noDa7fV9yew" }, "singing synonym")
         try await Task.sleep(nanoseconds: 25_000_000)
+        if let work = guide.items(.cover).first, let show = guide.items(.karaoke).first,
+           let live = guide.items(.live).first {
+            menu.keepWork(work)
+            menu.jump(.music)
+            menu.jump(.now)
+            t.check(menu.selectedWork == work && menu.bookmarks.isEmpty, "selection crosses tabs without bookmarking")
+            menu.keepWork(live)
+            t.check(menu.selectedWork == work, "a broadcast cannot replace the chosen song")
+            menu.keepWork(show)
+            let bytes = try JSONEncoder().encode(menu.selectedWork)
+            var reopened = Dashboard()
+            reopened.keepWork(try JSONDecoder().decode(Program.self, from: bytes))
+            t.check(reopened.selectedWork == show && show.destination != nil, "restore the selected singing show")
+            var invalid = show
+            invalid.title = ""
+            reopened.keepWork(invalid)
+            t.check(reopened.selectedWork == show, "invalid local entry is ignored")
+            menu.toggleBookmark(show)
+            menu.keepWork(nil)
+            t.check(menu.selectedWork == nil && menu.bookmarks == [show], "clearing selection preserves saved shows")
+            menu.toggleBookmark(show)
+        } else { t.check(false, "expected a song, a singing show and a broadcast") }
+        try await Task.sleep(nanoseconds: 25_000_000)
         if var clip = guide.items(.clip).first {
             menu.toggleBookmark(clip)
             t.check(menu.bookmarks.count == 1 && guide.saved(menu.bookmarks) == [clip], "bookmark")
@@ -248,10 +271,12 @@ enum Checks {
         t.check(!menu.isBoard && menu.browse.filter == .discover, "music content entry")
         menu.browse.filter = .karaoke
         t.check(menu.music.date == nil && menu.now.date == nil && menu.followers.date == nil, "browsing does not precompute charts")
+        try await Task.sleep(nanoseconds: 25_000_000)
         menu.showChart(true)
         t.check(menu.isBoard && !menu.music.rows.isEmpty && menu.now.date == nil && menu.followers.date == nil, "load only opted-in chart")
         let previous = menu.music.adjacent(-1)
         menu.active.seek(previous)
+        try await Task.sleep(nanoseconds: 25_000_000)
         menu.select(2)
         t.check(!menu.followers.rows.isEmpty && menu.music.date == previous, "followers load independently")
         menu.select(1)

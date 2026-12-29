@@ -7,6 +7,7 @@ struct DiscoverView: View {
     let catalogueRevision: Int
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
+    let chooseSong: (Song) -> Void
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
     private var music: Bool { app.tab == .music }
@@ -36,7 +37,8 @@ struct DiscoverView: View {
                 }
                 if app.browse.section == titles.count - 1 {
                     Directory(tab: app.tab, archive: app.archive, guide: app.guide, following: app.following, position: $app.directory,
-                              insideScroll: true, catalogueRevision: catalogueRevision, visit: visit, follow: follow)
+                              insideScroll: true, catalogueRevision: catalogueRevision, visit: visit, follow: follow,
+                              chooseSong: chooseSong)
                         .id(app.tab.rawValue)
                 } else if app.tab == .following {
                     if app.browse.section == 0 {
@@ -84,7 +86,8 @@ struct DiscoverView: View {
     }
 
     private func shelf(_ section: Guide.Filter, excluding id: String) -> some View {
-        let slice = app.guide.items(section).filter { $0.id != id }.prefix(section == .clip || section == .karaoke ? 2 : 1)
+        let limit = section == .clip || section == .karaoke ? 2 : 1
+        let slice = Array(app.guide.items(section).lazy.filter { $0.id != id }.prefix(limit))
         return VStack(alignment: .leading, spacing: 6) {
             if !slice.isEmpty {
                 Button { choose(section) } label: {
@@ -114,13 +117,13 @@ struct DiscoverView: View {
                 }
                 #else
                 let slice = Pages.slice(values, page: page)
-                ForEach(slice.prefix(2)) { item in
+                ForEach(slice.prefix(1)) { item in
                     ProgramCard(item: item) { app.open(.program(item)) }
                 }
-                ForEach(slice.dropFirst(2)) { item in
+                ForEach(slice.dropFirst()) { item in
                     let offset = slice.firstIndex { $0.id == item.id } ?? slice.startIndex
-                    PreviewSection(title: item.kind.label, height: 97,
-                                   delay: UInt64(max(1, offset - slice.startIndex - 1) * 220)) {
+                    PreviewSection(title: "正在载入节目…", height: 97,
+                                   delay: UInt64(max(1, offset - slice.startIndex) * 310)) {
                         ProgramCard(item: item) { app.open(.program(item)) }
                     }
                 }
