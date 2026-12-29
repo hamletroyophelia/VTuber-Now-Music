@@ -47,8 +47,16 @@ class AppEntryTest {
     }
 
     @Test fun contentHomeAndOfficialHandoff() {
+        // A fresh ActivityScenario can reuse the process-wide Rust session.
+        // A separate coldEntry run checks the launcher before any navigation.
+        val cold = InstrumentationRegistry.getArguments().getString("coldEntry") == "true"
+        if (!cold) {
+            awaitTag("nav-now")
+            rule.onNodeWithTag("nav-now").performClick()
+        }
         awaitTag("program-list")
         rule.onNodeWithTag("rank-list").assertDoesNotExist()
+        if (cold) rule.onNodeWithTag("section-home").assertIsSelected()
         rule.onNodeWithTag("section-clip").performScrollTo().performClick()
         awaitTag("section-clip")
         rule.waitUntil(60_000) {
@@ -247,7 +255,13 @@ class AppEntryTest {
         awaitTag("board-spotlight")
         rule.onNode(hasText(previous, substring = true) and hasAnyAncestor(hasTestTag("board-spotlight")))
             .assertIsDisplayed()
-        rule.onNodeWithText("回到最新").performClick()
+        rule.onNode(hasText("回到最新") and hasAnyAncestor(hasTestTag("board-spotlight"))).performClick()
+        // The calendar is visible on both boards. Wait for the Rust response to
+        // reach Compose before reading the date of the latest board.
+        rule.waitUntil(60_000) {
+            rule.onAllNodesWithTag("board-spotlight").fetchSemanticsNodes().isEmpty() &&
+                rule.onAllNodes(hasContentDescription("下一期") and isNotEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
         awaitTag("calendar-open")
         val date = rule.onNodeWithTag("board-day", useUnmergedTree = true).fetchSemanticsNode()
             .config[SemanticsProperties.Text].single().text.replace('.', '-')
