@@ -1,25 +1,36 @@
 # VTuber Now & Music
 
-[English](README.en.md) · [Android 下载](#android) · [Scripting 安装](#install) · [Android 实拍](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
+[English](README.en.md) · [iPhone 与 iPad](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/ios/native-app/ios/README.md) · [Android 0.3](android/README.md) · [Scripting 安装](#install) · [历史 APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
 
-在 **Now** 里回放频道排行，点开艺人查看某一天的变化。在 **Music** 里跟踪每月听众、原创曲播放，按原创、翻唱或歌回找作品。
+在 **Now** 找直播、预告、中文烤肉和往期节目。去 **Music** 看 MV、原创、翻唱、歌回和新发行。可以关注喜欢的艺人，也可以把单场节目存进「稍后看」。想看排行和个人趋势时，点右上角的「排行」。
+
+**Android · 0.3.0-preview**　[使用和构建](android/README.md#preview-030) · [模拟器截图](android/verification/0.3.0/README.md) · [验包与测试](android/TESTING.md#preview-030)
+
+本分支用 Rust 和 Jetpack Compose 开发安卓版。下图来自模拟器运行的新节目首页和音乐分类。下方历史下载仍指向已发布的 0.1.1。
+
+| 直播与预告 | 中文烤肉 | 音乐精选 | 歌回与迷你栏 |
+|:---:|:---:|:---:|:---:|
+| [<img src="android/verification/0.3.0/app28-home.png" width="170" alt="直播与预告">](android/verification/0.3.0/app28-home.png) | [<img src="android/verification/0.3.0/app28-clips.png" width="170" alt="中文烤肉">](android/verification/0.3.0/app28-clips.png) | [<img src="android/verification/0.3.0/app28-music.png" width="170" alt="音乐精选">](android/verification/0.3.0/app28-music.png) | [<img src="android/verification/0.3.0/app28-mini.png" width="170" alt="歌回与迷你栏">](android/verification/0.3.0/app28-mini.png) |
+
+## Scripting 与已发布的 Android 版
+
+下表列出原有两款脚本和已发布 Android 预览版的功能。开发中的原生版本和节目入口见上方链接。
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | 功能 | iOS、iPadOS、macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
 | 应用入口 | 分别安装 Now 和 Music | 同一个应用，四个主标签 |
+| 直播与播放 | 日程、回放、切片、前台播放器 | 日程、预告、底部选曲栏，交由官方应用或浏览器播放 |
+| 艺人和作品 | 主页、发行、原创、翻唱、歌回、全部 | 跨榜查看趋势、分类、发行、关注和最近选曲 |
 | Now 排行与趋势 | 订阅、视频播放、7 天与 30 天增量、直播统计 | 同类频道指标和回放，直播统计需 Holodex |
 | Music 排行与趋势 | 每月听众、原创曲累计播放、30 天增量 | 相同指标，另有独立的关注者曲线 |
-| 关注和对比 | 点击艺人查看个人趋势 | [0.2.0 分支](android/README.md#preview-020)可按关注筛榜、对比同日曲线、打开选中日期的全榜 |
-| 艺人和作品 | 主页、发行、原创、翻唱、歌回、全部 | 跨榜查看趋势、分类、发行、关注和最近选曲 |
-| 直播与播放 | 日程、回放、切片、前台播放器 | 日程、预告、底部选曲栏，交由官方应用或浏览器播放 |
 | 系统集成 | 主屏幕组件、开播提醒和 Mac 菜单栏等，依平台而定 | 自适应导航、系统明暗色、Android 12 起动态配色。暂无小组件和通知 |
 
 <a id="android"></a>
 ## Android 预览版
 
-**开发分支 · 0.2.0-preview**　Now 和 Music 新增「只看关注」，保留全榜原名次。点日期可按月选榜期，最新数据稀疏时可跳到近月记录人数最多的一期。从艺人趋势点「对比」，可按双方共同有记录的日期看两条曲线，选中一天后打开对应全榜。[操作说明](android/README.md#preview-020) · [测试记录](android/TESTING.md#preview-020) · [本版实拍](android/verification/0.2.0/README.md)
+**前版功能 · 0.2.0-preview**　Now 和 Music 新增「只看关注」，保留全榜原名次。点日期可按月选榜期，最新数据稀疏时可跳到近月记录人数最多的一期。从艺人趋势点「对比」，可按双方共同有记录的日期看两条曲线，选中一天后打开对应全榜。[操作说明](android/README.md#preview-020) · [测试记录](android/TESTING.md#preview-020) · [本版实拍](android/verification/0.2.0/README.md)
 
 下方为已发布的 0.1.1，Music 听众数据旧地址已失效。可按[构建步骤](#从源码构建)编译当前分支，使用[迁址后的公开历史数据](https://kunesj.github.io/holo-spotify-stats/)。来源已预告将停止采集，请以应用标注的观测日期为准。
 
@@ -36,7 +47,7 @@ Android 8.0 及以上，支持 `arm64-v8a` 与 `x86_64`。核对 SHA-256 后打�
 <a id="android-gallery"></a>
 ### Android 实拍
 
-**0.2.0-preview · 开发分支**　在 Android 9（720 × 1560）上运行。模拟器导入了由 Rust 客户端从公开来源采集的元数据，下面是应用内选期和对比的结果。[查看完整操作和数字核对](android/verification/0.2.0/README.md)
+**0.2.0-preview · 历史截图**　在 Android 9（720 × 1560）上运行。模拟器导入了由 Rust 客户端从公开来源采集的元数据，下面是应用内选期和对比的结果。[查看完整操作和数字核对](android/verification/0.2.0/README.md)
 
 | Now · 只看关注 | Now · 频道播放增量 | Music · 每月听众 | Music · 同日增量 |
 |---|---|---|---|
@@ -71,7 +82,7 @@ cd android
 ./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
 ```
 
-Android 读取 [DigitalCreators](https://digitalcreators.jp/)、[Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/)、[VTUBER CHART LOG](https://vtuber.lunaety.com/)、hololive 官方页面与可选的 [Holodex](https://docs.holodex.net/#section/LICENSE) 元数据。音视频由原平台提供。本项目独立开发，作品与图像归原权利人。第三方组件遵循各自许可，仓库没有统一许可文件。[数据与缓存](android/README.md#data) · [隐私](android/PRIVACY.md) · [Android 软件许可](android/app/src/main/assets/third-party.txt) · [Scripting 许可与署名](THIRD_PARTY_NOTICES.md)
+Android 的[节目与音乐来源](android/core/data/README.md)包括 hololive 官方日程、Holo Clips、CHART LOG 和官方发行页。排行和趋势读取 [DigitalCreators](https://digitalcreators.jp/)、[Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/)、[VTUBER CHART LOG](https://vtuber.lunaety.com/)、hololive 官方页面与可选的 [Holodex](https://docs.holodex.net/#section/LICENSE) 元数据。音视频由原平台提供。本项目独立开发，作品与图像归原权利人。第三方组件遵循各自许可，仓库没有统一许可文件。[数据与缓存](android/README.md#data) · [隐私](android/PRIVACY.md) · [Android 软件许可](android/app/src/main/assets/third-party.txt) · [Scripting 许可与署名](THIRD_PARTY_NOTICES.md)
 
 ## Scripting · iOS、iPadOS 与 macOS
 

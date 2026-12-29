@@ -12,6 +12,8 @@
 - [官方音乐 RSS](https://hololive.hololivepro.com/en/music/feed/) 读到 5 条发行。[CHART LOG 新作](https://vtuber.lunaety.com/new/)匹配到 14 支 MV，[歌回页](https://vtuber.lunaety.com/singing/)匹配到 24 场歌回。新作卡片不会写入累计播放量。另用星街すいせい的完整分页确认 46 支原创 MV、73 支翻唱和 30 场歌回，原创累计 604,556,198 次。分别解析到 73 个频道的听众数据和该成员的 30 条频道观测。
 - 另以 2026-12-29 14:10 UTC 保留的公开响应跑离线回放。分区处理后 7 场采集时在播、16 场预告、17 场有标题的往期节目、20 条烤肉、5 条发行共 65 条与应用选录逐项一致。与 `ios/native-app` 逐字节核对 44 个别名、65 条内容及 503 条艺人作品。按视频合并后为 451 个作品，含 163 支原创 MV、157 支翻唱、114 场歌回与 17 支未明确分类的 MV。四人合作曲 `Y1OdONXfcjo` 在 MV 列表出现一次。
 
+**跨日再检查**　北京时间 12 月 30 日 06:01 起，主机用同一份 Rust 程序重新请求 9 个公开来源。日程变为 95 条，其中 37 条按视频 ID 对上了标题。新作匹配到 12 支 MV，另有 24 场歌回、20 条烤肉和 5 条发行。紧接着用先前保存的响应回放，仍得到原来的 14 支 MV、24 场歌回和完全一致的 65 条节目选录。两次是不同采集时间，APK 内的选录未被本次联网结果替换。
+
 ### 核心和跨语言测试
 
 | 范围 | 结果 |
@@ -36,6 +38,8 @@
 9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  VTuber-Now-Music-0.3.0-preview.apk
 ```
 
+另从仓库的 [0.1.1 标签](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/android-v0.1.1-preview/android/distribution)核对当时的 APK 和 SHA-256。将该文件作为 [verify-apk.sh](tools/verify-apk.sh) 的第二个参数，确认包名和证书相同，版本代码由 2 增至 4。此项只核验签名和版本。以下升级测试从 0.2.0 开始。
+
 ### 从节目首页到作品详情
 
 在 Android 8.0（API 26，x86_64，480 × 960，240 dpi）的专用模拟器运行 [AppEntryTest](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/5597f3d73b9333f5b767b6ca6120fc6d714e97b5/android/app/src/androidTest/java/dev/roy/vtuber/AppEntryTest.kt)。使用可调试的应用包与测试 APK 运行 AndroidJUnitRunner。设备留有之前实采的公开历史缓存，包含 76 份频道资料。没有使用测试账号。
@@ -52,31 +56,41 @@
 
 设备请求公开站点时出现连接失败。节目页面使用有采集时间的公开选录，历史与头像来自此前采集的公开缓存。联网解析与设备 UI 分开验证。本次未确认设备上的实时刷新、外部平台实际播放、会员或地区限定内容。测试没有更改 TLS 校验。
 
-### 试用包覆盖安装
+### 试用包的安装与启动
 
-以下结果来自上面这份 0.3.0-preview APK。每次用系统启动器的 MAIN 和 LAUNCHER 入口打开，用 `pm path` 取出安装后的 `base.apk`。每个包与交付文件逐字节相同。覆盖安装前后的应用用户 ID 与首次安装时间相同。APK 中的应用未开启调试，设备自动化测试使用的 debug APK 另列于上节。
+以下结果来自上面这份 0.3.0-preview APK。用 MAIN 和 LAUNCHER 启动入口打开应用，通过 `pm path` 取出安装后的 `base.apk`。每个包与交付文件逐字节相同。对已有安装做升级时，另核对了应用用户 ID 与首次安装时间，升级前后一致。APK 中的应用未开启调试，设备自动化测试使用的 debug APK 另列于上节。
 
 | 专用模拟器 | 操作与观察 |
 |---|---|
+| Android 8.0 · API 26 · 4 KB | x86_64，800 × 600 dp 宽屏。安装前包列表里没有本应用。使用 `adb install` 直接安装。启动后进入 Now 首页，左侧导航栏可进入 Music 和关注。逐项核对直播、预告、烤肉、往期、MV、原创、翻唱、歌回和发行 |
 | Android 8.0 · API 26 · 4 KB | x86_64，320 dp 窄屏。将同版本的测试包覆盖为试用包。启动后打开烤肉和出处页、稍后看、歌回、迷你栏和官方入口。停止进程再启动，确认上次选中的歌回留在最近选择 |
 | Android 9 · API 28 · 4 KB | x86_64，384 dp。先从设备回读 0.2.0-preview，确认与当时的交付文件字节相同。使用 `adb install -r` 更新，版本代码由 3 升至 4，启动后直接显示节目内容 |
+| Android 15 · API 35 · `AE3A.240806.043` | 384 dp。先核对旧版回读文件，指定 x86_64 升级到 0.3.0 后进入首页和烤肉。再用 `adb install -r --abi arm64-v8a` 安装同一 APK，核对 `primaryCpuAbi`、冷启动和前台页面，检查深色模式下的 Now、Music、翻唱与歌回 |
+
+[宽屏全新安装](verification/0.3.0/README.md#wide)使用另一台 AOSP 模拟器，从 SDK 提供的空白 userdata 建立 1,536 MiB 数据分区，启用与 Android 9 相同的模拟时钟参数。没有预填用户数据或网络缓存。0.3.0 实测有两个问题。大封面使 Now 首条节目的标题和 Music 合作艺人署名落在首屏下方。没有关注和收藏时，进入「关注」和「稍后看」仍会检查节目源并显示网络错误。原图保留了这两处现象。
+
+Android 15 使用 Google 的 [16 KB 模拟器映像](https://developer.android.com/guide/practices/page-sizes)。应用所在的用户空间中，`getconf PAGE_SIZE` 报告 16384，内核的 `KernelPageSize` 为 4 kB。ARM64 测试使用 `libndk_translation.so`。这些结果覆盖安装包布局、ELF、模拟的 16 KB 用户空间和跨架构启动。仍需验证 ARM64 实体机和真正的 16 KB 内核。
 
 [模拟器输出节选和校验值](verification/0.3.0/CheckOutput.txt)包含旧版和新版的回读、主机校验、单项和整套设备测试。安装可在保留原测试版本的专用模拟器上复现。以下命令适用于 x86_64 设备，在 APK 所在目录执行。
 
 ```sh
 apk=VTuber-Now-Music-0.3.0-preview.apk
 sha256sum -c "$apk.sha256"
-adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|versionName=|firstInstallTime='
+adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|appId=|primaryCpuAbi=|versionName=|firstInstallTime='
 adb install -r --abi x86_64 "$apk"
 adb shell am start -W -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n dev.roy.vtuber/.MainActivity
-adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|versionName=|firstInstallTime='
+adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|appId=|primaryCpuAbi=|versionName=|firstInstallTime='
 p=$(adb shell pm path dev.roy.vtuber | tr -d '\r' | sed -n 's/^package://p')
 d=$(mktemp -d)
 adb pull "$p" "$d/base.apk"
 cmp "$d/base.apk" "$apk"
 ```
 
-云端没有 KVM。在 Android 9 的默认软件模拟器上，系统服务启动期间出现 Watchdog 超时。没有清空用户数据或替换系统镜像。使用 Android SDK 自带 QEMU 的 `-icount shift=2,align=off,sleep=on` 选项后系统正常启动。此时虚拟时钟会慢于墙上时间，记录中的启动耗时仅作日志使用。Android 8.0 使用普通软件模拟时钟。设备日程显示当地时间，所用模拟器使用 UTC。网络恢复、图片加载、各地区平台可用性以及启动用时仍需在真机上验证。
+### 软件模拟器的异常与恢复
+
+云端没有 KVM。Android 8.0 的窄屏设备使用普通软件模拟时钟。Android 9 和 15 在默认时钟下启动系统服务时出现 Watchdog 超时。没有清空用户数据或更换系统镜像。采用 Android SDK 自带 QEMU 的 `-icount shift=2,align=off,sleep=on` 后可以安装并从启动器打开应用。切换 Android 15 到深色时，系统组件多次无响应，自动截图中断。系统服务重启后追加的一次启动超时，随后 Watchdog 记录系统主线程阻塞。该轮不计作完整交互通过。
+
+保留原模拟器和已安装的 ARM64 包，使用 `-icount shift=1,align=off,sleep=on` 重新开机，确认用户环境就绪后再次拉回 APK 比对。点桌面图标进入，核对系统原生加载器读到了同一路径下的 `lib/arm64-v8a/libvtuber.so`。用模拟器触控事件依次打开 Now、Music、翻唱和歌回，选中桃鈴ねね的节目，回到 Now，打开中文烤肉和参与者的节目页，从迷你栏展开官方选项后收起，最后恢复系统浅色设置。所查节点使用同一应用进程。System UI 的无响应提示有时会遮挡应用，选「等待」后继续。日志中该次操作未见应用崩溃或应用无响应事件。Android 15 的两次测试结束后，分别用 `adb emu kill` 和 `adb shell svc power shutdown` 请求关机，两次宿主机上的模拟器进程退出码均为 139。该问题尚未定位。设备使用 UTC，虚拟时钟会落后于墙上时间，此处的时间不能用来判断真机性能。
 
 ## Android · 0.2.0-preview
 

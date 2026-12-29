@@ -1,25 +1,36 @@
 # VTuber Now & Music
 
-[中文](README.md) · [Android download](#android) · [Install Scripting editions](#install) · [Android screenshots](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [Projects and components](#credits)
+[中文](README.md) · [iPhone & iPad](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/ios/native-app/ios/README.en.md) · [Android 0.3](android/README.md) · [Install Scripting editions](#install) · [Earlier APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [Credits](#credits)
 
-Replay channel rankings in **Now** and open an artist’s trend at a specific date. Switch to **Music** to explore monthly listeners, original music video views, covers and karaoke streams.
+Find live streams, upcoming shows, Chinese fan translations and past broadcasts in **Now**. Open **Music** for MVs, originals, covers, karaoke streams and official releases. Follow an artist or bookmark a show for later. Rankings and trends are available from the chart button.
+
+**Android · 0.3.0-preview**　[Build and test](android/README.md#preview-030) · [Emulator screenshots](android/verification/0.3.0/README.md) · [APK checks](android/TESTING.md#preview-030)
+
+This branch contains the Android preview built with Rust and Jetpack Compose. The screenshots show the new guide on the Android emulator. The earlier public download below still points to 0.1.1.
+
+| Live guide | Translated clips | New music | Karaoke and selection bar |
+|:---:|:---:|:---:|:---:|
+| [<img src="android/verification/0.3.0/app28-home.png" width="170" alt="Live guide">](android/verification/0.3.0/app28-home.png) | [<img src="android/verification/0.3.0/app28-clips.png" width="170" alt="Translated clips">](android/verification/0.3.0/app28-clips.png) | [<img src="android/verification/0.3.0/app28-music.png" width="170" alt="New music">](android/verification/0.3.0/app28-music.png) | [<img src="android/verification/0.3.0/app28-mini.png" width="170" alt="Karaoke and selection bar">](android/verification/0.3.0/app28-mini.png) |
+
+## Scripting and the published Android build
+
+The comparison below covers the two original scripts and the public Android preview. Use the native development links above for the new guide.
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | Feature | iOS, iPadOS and macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
 | Entry points | Separate Now and Music scripts | One app with four destinations |
+| Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
+| Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
 | Now rankings and trends | Subscribers, views, 7-day and 30-day changes, stream statistics | Channel totals, changes and replay. Stream statistics require Holodex |
 | Music rankings and trends | Monthly listeners, total original MV views and 30-day changes | Same measures plus a separate follower series |
-| Following and comparisons | Select an artist to view a personal trend | The [0.2.0 branch](android/README.md#preview-020) filters by follows, compares shared dates and links back to the selected day's full ranking |
-| Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
-| Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
 | System features | Widgets, stream alerts and a Mac menu bar view, depending on platform | Adaptive navigation, system theme and dynamic colors on Android 12+. No widgets or notifications yet |
 
 <a id="android"></a>
 ## Android preview
 
-**Development branch · 0.2.0-preview** adds a following filter that preserves global ranks in Now and Music. Tap the date to browse by month. If the latest board is sparse, jump to the best-covered date in the past 30 days. From an artist's trend, choose 对比 to compare two artists on dates they both have observations. Select a date to locate the artist on that day's full board. [Usage](android/README.md#preview-020) · [Test results](android/TESTING.md#preview-020) · [Screenshots](android/verification/0.2.0/README.md)
+**Earlier 0.2.0 preview** adds a following filter that preserves global ranks in Now and Music. Tap the date to browse by month. If the latest board is sparse, jump to the best-covered date in the past 30 days. From an artist's trend, choose 对比 to compare two artists on dates they both have observations. Select a date to locate the artist on that day's full board. [Usage](android/README.md#preview-020) · [Test results](android/TESTING.md#preview-020) · [Screenshots](android/verification/0.2.0/README.md)
 
 The published download below is 0.1.1. Its Music audience endpoint no longer returns data. Build this branch to use the [relocated public archive](https://kunesj.github.io/holo-spotify-stats/). Its maintainer plans to stop collection. Check the observation date in the app.
 
@@ -36,7 +47,7 @@ The app needs a network connection on first use. Public Hololive sources work wi
 <a id="android-gallery"></a>
 ### Android screenshots
 
-**0.2.0-preview · Development branch** running on Android 9 (720 × 1560). The emulator used a cache of public metadata collected by the Rust client. The app calculated and rendered the ranks and comparisons. [See the full walkthrough](android/verification/0.2.0/README.md).
+**0.2.0-preview · Earlier build** running on Android 9 (720 × 1560). The emulator used a cache of public metadata collected by the Rust client. The app calculated and rendered the ranks and comparisons. [See the full walkthrough](android/verification/0.2.0/README.md).
 
 | Now · follows | Now · channel view gains | Music · monthly listeners | Music · change on shared dates |
 |---|---|---|---|
@@ -71,7 +82,7 @@ cd android
 ./tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
 ```
 
-Android reads public metadata from [DigitalCreators](https://digitalcreators.jp/), [Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/), [VTUBER CHART LOG](https://vtuber.lunaety.com/), official hololive pages and optionally [Holodex](https://docs.holodex.net/#section/LICENSE). Playback stays with the original platform. This is an independent project. Rights to images and works remain with their respective owners. Components keep their own licenses. There is no repository-wide license grant. [Data and caching](android/README.md#data) · [Privacy](android/PRIVACY.md#english) · [Android licenses](android/app/src/main/assets/third-party.txt) · [Scripting notices](THIRD_PARTY_NOTICES.md)
+The [guide](android/core/data/README.md) uses the official hololive schedule, Holo Clips, CHART LOG and release feeds. Charts and trends read public metadata from [DigitalCreators](https://digitalcreators.jp/), [Hololive Spotify Stats](https://kunesj.github.io/holo-spotify-stats/), [VTUBER CHART LOG](https://vtuber.lunaety.com/), official hololive pages and optionally [Holodex](https://docs.holodex.net/#section/LICENSE). Playback stays with the original platform. This is an independent project. Rights to images and works remain with their respective owners. Components keep their own licenses. There is no repository-wide license grant. [Data and caching](android/README.md#data) · [Privacy](android/PRIVACY.md#english) · [Android licenses](android/app/src/main/assets/third-party.txt) · [Scripting notices](THIRD_PARTY_NOTICES.md)
 
 ## Scripting for iOS, iPadOS and macOS
 

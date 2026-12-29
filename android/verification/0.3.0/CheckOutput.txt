@@ -87,6 +87,19 @@ Cover: 73
 Karaoke: 30
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.80s
 
+Same build · later public metadata and earlier dated replay
+2026-12-29 22:01:56 UTC
+test fetch_nine_sources ... Live: 95 items, 37 titles, 0 verified source links
+Clip: 20 items, 20 titles, 12 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 12 items, 12 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+test replay_nine_sources ... Mv matched 14 cards
+Karaoke matched 24 cards
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.43s
+2026-12-29 22:02:13 UTC
+
 Host · offline Rust / TypeScript parity
 Asia/Tokyo
 test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
@@ -327,6 +340,140 @@ PASS userId, firstInstallTime unchanged, installed package is not debuggable
 6120856187812acb6024c355cf5bd1fe0f18516d7780fcac777c682962405acf  0.2.0-preview/base.apk
 9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
 
+app35x · installation readback
+sdk_gphone16k_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+x86_64,arm64-v8a
+libndk_translation.so
+35
+16384
+KernelPageSize:        4 kB
+Physical size: 720x1560
+Physical density: 300
+Tue Dec 29 19:35:20 UTC 2026
+before
+primaryCpuAbi=arm64-v8a
+versionCode=3 minSdk=26 targetSdk=35
+versionName=0.2.0-preview
+lastUpdateTime=2026-12-27 04:13:23
+firstInstallTime=2026-12-26 03:36:58
+after
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+lastUpdateTime=2026-12-29 19:37:31
+firstInstallTime=2026-12-26 03:36:58
+Status: ok
+LaunchState: COLD
+Activity: dev.roy.vtuber/.MainActivity
+TotalTime: 13444
+PASS app35x x86_64
+PASS appId, firstInstallTime unchanged, installed package is not debuggable
+6120856187812acb6024c355cf5bd1fe0f18516d7780fcac777c682962405acf  0.2.0-preview/base.apk
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+
+app35arm · installation readback
+sdk_gphone16k_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+x86_64,arm64-v8a
+libndk_translation.so
+35
+16384
+KernelPageSize:        4 kB
+Physical size: 720x1560
+Physical density: 300
+Tue Dec 29 19:39:35 UTC 2026
+before
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+lastUpdateTime=2026-12-29 19:37:31
+firstInstallTime=2026-12-26 03:36:58
+after
+primaryCpuAbi=arm64-v8a
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+lastUpdateTime=2026-12-29 19:40:29
+firstInstallTime=2026-12-26 03:36:58
+Status: ok
+LaunchState: COLD
+Activity: dev.roy.vtuber/.MainActivity
+TotalTime: 9866
+PASS app35arm arm64-v8a
+PASS appId, firstInstallTime unchanged, installed package is not debuggable
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+
+Android 15 · native loader (package path shortened)
+12-29 19:37:58.135  2562  2587 D nativeloader: Load /lib/x86_64/libvtuber.so: ok
+12-29 19:41:15.103  3796  3849 D nativeloader: Load /lib/arm64-v8a/libvtuber.so: ok
+
+Android 15 · selected categories verified from accessibility labels on x86_64
+app35x-home: 首页 / 采集时在播 / ときのそら
+app35x-clips: 烤肉 / 宵夜烤肉鋪 / 索菲婭
+
+Android 15 · additional dark mode walk through the device launcher, translated ARM64
+Earlier system disruption and automated capture attempt. These did not qualify as a walkthrough.
+Status: timeout
+LaunchState: UNKNOWN (-1)
+Activity: dev.roy.vtuber/.MainActivity
+WaitTime: 15671
+12-29 19:48:49.226 W/Watchdog( 4364): *** WATCHDOG KILLING SYSTEM PROCESS: Blocked in handler on main thread (main) for 67s
+New run, same emulator and APK. Launched through the home screen icon and navigated using emulator touch events.
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+I/wm_activity_launch_time(  550): [0,102358822,dev.roy.vtuber/.MainActivity,6180]
+Night mode: yes
+topResumedActivity=ActivityRecord{619df26 u0 dev.roy.vtuber/.MainActivity t25}
+Verified native library in the package using the Android native loader log.
+12-29 22:12:40.733  1747  1787 D nativeloader: Load /lib/arm64-v8a/libvtuber.so: ok
+PASS same process on each observed screen and when restoring light mode. PID 1747
+PASS app ID, first install time, primary ABI and version match the package checked before restart.
+Android System UI raised ANR dialogs on this software emulator. Screens captured after waiting.
+Night mode: yes
+KernelPageSize:        4 kB
+topResumedActivity=ActivityRecord{619df26 u0 dev.roy.vtuber/.MainActivity t25}
+Night mode: no
+mCurrentFocus=Window{8ae043d u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+
+Upgrade identity from the published Git tag android-v0.1.1-preview. Signature inspection only.
+Verifies
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+zipalign -c -P 16 4 passed
+Upgrade identity verified for dev.roy.vtuber, versionCode 2 -> 4
+
+Android 8 · clean installation on a separate AOSP wide emulator
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+26
+KernelPageSize:        4 kB
+Physical size: 1200x900
+Physical density: 240
+Tue Dec 29 22:45:18 UTC 2026
+PASS dev.roy.vtuber absent from the fresh system
+Performing Streamed Install
+Success
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+firstInstallTime=2026-12-29 22:45:52
+lastUpdateTime=2026-12-29 22:45:52
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+TotalTime: 1277
+PASS launch from fresh install x86_64
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+clean26-home: 首页 / ときのそら / 本地时间
+clean26-live: 采集时在播 / 夜にまったり / ときのそら
+clean26-next: 直播预告 / THEY SAID FREE GACHA
+clean26-archives: 往期节目 / ヨット
+clean26-clips: 中文烤肉 / 索菲婭 / 宵夜烤肉鋪
+clean26-music: 精选 / めにしゅき
+clean26-mv: 翻唱 MV / めにしゅき
+clean26-cover: 翻唱 MV / 虎金妃笑虎
+clean26-original: 原创 MV / ロマンティカ
+clean26-karaoke: 歌回 / 寝かしつけ / 桃鈴ねね
+clean26-release: 音乐发行 / IRyS / Burning hope
+clean26-following: 暂时没有关注动态 / 无法连接数据源
+clean26-saved: 还没有收藏 / 无法连接数据源
+Observed limitation in 0.3.0 on the 800 x 600 dp first screen. The large hero places the full title and credits below the viewport.
+
 Unmodified emulator screenshots · SHA-256
 f1aacad4f57d6695f5c0d6c76faf37ce04cecdb7a9b824864f67a6ec694d782a  app26-attribution.png
 0ff969ccfa41184ae02d88a705a49e02c31cbf96528d59b69dc924ee9baf1155  app26-clip-detail.png
@@ -364,3 +511,29 @@ ff63e958f5aff7c9d4fc56317d7b496436f43d1e3c54e9f18947cb8a53e85e27  app28-nviewsfu
 62d71e549366cdee31d60b11ecbf6131323f68eb232d7095828eeaf963720b97  app28-original.png
 52fc6b73e829ba4287ec9857fb6eed692ec203f0b7dcb020cdc9e13265b34fb5  app28-release.png
 7a54abd1d34ea23a3f0b0dab970ec1e75553be64b430fca2d0829b910ac4be14  app28-song.png
+0ebeeef92c34f162b716298d1aa553c91cfc7d11d941b42217c38f81fdf37f26  app35arm-clip-artist.png
+5148ba333b70cd2167cbed36dbb20ad49fc2dba00b5ebc07cebdcb3ecdd32858  app35arm-clip-detail.png
+bba2dcae7b2a3dd44acd4359d3231b12910e4348a28afa403e2b8c2b32c005ad  app35arm-clips-mini.png
+caafd049d22856c655de5a41495a9cf61f507c0d93d0d6228c0ce6be88acb2bd  app35arm-cover.png
+d8156026d5714190c9f68fb844ffdb9a8b1f3ba9b8737ea03e56fe4caebd8e68  app35arm-home.png
+927d54a53bbcef68ac07b8d0aae381749a111bab74d870806fa47e51b90f6a11  app35arm-karaoke.png
+41f2c7b576bb3f731c3bd7589cbcafae8f6a89f1c19ce2f59c3a22fe501759ff  app35arm-light-shows.png
+c36901a75a147f3925406a99f14e4023b1063858d02515748888c83517919561  app35arm-mini-options.png
+d2900f75154e8a9ca7d1523d1eaf24f08cbf38006362759fd98d122a06cca392  app35arm-mini.png
+b059db80c63050a52939090f383f28b565493fc368a377720ab69075e9abf600  app35arm-music.png
+af219166fb433fa7891f14edb85906a495b3bfe402292d8d4a85aa12fb380029  app35arm-now-mini.png
+c6f50103e463a6ec96a2eb3eee25bd661490ce532f7b44f96b85a12ca50861eb  app35arm-song.png
+e7ea8f1a78014aabc94b823d7b2c1c22321e17f77b3ce3567dd34685aa943e7b  app35x-clips.png
+084fdcd2e530cb9fa46094b761678eec97a663944b3fc5180eeed4405a2a1875  app35x-home.png
+16b99bb17fa68359ec98000847c8d5e00841f0d1190d82f0fa5b4f1e0b79edbf  clean26-archives.png
+499e5e0b2a368f01af270157cfb3a9070400520dcc6f3893a8d4567403948188  clean26-clips.png
+b8267630241b72227e83040ce1c84e6fe35db3d85f7a356a171b0b2243aa51c4  clean26-cover.png
+10fd36865029cc4c34bf4eed5e07f2c1fe804e9fe797b9ab208bd6296e0fe6bb  clean26-home.png
+6b9ed856ec810d601c712a11fa0814ce251face6eb861d80235c9a2a9bf2776f  clean26-karaoke.png
+666aad46b87b5c3914c50402fe254ecf681177800801b8d859c265745d1d5e5a  clean26-live.png
+e77c26910d19cb7ddcba34c2878cc64dc799321f34d072fb3b35272ce6ddd1a3  clean26-music.png
+36feb47a95de535f37a957e07cd3ad1ab5ef57f04f55fbdb7b90f8143822008d  clean26-mv.png
+b3fedfec90977504f809bd5e74914a05e43bc143e559b4517bfaea9d4681f5ce  clean26-next.png
+1336dc7c5057dd7e6e1d884a85ace94af01a084eec13dd9fb85ff8241c88ee4d  clean26-original.png
+148812505e2137a38e371be4a17366e78a7b7f45bcd6d5666a1333a59cf504d1  clean26-release.png
+b739babafc65a2f5fc1ca7a83f34947cccaec18559d4133aa2f449695e3b20b0  clean26-saved.png

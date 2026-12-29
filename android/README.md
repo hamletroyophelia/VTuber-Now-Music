@@ -13,7 +13,7 @@
 |:---:|:---:|:---:|:---:|
 | [<img src="verification/0.3.0/app28-home.png" width="186" alt="直播和烤肉">](verification/0.3.0/app28-home.png) | [<img src="verification/0.3.0/app28-clips.png" width="186" alt="烤肉列表">](verification/0.3.0/app28-clips.png) | [<img src="verification/0.3.0/app28-music.png" width="186" alt="音乐精选">](verification/0.3.0/app28-music.png) | [<img src="verification/0.3.0/app28-mini.png" width="186" alt="歌回与迷你栏">](verification/0.3.0/app28-mini.png) |
 
-在 Android 9 模拟器上从 0.2.0 升级后截取。受网络环境限制，页面按采集时间显示公开选录，使用应用绘制的备用图。点图可放大。
+在 Android 9 模拟器上从 0.2.0 升级后截取。受网络环境限制，页面按采集时间显示公开选录，使用应用绘制的备用图。点图可放大。另有 [Android 15 深色模式](verification/0.3.0/README.md#深色模式下选一场歌回)与 [Android 8.0 宽屏全新安装](verification/0.3.0/README.md#wide)的实测及问题记录。
 
 | 入口 | 能做什么 |
 |---|---|
@@ -31,7 +31,7 @@
 
 ### English
 
-On `android/content-home`, Now opens on a live guide with upcoming broadcasts, translated clips and past shows. Music groups MVs, original songs, covers, karaoke streams and official releases. Follow creators or bookmark individual programs. The compact bar keeps your selection across tabs and hands off playback to an official app or website. Find previous picks under 艺人 → 最近选择. Charts and trends remain available from the 排行 action. The interface is in Simplified Chinese. This Android 8+ evaluation build uses the existing Android Debug certificate. See [build steps](#构建), [privacy](PRIVACY.md#english) and [device evidence](verification/0.3.0/README.md).
+On `android/content-home`, Now opens on a live guide with upcoming broadcasts, translated clips and past shows. Music groups MVs, original songs, covers, karaoke streams and official releases. Follow creators or bookmark individual programs. The compact bar keeps your selection across tabs and hands off playback to an official app or website. Find previous picks under 艺人 → 最近选择. Charts and trends remain available from the 排行 action. The interface is in Simplified Chinese. This Android 8+ evaluation build uses the existing Android Debug certificate. The device gallery includes a [fresh installation with no imported cache](verification/0.3.0/README.md#wide) on an 800 × 600 dp display and a dark mode walkthrough on Android 15. See [build steps](#构建), [privacy](PRIVACY.md#english) and [device evidence](verification/0.3.0/README.md).
 
 <a id="preview-020"></a>
 <details>
