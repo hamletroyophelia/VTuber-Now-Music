@@ -1,22 +1,36 @@
 # VTuber Now & Music
 
-[中文](README.md) · [Android download](#android) · [Install Scripting editions](#install) · [Android screenshots](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [Projects and components](#credits)
+[中文](README.md) · [iPhone & iPad](ios/README.en.md) · [Android 0.3](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md) · [Install Scripting editions](#install) · [Earlier APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [Credits](#credits)
 
-Replay channel rankings in **Now** and open an artist’s trend at a specific date. Switch to **Music** to explore monthly listeners, original music video views, covers and karaoke streams.
+Find live streams, upcoming shows, Chinese fan translations and past broadcasts in **Now**. Open **Music** for MVs, originals, covers, karaoke streams and official releases. Follow an artist or bookmark a show for later. Rankings and trends are available from the chart button.
+
+**iPhone and iPad · SwiftUI**　[Build the app](ios/README.en.md) · [Cloud preview screenshots and checks](ios/Documentation/Verification.md)
+
+This branch contains the native iOS project. The screenshots show the interactive SwiftUI Cloud preview with dated listings. Device builds and signing require Xcode.
+
+| Live guide | Translated clips | New music | Karaoke and selection bar |
+|:---:|:---:|:---:|:---:|
+| [<img src="ios/Documentation/Images/home.png" width="170" alt="Live guide">](ios/Documentation/Images/home.png) | [<img src="ios/Documentation/Images/clips.png" width="170" alt="Translated clips">](ios/Documentation/Images/clips.png) | [<img src="ios/Documentation/Images/discover.png" width="170" alt="New music">](ios/Documentation/Images/discover.png) | [<img src="ios/Documentation/Images/mini.png" width="170" alt="Karaoke and selection bar">](ios/Documentation/Images/mini.png) |
+
+## Scripting and the published Android build
+
+The comparison below covers the two original scripts and the public Android preview. Use the native development links above for the new guide.
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | Feature | iOS, iPadOS and macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
 | Entry points | Separate Now and Music scripts | One app with four destinations |
+| Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
+| Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
 | Now rankings and trends | Subscribers, views, 7-day and 30-day changes, stream statistics | Channel totals, changes and replay. Stream statistics require Holodex |
 | Music rankings and trends | Monthly listeners, total original MV views and 30-day changes | Same measures plus a separate follower series |
-| Artists and songs | Profiles, releases, originals, covers, karaoke and all works | Cross-linked trends, song filters, releases, follows and recent selections |
-| Live streams and playback | Schedule, archives, clips and foreground player | Live and upcoming events, persistent selection bar and official playback links |
 | System features | Widgets, stream alerts and a Mac menu bar view, depending on platform | Adaptive navigation, system theme and dynamic colors on Android 12+. No widgets or notifications yet |
 
 <a id="android"></a>
 ## Android preview
+
+This is an earlier download. The Music listener endpoint in 0.1.1 has closed. The [Android development branch](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md) uses the relocated public archive and adds the new guide.
 
 **[Download APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [Source and release notes](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)
 
