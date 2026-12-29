@@ -1,0 +1,161 @@
+VTuber Now & Music · Android 0.3.2-preview
+Source d909a96e3fde1ace816dbca3cf9a19d0090f8a61
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  VTuber-Now-Music-0.3.2-preview.apk
+14114358 bytes
+
+Signing, upgrade compatibility and ELF verification
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+zipalign -c -P 16 4 passed
+package: name='dev.roy.vtuber' versionCode='6' versionName='0.3.2-preview' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='dev.roy.vtuber.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'VTuber Now & Music'
+native-code: 'arm64-v8a' 'x86_64'
+Upgrade identity verified for dev.roy.vtuber, versionCode 5 -> 6
+lib/arm64-v8a/libandroidx.graphics.path.so offset 1376256 ELF LOAD [16384, 16384, 16384]
+lib/arm64-v8a/libvtuber.so offset 1392640 ELF LOAD [16384, 16384, 16384, 16384]
+lib/x86_64/libandroidx.graphics.path.so offset 7323648 ELF LOAD [16384, 16384, 16384]
+lib/x86_64/libvtuber.so offset 7340032 ELF LOAD [16384, 16384, 16384, 16384]
+
+Build and JNI comparisons
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+BUILD SUCCESSFUL in 6m 49s
+127 actionable tasks: 47 executed, 80 up-to-date
+ea4ae51d4d66532082c479f41ef7e04d924e410889adec266ddd9197e0bb0d02  app/build/outputs/apk/debug/app-debug.apk
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  app/build/outputs/apk/preview/app-preview.apk
+9710663e139c222841835d327297b0f835bf1e514f64ad11b9a1663ab1c15a27  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+OK debug JNI arm64-v8a
+OK preview JNI arm64-v8a
+OK debug JNI x86_64
+OK preview JNI x86_64
+dev.roy.vtuber.BridgeTest 3
+dev.roy.vtuber.ComposeTest 42
+No issues found.
+PASS preflight
+
+Regression examples · old version vs corrected credits
+  left: 3
+ right: 4
+    all_four_clip_guests_can_be_followed_without_chart_history
+    older_clip_and_watch_later_recover_verified_credits_only
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+running 2 tests
+test older_clip_and_watch_later_recover_verified_credits_only ... ok
+test all_four_clip_guests_can_be_followed_without_chart_history ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.06s
+
+Tokyo · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Los_Angeles · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Kiritimati · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Original Scripting checks
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Public HTTP metadata on the host and replay of recorded inputs
+2026-12-29 23:14:31 UTC
+test fetch_nine_sources ... Live: 96 items, 38 titles, 0 verified source links
+Clip: 20 items, 20 titles, 10 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 12 items, 12 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+test replay_nine_sources ... Mv matched 14 cards
+Karaoke matched 24 cards
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.21s
+
+tab32 · device and installed artifact
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 1200x900
+Physical density: 240
+Tue Dec 29 23:27:31 UTC 2026
+8273407af9f9175e6b91743acd701c04d6049536ee70411052d9837a23cbecb8  from-0.3.1.apk
+Prior package
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=5 minSdk=26 targetSdk=35
+    versionName=0.3.1-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 22:52:20
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS tab32 x86_64
+Installed version
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=6 minSdk=26 targetSdk=35
+    versionName=0.3.2-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 23:28:05
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  base.apk
+Activity and event excerpts
+2705
+  mCurrentFocus=Window{df8b0c2 u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-29 23:28:08.216  1498  1862 I am_proc_start: [0,2705,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+home · * 660,437 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+music · * 660,437 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+info · * 249,597 从稍后看移除
+info · * 432,597 查看原直播
+info · * 575,597 烤肉出处
+all-four · * 1014,449 取消关注宙科そぴあ
+all-four · * 1014,551 关注熱千めら
+all-four · * 1014,653 关注百灯キョーコ
+all-four · * 1014,755 关注鈴鳴つづり
+stars · * 1014,653 取消关注百灯キョーコ
+following-two · * 660,340 直播预告 12/30 04:30 #13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】 百灯キョーコ
+guest · - 256,83 艺人节目
+guest · - 347,213 Hyakuto Kyoko
+guest · * 660,762 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+
+Unedited emulator screenshots · SHA-256
+30c3ddb7d84c7963d6bbff1ae33eeb27ea1714318bb2cb40ed2a9170f9ed23cf  tab32-all-four.png
+d5601e3ef1c4301a73af51bb335063f49eaa5886dc7d3755a0e5673d754701b5  tab32-following-two.png
+c8db841468db1e96cd8599f9652970cfc014b6ea51bd443c8c720a94ac4c791b  tab32-guest.png
+651b961d23b20e692fe65a4b113f196dd69b12dfa592d6d4d663ad37a968becf  tab32-home.png
+c1091c59335a9181f6a4c6eb6059206640ed73ae68b01618ce41349d5f1cb699  tab32-info.png
+1f275f9af075f76cdd26a483a52fd8d272af614c3f71fd9a272529fd28be429c  tab32-music.png
+bf61becaa414d9fce0dd9a56d9debded9a544a4966d7fc23f44ff232c87a2b3c  tab32-saved.png
+260fa593494d1ffc6c982780d4373e705a686f4f16f5964f36eb54a046b9f9b7  tab32-stars.png

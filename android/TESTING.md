@@ -1,4 +1,63 @@
-# Android · 0.3.0-preview
+# Android · 0.3.2-preview
+
+<a id="preview-032"></a>
+## 从烤肉追到艺人的节目
+
+[运行原图](verification/0.3.2/README.md) · [测试输出与校验值](verification/0.3.2/CheckOutput.txt) · [频道核对方式](core/data/README.md#从烤肉找到参与者) · [0.3.1 横屏升级](verification/0.3.1/README.md) · [0.3.0 的记录](#preview-030)
+
+本次验证对应 [Android 0.3.2 代码](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/d909a96e3fde1ace816dbca3cf9a19d0090f8a61)。先从用户打开应用时能看到的页面检查，再核对公开节目信息和缓存。APK 单独交付，历史 Release 保持原样。
+
+### 使用同一设备升级
+
+Android 8.0 平板尺寸的模拟器（API 26，x86_64，800 × 600 dp）上连续安装三个版本。设备时钟为 UTC。
+
+1. 用 0.3.0 收藏一条宵夜烤肉鋪的译制视频。首屏有两个问题。大封面挡住节目标题，空的关注列表会尝试连接内容源。保留了[第一轮画面](verification/0.3.0/README.md#wide)。
+2. 用 0.3.1 升级。首屏可以同时看到节目名、艺人和下一栏标题。「稍后看」保留上一步的烤肉。「关注动态」在未关注成员时可离线打开。点进收藏，关注宙科そぴあ。检查参与者时发现百灯キョーコ没有个人入口，Rust 测试复现了四人署名仅关联三人的问题。
+3. 用 0.3.2 再次升级。节目详情保留了原先的收藏和关注。点亮第三位成员百灯キョーコ的爱心，回到「关注动态」可见她的开播预告，再从同一条旧收藏进入她的「节目」页。按原有署名恢复关联时没有改变原片、字幕组、发布时间和采集时间。
+
+用三次安装后的 `pm path` 定位 `base.apk`，回读并与对应交付文件逐字节对照。两次升级前后应用用户 ID 及首次安装时间一致。所有原图保留模拟器状态栏和应用实际显示的加载、离线提示。
+
+### 来源和内容一致性
+
+- 主机从公开站点读取 9 份元数据。2026-12-29 23:14 UTC 开始的一次请求返回 96 条日程，按相同视频 ID 匹配了 38 个标题。20 条烤肉中有 10 条能确认一个明确的原片。另匹配 5 条发行、12 支新 MV 和 24 场歌回。数量会随源更新。
+- 对照首批存档的九份响应，Rust 和 Swift 分别回放，同一时点的 65 条节目及发行全部吻合。与后来实时请求分开记录。存档有 12 条烤肉带原片，14 支新 MV 和 24 场歌回可识别创作者。两端内置的 503 条作品署名合并成 451 个不同的视频。原有观测、收藏和后续更新彼此独立。
+- 对未参加排行的嘉宾，测试从译制视频打开个人页、关注、重新启动和按中日英文名字搜索。两个含多人署名的切片和一场直播预告全部能检索到。另用故意缺少部分频道的缓存验证恢复，标题里提到的人不会自动成为参与者。
+- 模拟器对外联网受限。当前内容源刷新与远程图片在设备端仍待验证。页面使用有日期的公开选录、已有缓存和应用绘制的备用图。未放宽 TLS 校验。未播放任何歌曲或视频。
+
+### 代码、构建和签名
+
+| 检查 | 结果 |
+|---|---|
+| Rust | 25 项数据、15 项节目与作品、23 项会话测试。`cargo fmt --all --check` 和 Clippy 全目标检查通过。另有 2 项公开元数据与原始响应回放测试 |
+| 与脚本对照 | 在 `Asia/Tokyo`、`America/Los_Angeles` 和 `Pacific/Kiritimati` 各通过 63 项 Rust 测试和 104 项 TypeScript 对照。原 Scripting 测试 112 项通过。榜单、并列、时间窗、缺失记录与过期判断仍使用各自的指标 |
+| Android | 42 项 Compose 和 3 项 JNI 主机测试通过。构建了 debug、androidTest 和 preview 三份 APK。Android Lint 报告 `No issues found`。工具输出过 SDK XML 版本提示，任务均正常结束 |
+| 同一份 Rust | 两种 ABI 按 NDK r28c 重编译。去除符号后与 debug、preview 两份 APK 内的 `libvtuber.so` 分别逐字节一致 |
+| 包 | `dev.roy.vtuber`，版本代码 6，最低 API 26，目标 API 35。14,114,358 字节。APK 的 SHA-256 为 `8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1` |
+| 证书 | `apksigner` 验证 v2 通过，沿用 Android Debug 证书。证书 SHA-256 为 `89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239`。预览包经 R8 优化，应用未启用调试 |
+| 兼容性 | `arm64-v8a`、`x86_64` 各有 Rust 和 AndroidX 两个原生库。`zipalign -c -P 16 4` 通过，14 个 ELF LOAD 段的对齐值均为 16384。真机仍需单独验证 |
+| 内容 | ZIP CRC、第三方声明及原生库验证通过。检查安装包文件名，没有内置音视频、签名密钥或密钥库 |
+
+### 复现 0.3.2
+
+使用[构建文档](README.md#构建)要求的工具链和测试依赖。从仓库根目录执行。本次用 VTUBER_PUBLIC_CACHE 指向包含 v1/org-0 的公开缓存目录。离线运行时可省略这一设置，固定样例仍可执行，测试总数会相应减少。最后两项分别依赖主机网络和单独保存的历史响应目录。
+
+```bash
+node --test --test-concurrency=1 tests/*.cjs
+for zone in Asia/Tokyo America/Los_Angeles Pacific/Kiritimati
+do
+  (cd android/core && TZ="$zone" cargo test --locked --all-targets)
+  TZ="$zone" node --test android/tools/parity.cjs
+done
+cd android
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug :app:assemblePreview
+bash tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
+cd core
+cargo test --locked --test program_sources fetch_nine_sources -- --ignored --nocapture
+GUIDE_SOURCES=/path/to/recorded-inputs cargo test --locked --test program_sources replay_nine_sources -- --ignored --nocapture
+```
+
+## Android · 0.3.0-preview（历史）
+
 
 <a id="preview-030"></a>
 ## 从节目和音乐进入
