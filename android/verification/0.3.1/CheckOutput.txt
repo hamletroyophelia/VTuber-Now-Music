@@ -1,0 +1,59 @@
+Android 0.3.1-preview · API 26 upgrade · emulator excerpts
+
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 1200x900
+Physical density: 240
+Tue Dec 29 22:51:58 UTC 2026
+
+Installed APK (before) matched delivery byte for byte
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  VTuber-Now-Music-0.3.0-preview.apk
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=4 minSdk=26 targetSdk=35
+    versionName=0.3.0-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 22:45:52
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Installed APK (after) matched delivery byte for byte
+8273407af9f9175e6b91743acd701c04d6049536ee70411052d9837a23cbecb8  VTuber-Now-Music-0.3.1-preview.apk
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=5 minSdk=26 targetSdk=35
+    versionName=0.3.1-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 22:52:20
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS tab31 x86_64
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+zipalign -c -P 16 4 passed
+Upgrade identity verified for dev.roy.vtuber, versionCode 4 -> 5
+lib/arm64-v8a/libandroidx.graphics.path.so offset 1376256 ELF LOAD [16384, 16384, 16384]
+lib/arm64-v8a/libvtuber.so offset 1392640 ELF LOAD [16384, 16384, 16384, 16384]
+lib/x86_64/libandroidx.graphics.path.so offset 7323648 ELF LOAD [16384, 16384, 16384]
+lib/x86_64/libvtuber.so offset 7340032 ELF LOAD [16384, 16384, 16384, 16384]
+
+Accessibility labels after the upgrade
+saved · * 660,304 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+info · * 249,597 从稍后看移除
+info · * 432,597 查看原直播
+info · * 575,597 烤肉出处
+starred · * 1014,692 取消关注宙科そぴあ
+followed · * 660,340 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+
+Original PNGs · SHA-256
+26460cf6d1a0fb6ee54fe038da226aecd1d325682c724513d6cd221c20877b75  tab31-home.png
+eeea856da8584185b2d6bd5a10b91237be8d0458b3078ed3bb215d21c17fdd2d  tab31-music.png
+371a7187b0254e8fe48f2825d9e7be3fbd53822ccf3ee77b0c0d6415984df966  clean26-bookmarked.png
+14f272b812ee4b43df2b4f88602c73f76b01589cb95106415e9624fb441b3a01  tab31-saved.png
+fd622405a2fed85f241bffdb75d815b8a3a8454093fc0da7e8a393e4e42e7480  tab31-following.png
+89395a0a084df110d74ca09ea4da922ad6928d9875add51d0120138f08c151ee  tab31-info.png
+a08f7a556a22a0ba2b14b1a5929f567e76fded09fb90848cb3eed18791d15834  tab31-starred.png
+8259082e5dc269b1c46dde22ae06c91d66c70f11722de2640341f12bbe47136e  tab31-followed.png
