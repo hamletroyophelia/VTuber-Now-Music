@@ -1,0 +1,23 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0.95" y2="1">
+      <stop stop-color="#13447C"/><stop offset="0.6" stop-color="#172856"/><stop offset="1" stop-color="#131936"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#9FEDFF"/><stop offset="1" stop-color="#36B6F6"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FF94A9"/><stop offset="0.5" stop-color="#FF426C"/><stop offset="1" stop-color="#F41E5D"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0.95" y2="0.5">
+      <stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D7F9FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h1024v1024H0z"/>
+  <g fill="url(#sky)">
+    <rect x="156" y="478" width="111" height="294" rx="55.5"/>
+    <rect x="317" y="324" width="111" height="448" rx="55.5"/>
+  </g>
+  <path fill="url(#rose)" d="M626 267q0-51 50-63l145-34q47-9 47 35v77q0 42-39 51l-89 21v271q0 94-48 144-50 54-135 47c-105-9-148-112-98-186 33-50 101-69 167-57z"/>
+  <path fill="url(#light)" d="M482 151q6-16 12 0c15 53 29 67 82 82q16 6 0 12c-53 15-67 29-82 82q-6 16-12 0c-15-53-29-67-82-82q-16-6 0-12c53-15 67-29 82-82z"/>
+</svg>

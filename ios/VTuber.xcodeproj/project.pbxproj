@@ -1,0 +1,489 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05409661DEED7B49097BA1D5 /* build App/Dashboard.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 386E680946515F63D1458C70 /* ref App/Dashboard.swift */;
+		};
+		4864C59B2AAC90A1540654AF /* build App/DashboardView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 25BB51C06A923CA7617FB82C /* ref App/DashboardView.swift */;
+		};
+		199ED0CF168DE8D0931E13CA /* build App/VTuberApp.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 532CCD7C24AF93BCCD365049 /* ref App/VTuberApp.swift */;
+		};
+		9B90CDEFD29F6C59142DCFB3 /* build Core/Library.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = D70277BED945C58A1E302ECB /* ref Core/Library.swift */;
+		};
+		6554948F08D7B108C236B286 /* build Core/Observations.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 44D9B6093D29CF985B832738 /* ref Core/Observations.swift */;
+		};
+		E37C00B554C18D7C906E7F3F /* build Core/Ranking.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = B807F833F755FB6D32010674 /* ref Core/Ranking.swift */;
+		};
+		6B7F48D38C221CE5202F5A27 /* build Core/Snapshot.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C4454177F234C5B00A1CB743 /* ref Core/Snapshot.swift */;
+		};
+		7847DCB91F8E460486096576 /* build Core/Trend.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 17A45B057C232637C4BD8471 /* ref Core/Trend.swift */;
+		};
+		D544264D0B17124E958D67ED /* build Design/ArtistView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A9170C85325793EE207887A9 /* ref Design/ArtistView.swift */;
+		};
+		D0F656AA74ACC24244228417 /* build Design/BoardView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 1D707B17F77C21DD6391A86A /* ref Design/BoardView.swift */;
+		};
+		699EFBF7D8F0B3628E1C5193 /* build Design/CompareView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = DD850AA9D630F512C8C166B8 /* ref Design/CompareView.swift */;
+		};
+		7CC4C0B51BFBA1E5A5AD9C5F /* build Design/Directory.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */;
+		};
+		5FEEAA1B1CC0293DEE7D78EC /* build Design/Pages.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */;
+		};
+		A3ADCCFBA3FF567FC6358C31 /* build Design/RankingList.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 1F00577B06717C808E442584 /* ref Design/RankingList.swift */;
+		};
+		48B70C7C0779FB885C764926 /* build Design/SourcesView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 619C3A573DAD1C3CFCB3BBFF /* ref Design/SourcesView.swift */;
+		};
+		FB5DC67D8A23FD8F5EE0C86A /* build Design/Style.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 7158827F8848FA2C76A806A6 /* ref Design/Style.swift */;
+		};
+		0B1A939DE715EB96A01CE58A /* build Design/TrendView.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 577AE3211F47A4373CED6CB1 /* ref Design/TrendView.swift */;
+		};
+		97BEC8BCEE2992D4C7E45212 /* build Network/Cache.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 0F675D2C8A66D9F988E86378 /* ref Network/Cache.swift */;
+		};
+		946B7281F48CFE4E2557FD63 /* build Network/Endpoints.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */;
+		};
+		E8D4404C0061AE850315280B /* build Network/PublicHistory.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 182E08400B9A45040563523F /* ref Network/PublicHistory.swift */;
+		};
+		1C8FFA4EDFC3CFFC22429D6B /* build Network/PublicSongs.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = C40B6A396D5918AA4D418C6D /* ref Network/PublicSongs.swift */;
+		};
+		8773589480E556818E35A3C8 /* build Network/Repository.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = DADCB68F0565656A9CCBB942 /* ref Network/Repository.swift */;
+		};
+		EBAAC2BCA023110D976A4EBE /* build Assets.xcassets */ = {
+			isa = PBXBuildFile;
+			fileRef = A5F52F08585E85BDC0D015B1 /* ref Assets.xcassets */;
+		};
+		B35B61FF3B1070FBD7E774C6 /* build PrivacyInfo.xcprivacy */ = {
+			isa = PBXBuildFile;
+			fileRef = EFD991989AA80E6F4CB1E79D /* ref PrivacyInfo.xcprivacy */;
+		};
+		EEB2E53A579344D21AA4CD0A /* build VTuberUITests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 52BD4E2B2BEB9F6FD35EA086 /* ref VTuberUITests.swift */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E084BF7B62DEE4AD7029A054 /* Host proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 31A8579177760BBB7D2D93AF /* VTuber project */;
+			proxyType = 1;
+			remoteGlobalIDString = 8BE4E774F31A27C5DF90EAE8 /* VTuber */;
+			remoteInfo = VTuber;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		386E680946515F63D1458C70 /* ref App/Dashboard.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Dashboard.swift;
+			sourceTree = "<group>";
+		};
+		25BB51C06A923CA7617FB82C /* ref App/DashboardView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = DashboardView.swift;
+			sourceTree = "<group>";
+		};
+		532CCD7C24AF93BCCD365049 /* ref App/VTuberApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = VTuberApp.swift;
+			sourceTree = "<group>";
+		};
+		D70277BED945C58A1E302ECB /* ref Core/Library.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Library.swift;
+			sourceTree = "<group>";
+		};
+		44D9B6093D29CF985B832738 /* ref Core/Observations.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Observations.swift;
+			sourceTree = "<group>";
+		};
+		B807F833F755FB6D32010674 /* ref Core/Ranking.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Ranking.swift;
+			sourceTree = "<group>";
+		};
+		C4454177F234C5B00A1CB743 /* ref Core/Snapshot.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Snapshot.swift;
+			sourceTree = "<group>";
+		};
+		17A45B057C232637C4BD8471 /* ref Core/Trend.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Trend.swift;
+			sourceTree = "<group>";
+		};
+		A9170C85325793EE207887A9 /* ref Design/ArtistView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = ArtistView.swift;
+			sourceTree = "<group>";
+		};
+		1D707B17F77C21DD6391A86A /* ref Design/BoardView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = BoardView.swift;
+			sourceTree = "<group>";
+		};
+		DD850AA9D630F512C8C166B8 /* ref Design/CompareView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = CompareView.swift;
+			sourceTree = "<group>";
+		};
+		F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Directory.swift;
+			sourceTree = "<group>";
+		};
+		C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Pages.swift;
+			sourceTree = "<group>";
+		};
+		1F00577B06717C808E442584 /* ref Design/RankingList.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = RankingList.swift;
+			sourceTree = "<group>";
+		};
+		619C3A573DAD1C3CFCB3BBFF /* ref Design/SourcesView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = SourcesView.swift;
+			sourceTree = "<group>";
+		};
+		7158827F8848FA2C76A806A6 /* ref Design/Style.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Style.swift;
+			sourceTree = "<group>";
+		};
+		577AE3211F47A4373CED6CB1 /* ref Design/TrendView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TrendView.swift;
+			sourceTree = "<group>";
+		};
+		0F675D2C8A66D9F988E86378 /* ref Network/Cache.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Cache.swift;
+			sourceTree = "<group>";
+		};
+		A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Endpoints.swift;
+			sourceTree = "<group>";
+		};
+		182E08400B9A45040563523F /* ref Network/PublicHistory.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PublicHistory.swift;
+			sourceTree = "<group>";
+		};
+		C40B6A396D5918AA4D418C6D /* ref Network/PublicSongs.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PublicSongs.swift;
+			sourceTree = "<group>";
+		};
+		DADCB68F0565656A9CCBB942 /* ref Network/Repository.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Repository.swift;
+			sourceTree = "<group>";
+		};
+		A5F52F08585E85BDC0D015B1 /* ref Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		EFD991989AA80E6F4CB1E79D /* ref PrivacyInfo.xcprivacy */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		52BD4E2B2BEB9F6FD35EA086 /* ref VTuberUITests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = VTuberUITests.swift;
+			sourceTree = "<group>";
+		};
+		5A556C5D8021CEE2A4B0F81C /* VTuber.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = VTuber.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		8C3163BDCA1B660AB9C49DDE /* VTuberUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = VTuberUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6F59EB1432E0AAEE1D0E367E /* VTuber Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7BF44CACB4D229F77A8C5E42 /* VTuberUITests Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FC4A695F02A8A53A129DCB9A /* App */ = {
+			isa = PBXGroup;
+			children = (386E680946515F63D1458C70 /* ref App/Dashboard.swift */, 25BB51C06A923CA7617FB82C /* ref App/DashboardView.swift */, 532CCD7C24AF93BCCD365049 /* ref App/VTuberApp.swift */, );
+			path = App;
+			sourceTree = "<group>";
+		};
+		68836C550EE20FAE0E06B299 /* Core */ = {
+			isa = PBXGroup;
+			children = (D70277BED945C58A1E302ECB /* ref Core/Library.swift */, 44D9B6093D29CF985B832738 /* ref Core/Observations.swift */, B807F833F755FB6D32010674 /* ref Core/Ranking.swift */, C4454177F234C5B00A1CB743 /* ref Core/Snapshot.swift */, 17A45B057C232637C4BD8471 /* ref Core/Trend.swift */, );
+			path = Core;
+			sourceTree = "<group>";
+		};
+		59B035367211A9382930B2A4 /* Design */ = {
+			isa = PBXGroup;
+			children = (A9170C85325793EE207887A9 /* ref Design/ArtistView.swift */, 1D707B17F77C21DD6391A86A /* ref Design/BoardView.swift */, DD850AA9D630F512C8C166B8 /* ref Design/CompareView.swift */, F54655AF43698ECE9BAF1F47 /* ref Design/Directory.swift */, C01C9CD61A7E615E7171B6A6 /* ref Design/Pages.swift */, 1F00577B06717C808E442584 /* ref Design/RankingList.swift */, 619C3A573DAD1C3CFCB3BBFF /* ref Design/SourcesView.swift */, 7158827F8848FA2C76A806A6 /* ref Design/Style.swift */, 577AE3211F47A4373CED6CB1 /* ref Design/TrendView.swift */, );
+			path = Design;
+			sourceTree = "<group>";
+		};
+		53EBC572B4A44802BA114729 /* Network */ = {
+			isa = PBXGroup;
+			children = (0F675D2C8A66D9F988E86378 /* ref Network/Cache.swift */, A411416A25C3DE3C24683926 /* ref Network/Endpoints.swift */, 182E08400B9A45040563523F /* ref Network/PublicHistory.swift */, C40B6A396D5918AA4D418C6D /* ref Network/PublicSongs.swift */, DADCB68F0565656A9CCBB942 /* ref Network/Repository.swift */, );
+			path = Network;
+			sourceTree = "<group>";
+		};
+		B291BEB8793F4F3308C46395 /* Application */ = {
+			isa = PBXGroup;
+			children = (FC4A695F02A8A53A129DCB9A /* App */, 68836C550EE20FAE0E06B299 /* Core */, 59B035367211A9382930B2A4 /* Design */, 53EBC572B4A44802BA114729 /* Network */, A5F52F08585E85BDC0D015B1 /* ref Assets.xcassets */, EFD991989AA80E6F4CB1E79D /* ref PrivacyInfo.xcprivacy */, );
+			path = VTuber;
+			sourceTree = "<group>";
+		};
+		B5288B5F4394F3A9C00A7A16 /* UI tests */ = {
+			isa = PBXGroup;
+			children = (52BD4E2B2BEB9F6FD35EA086 /* ref VTuberUITests.swift */, );
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		FE0A091FDBFB3E9C31B7A1BD /* Products */ = {
+			isa = PBXGroup;
+			children = (5A556C5D8021CEE2A4B0F81C /* VTuber.app */, 8C3163BDCA1B660AB9C49DDE /* VTuberUITests.xctest */, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		62BCE9422FF2D14F69AB80A1 /* Main */ = {
+			isa = PBXGroup;
+			children = (B291BEB8793F4F3308C46395 /* Application */, B5288B5F4394F3A9C00A7A16 /* UI tests */, FE0A091FDBFB3E9C31B7A1BD /* Products */, );
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8BE4E774F31A27C5DF90EAE8 /* VTuber */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5C16ABAF436A936D05A30902 /* Config for VTuber */;
+			buildPhases = (33E007BD05EA588C9F3B03C8 /* VTuber Sources */, 6F59EB1432E0AAEE1D0E367E /* VTuber Frameworks */, 5ED69DD8F06FF7333C38A4DA /* VTuber Resources */, );
+			buildRules = ();
+			dependencies = ();
+			name = VTuber;
+			productName = VTuber;
+			productReference = 5A556C5D8021CEE2A4B0F81C /* VTuber.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A8865559264AFE93E1866D7C /* VTuberUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D4A356C17A80CE22B444618 /* Config for VTuberUITests */;
+			buildPhases = (DA9CC6C07964672142ABE238 /* VTuberUITests Sources */, 7BF44CACB4D229F77A8C5E42 /* VTuberUITests Frameworks */, 26488DA54F98FB3C1C083AB3 /* VTuberUITests Resources */, );
+			buildRules = ();
+			dependencies = (3960EC4CA5FB5E5D8CDB2CC1 /* Host */, );
+			name = VTuberUITests;
+			productName = VTuberUITests;
+			productReference = 8C3163BDCA1B660AB9C49DDE /* VTuberUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		31A8579177760BBB7D2D93AF /* VTuber project */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = YES; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = { 8BE4E774F31A27C5DF90EAE8 = { CreatedOnToolsVersion = 16.0; }; A8865559264AFE93E1866D7C = { CreatedOnToolsVersion = 16.0; TestTargetID = 8BE4E774F31A27C5DF90EAE8 /* VTuber */; }; }; };
+			buildConfigurationList = 118C118479044538156E2A01 /* Config for Project */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", en, Base, );
+			mainGroup = 62BCE9422FF2D14F69AB80A1 /* Main */;
+			productRefGroup = FE0A091FDBFB3E9C31B7A1BD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (8BE4E774F31A27C5DF90EAE8 /* VTuber */, A8865559264AFE93E1866D7C /* VTuberUITests */, );
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5ED69DD8F06FF7333C38A4DA /* VTuber Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (EBAAC2BCA023110D976A4EBE /* build Assets.xcassets */, B35B61FF3B1070FBD7E774C6 /* build PrivacyInfo.xcprivacy */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		26488DA54F98FB3C1C083AB3 /* VTuberUITests Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		33E007BD05EA588C9F3B03C8 /* VTuber Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (05409661DEED7B49097BA1D5 /* build App/Dashboard.swift */, 4864C59B2AAC90A1540654AF /* build App/DashboardView.swift */, 199ED0CF168DE8D0931E13CA /* build App/VTuberApp.swift */, 9B90CDEFD29F6C59142DCFB3 /* build Core/Library.swift */, 6554948F08D7B108C236B286 /* build Core/Observations.swift */, E37C00B554C18D7C906E7F3F /* build Core/Ranking.swift */, 6B7F48D38C221CE5202F5A27 /* build Core/Snapshot.swift */, 7847DCB91F8E460486096576 /* build Core/Trend.swift */, D544264D0B17124E958D67ED /* build Design/ArtistView.swift */, D0F656AA74ACC24244228417 /* build Design/BoardView.swift */, 699EFBF7D8F0B3628E1C5193 /* build Design/CompareView.swift */, 7CC4C0B51BFBA1E5A5AD9C5F /* build Design/Directory.swift */, 5FEEAA1B1CC0293DEE7D78EC /* build Design/Pages.swift */, A3ADCCFBA3FF567FC6358C31 /* build Design/RankingList.swift */, 48B70C7C0779FB885C764926 /* build Design/SourcesView.swift */, FB5DC67D8A23FD8F5EE0C86A /* build Design/Style.swift */, 0B1A939DE715EB96A01CE58A /* build Design/TrendView.swift */, 97BEC8BCEE2992D4C7E45212 /* build Network/Cache.swift */, 946B7281F48CFE4E2557FD63 /* build Network/Endpoints.swift */, E8D4404C0061AE850315280B /* build Network/PublicHistory.swift */, 1C8FFA4EDFC3CFFC22429D6B /* build Network/PublicSongs.swift */, 8773589480E556818E35A3C8 /* build Network/Repository.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA9CC6C07964672142ABE238 /* VTuberUITests Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (EEB2E53A579344D21AA4CD0A /* build VTuberUITests.swift */, );
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3960EC4CA5FB5E5D8CDB2CC1 /* Host */ = {
+			isa = PBXTargetDependency;
+			target = 8BE4E774F31A27C5DF90EAE8 /* VTuber */;
+			targetProxy = E084BF7B62DEE4AD7029A054 /* Host proxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6847576F848CF0D99A7C095E /* VTuber Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.roy.vtuber; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; MARKETING_VERSION = 0.1.0; SWIFT_EMIT_LOC_STRINGS = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; INFOPLIST_KEY_CFBundleDisplayName = "VTuber Now & Music"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); };
+			name = Debug;
+		};
+		BE20E9A0288F17C1EF5D488C /* VTuber Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.roy.vtuber; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; MARKETING_VERSION = 0.1.0; SWIFT_EMIT_LOC_STRINGS = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; INFOPLIST_KEY_CFBundleDisplayName = "VTuber Now & Music"; INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); };
+			name = Release;
+		};
+		33E4C505944E1D1CFDC51144 /* VTuberUITests Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.roy.vtuber.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; MARKETING_VERSION = 0.1.0; SWIFT_EMIT_LOC_STRINGS = YES; TEST_TARGET_NAME = VTuber; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", ); };
+			name = Debug;
+		};
+		F4924FDE76ED240C10C23C3D /* VTuberUITests Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.roy.vtuber.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = "1,2"; MARKETING_VERSION = 0.1.0; SWIFT_EMIT_LOC_STRINGS = YES; TEST_TARGET_NAME = VTuber; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", ); };
+			name = Release;
+		};
+		40609A412964FFB79DAE9C3A /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; GCC_C_LANGUAGE_STANDARD = gnu17; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"; SWIFT_COMPILATION_MODE = singlefile; };
+			name = Debug;
+		};
+		24B7DFA423B1C8A2130AE03E /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_TESTABILITY = NO; GCC_C_LANGUAGE_STANDARD = gnu17; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ONLY_ACTIVE_ARCH = NO; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)"; SWIFT_COMPILATION_MODE = wholemodule; };
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5C16ABAF436A936D05A30902 /* Config for VTuber */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (6847576F848CF0D99A7C095E /* VTuber Debug */, BE20E9A0288F17C1EF5D488C /* VTuber Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4D4A356C17A80CE22B444618 /* Config for VTuberUITests */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (33E4C505944E1D1CFDC51144 /* VTuberUITests Debug */, F4924FDE76ED240C10C23C3D /* VTuberUITests Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		118C118479044538156E2A01 /* Config for Project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (40609A412964FFB79DAE9C3A /* Project Debug */, 24B7DFA423B1C8A2130AE03E /* Project Release */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = 31A8579177760BBB7D2D93AF /* VTuber project */;
+}

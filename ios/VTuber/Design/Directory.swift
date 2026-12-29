@@ -1,0 +1,233 @@
+import SwiftUI
+import Foundation
+
+struct SearchBox: View {
+    let placeholder: String
+    @Binding var text: String
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Palette(scheme).secondary)
+            TextField(placeholder, text: $text)
+                .font(.body)
+                .autocorrectionDisabled()
+                .accessibilityLabel(placeholder)
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(Palette(scheme).secondary)
+                        .frame(width: 40, height: 44).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel("清除搜索")
+            }
+        }
+        .padding(.leading, 15).padding(.trailing, 5)
+        .frame(minHeight: 44)
+        .background(Palette(scheme).track, in: Capsule())
+    }
+}
+
+struct Directory: View {
+    let tab: SectionTab
+    let archive: Archive
+    let following: Set<String>
+    @Binding var search: String
+    let insideScroll: Bool
+    let visit: (Artist, Metric) -> Void
+    let follow: (Artist) -> Void
+    @State private var localSearch = ""
+    @State private var artistPage = 0
+    @State private var songPage = 0
+    @State private var category = Category.all
+    @Environment(\.colorScheme) private var scheme
+    private var palette: Palette { Palette(scheme) }
+    private var term: String { tab == .search ? search : localSearch }
+    private var isMusic: Bool { tab == .music || tab == .search }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if tab != .following || !following.isEmpty {
+                SearchBox(placeholder: tab == .search ? "成员、艺人或作品" : "姓名或英文名",
+                          text: tab == .search ? $search : $localSearch)
+            }
+            if tab == .search {
+                CategoryPicker(category: $category)
+            }
+            results
+                .frame(maxWidth: .infinity)
+                .scrollIf(!insideScroll)
+                .id(String(artistPage) + ":" + String(songPage))
+        }
+        .onChange(of: term) { _, _ in artistPage = 0; songPage = 0 }
+        .onChange(of: category) { _, _ in songPage = 0 }
+    }
+
+    private var results: some View {
+        let people = Library.people.filter { (tab != .following || following.contains($0.id)) && $0.matches(term) }
+        let songs = tab == .search ? matches() : []
+        let displayed = tab == .search && (term.isEmpty || people.count > 5) ? Array(people.prefix(5)) : people
+        return LazyVStack(alignment: .leading, spacing: 5) {
+            if tab == .following && following.isEmpty {
+                EmptyNote(icon: "heart", title: "还没有关注的成员", detail: "在榜单里展开一位成员，轻点爱心。Now 和 Music 共用这份名单。")
+            } else if people.isEmpty && songs.isEmpty {
+                EmptyNote(icon: "magnifyingglass", title: "没有匹配的结果", detail: "试试英文名、日文名，或切换作品分类。")
+            } else {
+                if !displayed.isEmpty {
+                    if tab == .search {
+                        Text(term.isEmpty ? "艺人" : "匹配的艺人").font(.headline).padding(.vertical, 5)
+                    }
+                    ForEach(Pages.slice(displayed, page: artistPage)) { artist in
+                        ArtistRow(artist: artist, saved: following.contains(artist.id),
+                                  open: { visit(artist, isMusic ? .listeners : .views) },
+                                  save: { follow(artist) })
+                    }
+                }
+                PageLinks(page: artistPage, count: displayed.count, tint: palette.now) { artistPage = $0 }
+                if !songs.isEmpty {
+                    Text("作品").font(.headline).padding(.top, 12).padding(.bottom, 4)
+                    ForEach(Pages.slice(songs, page: songPage)) { match in
+                        SongRow(song: match.song, person: match.artist) {
+                            visit(match.artist, .originals)
+                        }
+                    }
+                    PageLinks(page: songPage, count: songs.count, tint: palette.music) { songPage = $0 }
+                }
+            }
+        }.padding(.bottom, 12)
+    }
+
+    private struct Match: Identifiable {
+        let artist: Artist
+        let song: Song
+        var id: String { song.id }
+    }
+
+    private func matches() -> [Match] {
+        let term = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var seen = Set<String>()
+        var found = [Match]()
+        for artist in Library.people {
+            let valid = artist.matches(term)
+            for song in archive.catalogues[artist.id] ?? [] where category.includes(song) {
+                if (valid || song.title.lowercased().contains(term)) && seen.insert(song.id).inserted {
+                    found.append(Match(artist: artist, song: song))
+                }
+            }
+        }
+        return found.sorted { ($0.song.day ?? 0) > ($1.song.day ?? 0) }
+    }
+}
+
+struct ArtistRow: View {
+    let artist: Artist
+    let saved: Bool
+    let open: () -> Void
+    let save: () -> Void
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let palette = Palette(scheme)
+        HStack(spacing: 4) {
+            Button(action: open) {
+                HStack(spacing: 10) {
+                    Portrait(artist: artist, size: 42)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(artist.name).font(.headline)
+                        Text(artist.alias).font(.subheadline).foregroundStyle(palette.secondary)
+                    }.lineLimit(1).minimumScaleFactor(0.72)
+                    Spacer(minLength: 1)
+                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(palette.secondary)
+                }
+                .padding(.vertical, 10).padding(.leading, 12)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(artist.name + "，查看主页")
+            IconButton(icon: saved ? "heart.fill" : "heart",
+                       title: (saved ? "取消关注" : "关注") + artist.name,
+                       color: saved ? palette.music : palette.secondary, perform: save)
+        }
+        .buttonStyle(.plain).padding(.trailing, 4).panel(palette.paper)
+    }
+}
+
+struct CategoryPicker: View {
+    @Binding var category: Category
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let values = Category.allCases
+        PillPicker(labels: values.map(\.rawValue), selected: values.firstIndex(of: category) ?? 0,
+                   tint: Palette(scheme).music) { category = values[$0] }
+    }
+}
+
+struct SongRow: View {
+    let song: Song
+    var person: Artist?
+    var visit: (() -> Void)?
+    @State private var details = false
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let palette = Palette(scheme)
+        VStack(alignment: .leading, spacing: 0) {
+            Button { details.toggle() } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: song.kind == .karaoke ? "mic.fill" : "music.note")
+                        .font(.title3).foregroundStyle(palette.music)
+                        .frame(width: 42, height: 42).panel(palette.music.opacity(0.09), radius: 12)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(song.title).font(.subheadline.weight(.semibold)).lineLimit(details ? nil : 2)
+                        Text([person?.name, song.kind.label, song.day.map(UTC.iso)]
+                            .compactMap { $0 }.joined(separator: " · "))
+                            .font(.caption).foregroundStyle(palette.secondary).lineLimit(2)
+                    }
+                    Spacer(minLength: 2)
+                    Image(systemName: details ? "chevron.up" : "chevron.down")
+                        .font(.caption.bold()).foregroundStyle(palette.secondary)
+                }.padding(12).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityHint("显示作品信息和官方链接")
+            if details {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let views = song.views {
+                        Text("视频播放数  " + Format.full(views))
+                            .font(.subheadline.weight(.medium)).monospacedDigit()
+                    }
+                    if let artist = person, let visit {
+                        Button(artist.name + " · 艺人主页", action: visit)
+                            .font(.subheadline.bold()).foregroundStyle(palette.music)
+                            .frame(minHeight: 44)
+                    }
+                    if let url = song.youtube {
+                        OfficialLink(title: "在 YouTube 打开", url: url, tint: palette.music)
+                    }
+                }
+                .padding(.horizontal, 12).padding(.bottom, 12)
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).panel(palette.paper)
+    }
+}
+
+struct OfficialLink: View {
+    let title: String
+    let url: URL
+    let tint: Color
+
+    var body: some View {
+        #if os(iOS)
+        Link(destination: url) {
+            HStack(spacing: 5) {
+                Text(title)
+                Image(systemName: "arrow.up.right")
+            }.font(.subheadline.bold()).frame(minHeight: 44).contentShape(Rectangle())
+        }.foregroundStyle(tint)
+        #else
+        // The private preview is sandboxed. Show the verified destination
+        // instead of displaying an inoperative playback or external-link button.
+        VStack(alignment: .leading, spacing: 4) {
+            Text("官方链接 · 预览中仅显示地址").font(.caption).foregroundStyle(.secondary)
+            Text(url.absoluteString).font(.caption).foregroundStyle(tint).textSelection(.enabled)
+        }
+        #endif
+    }
+}
