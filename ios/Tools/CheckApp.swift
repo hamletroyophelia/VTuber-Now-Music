@@ -38,6 +38,9 @@ struct CheckReport: View {
                     try await Task.sleep(nanoseconds: 22_000_000)
                 }
                 let data = try await Library.bootstrap()
+                let history = Checks.snapshot(data)
+                total += history.total
+                failures += history.failures
                 for i in Reference.historical.indices {
                     failures += try Parity.historical(i, data)
                     summary = "Public case \(i + 1) of \(Reference.historical.count) · \(failures.count) failures"

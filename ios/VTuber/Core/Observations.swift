@@ -191,7 +191,9 @@ struct Archive: Codable, Equatable {
             for (id, values) in other.table(field) { merge(values, id: id, metric: field) }
         }
         for (id, songs) in other.catalogues where !songs.isEmpty { catalogues[id] = songs }
-        checked.merge(other.checked) { max($0, $1) }
+        // Refreshes are serialized. The incoming successful check supersedes
+        // a clock that was set ahead. Unchecked metrics retain their own TTL.
+        checked.merge(other.checked) { _, incoming in incoming }
     }
 
     func isFresh(_ key: String, at time: TimeInterval, ttl: TimeInterval) -> Bool {

@@ -4,7 +4,8 @@ import Foundation
 #endif
 
 /// Shared by Swift Package tests and the isolated Cloud verification target.
-/// All literal records in this file are synthetic. No app target includes them.
+/// Response fixtures below are synthetic. The snapshot checks read the app's
+/// actual public archive. The application target never imports this file.
 enum Checks {
     static let a = Artist(id: "UCaaaaaaaaaaaaaaaaaaaaaa", name: "A", alias: "Test A", official: "a",
                           chart: "a", spotify: "aaaaaaaaaaaaaaaaaaaaaa", color: "123456", avatar: "")
@@ -139,6 +140,11 @@ enum Checks {
         data.checked["channel"] = 100
         t.check(!data.isFresh("channel", at: 99, ttl: 10), "future timestamp")
         t.check(data.isFresh("channel", at: 109, ttl: 10) && !data.isFresh("channel", at: 110, ttl: 10), "cache boundary")
+        var corrected = Archive()
+        corrected.checked["channel"] = 90
+        data.merge(corrected)
+        t.check(data.isFresh("channel", at: 91, ttl: 10) && !data.isFresh("channel", at: 100, ttl: 10),
+                "successful update repairs a future timestamp after a clock correction")
         t.check(Reading(9, monthly: 10).monthly == nil, "impossible report")
         t.check(artistJobs() == [.channel(b), .channel(a)], "priority order")
         return t
@@ -146,6 +152,35 @@ enum Checks {
 
     private static func artistJobs() -> [FetchJob] {
         FetchJob.jobs(for: nil, metric: .views, priority: [b.id], people: [a,b])
+    }
+
+    static func snapshot(_ data: Archive) -> Log {
+        var t = Log()
+        let people = Library.people
+        t.check(people.count == 76 && Set(people.map(\.id)).count == people.count, "channel identity")
+        t.check(data.count == 11_164 && data.checked.isEmpty, "public historical observations")
+        t.check(data.catalogues.values.reduce(0) { $0 + $1.count } == 503, "public works")
+        t.check(data.catalogues.values.allSatisfy { Set($0.map(\.id)).count == $0.count }, "unique works per artist")
+        for (metric, total, day, coverage) in [(Metric.subscribers, 2569, now, 56), (.views, 2569, now, 56),
+                                               (.listeners, 2920, now - 2, 73), (.followers, 2920, now - 2, 73),
+                                               (.originals, 186, now, 62)] {
+            let table = data.table(metric).values
+            t.check(table.reduce(0) { $0 + $1.count } == total && table.filter { $0[day] != nil }.count == coverage,
+                    "actual observation coverage for " + metric.rawValue)
+        }
+        let star = "UC5CwaMl1eIgY8h02uZw7u8A"
+        t.check(data.series(star, .listeners)[now-2]?.value == 1_018_525
+                && data.series(star, .followers)[now-2]?.value == 700_038, "dated Spotify values")
+        t.check(data.series(star, .originals)[now-2]?.value == 603_843_398
+                && data.series(star, .originals)[now-1] == nil
+                && data.series(star, .originals)[now]?.value == 604_556_198, "no interpolated original-song day")
+        t.check(data.series(star, .views)[now-4]?.value == 1_450_327_216
+                && data.series(star, .views)[now]?.value == 1_879_650_441, "keep the reported dip")
+        let gura = "UCoSrY_IQQVpmIRZ9Xf-y93g"
+        t.check(data.series(gura, .listeners)[now-2]?.value == 167_202 && data.series(gura, .originals).isEmpty,
+                "unavailable original songs do not mask listeners")
+        t.check(data.available(for: "UC8eitCE9Z6EwUCs-VUi1blg") == [.subscribers, .views], "channel only")
+        return t
     }
 
     static func sources() async throws -> Log {
@@ -240,7 +275,25 @@ enum Checks {
             throw SourceError.throttled
         }
         t.check(requests == [.videos(a.id), .spotify] && blocked.update.available(for: a.id).contains(.listeners), "one host limited")
+        t.check(blocked.message.contains("受限来源"), "explain rate limit to the user")
         t.check(FetchJob.audience.fresh(blocked.update, at: time + 86_399) && !FetchJob.audience.fresh(blocked.update, at: time + 86_400), "audience expiry")
+        for reason in [SourceError.throttled, .restricted] {
+            requests.removeAll()
+            let limited = await Refresh.execute(jobs: [.channel(a), .channel(b), .audience], cached: Archive(),
+                                                people: [a,b], now: { time }, progress: { _, _ in }) { endpoint in
+                requests.append(endpoint)
+                switch endpoint {
+                case .videos(let id) where id == a.id: return Data(onlyViews.utf8)
+                case .channel(let id) where id == a.id: throw reason
+                case .spotify: return Data(spotify.utf8)
+                default: throw SourceError.invalid
+                }
+            }
+            t.check(requests == [.videos(a.id), .channel(a.id), .spotify], "limited fallback stops this host")
+            t.check(limited.update.series(a.id, .views)[now]?.value == 2_345_678_987
+                    && limited.update.checked["subs." + a.id] == nil
+                    && limited.update.available(for: a.id).contains(.listeners), "keep available fields after limited fallback")
+        }
 
         let backup = """
         {"now_channel_days_v1":{"\(a.id)":[[\(now-1),123,null],[\(now),456,500,{"views":[500,-8]}],[\(now+1),900,10]]},

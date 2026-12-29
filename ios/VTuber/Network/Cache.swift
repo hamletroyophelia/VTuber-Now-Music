@@ -50,6 +50,7 @@ enum Refresh {
         var result = UpdateResult()
         var failed = 0, skipped = 0, completed = 0, partial = 0
         var unavailable = Set<String>()
+        var limited = false
         var failures = [String: Int]()
         for (index, job) in jobs.enumerated() {
             if Task.isCancelled { break }
@@ -64,7 +65,18 @@ enum Refresh {
             }
             if unavailable.contains(host) { failed += 1; continue }
             do {
-                let update = try await job.fetch(people: people, time: time, request: request)
+                // A channel job can return one verified series even if the
+                // overview request failed. Observe access limits at the request
+                // boundary so that a partial result never reopens the host.
+                let update = try await job.fetch(people: people, time: time) { endpoint in
+                    do {
+                        return try await request(endpoint)
+                    } catch let error as SourceError where error == .throttled || error == .restricted {
+                        unavailable.insert(host)
+                        limited = true
+                        throw error
+                    }
+                }
                 result.update.merge(update)
                 if job.keys.contains(where: { update.checked[$0] == nil }) { partial += 1 }
                 completed += 1
@@ -73,11 +85,7 @@ enum Refresh {
                 if Task.isCancelled || error is CancellationError { break }
                 failed += 1
                 failures[host, default: 0] += 1
-                if let error = error as? SourceError, error == .throttled || error == .restricted {
-                    unavailable.insert(host)
-                } else if failures[host, default: 0] >= 3 {
-                    unavailable.insert(host)
-                }
+                if failures[host, default: 0] >= 3 { unavailable.insert(host) }
             }
         }
         var parts = [String]()
@@ -85,6 +93,7 @@ enum Refresh {
         if completed > 0 { parts.append("更新 \(completed) 项") }
         if partial > 0 { parts.append("其中 \(partial) 项仅部分指标可用") }
         if skipped > 0 { parts.append("\(skipped) 项仍在缓存期") }
+        if limited { parts.append("已暂停本轮对受限来源的请求") }
         if failed > 0 { parts.append("\(failed) 项未能更新，已保留原记录") }
         result.message = parts.isEmpty ? "暂无可更新记录" : parts.joined(separator: " · ")
         return result
