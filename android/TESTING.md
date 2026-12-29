@@ -1,4 +1,84 @@
-# Android · 0.2.0-preview
+# Android · 0.3.0-preview
+
+<a id="preview-030"></a>
+## 从节目和音乐进入
+
+[使用说明](README.md#preview-030) · [设备画面](verification/0.3.0/README.md) · [来源和字段](core/data/README.md) · [复现步骤](#复现) · [上一版](#preview-020)
+
+### 实际节目与来源核对
+
+- 在云端主机读取 [hololive 日程](https://schedule.hololive.tv/lives/hololive)，同视频 ID 才从 [VSTATS](https://www.vstats.jp/) 补标题。一次独立联网测试解析出 130 个日程条目，41 条有可匹配的标题。该数量含往期记录，不能当作在播人数。日程之后会继续变化。
+- [Holo Clips](https://holo-clips.com/feed/) 两页共读到 20 个译制视频，其中 12 个有明确的单一原片。第一条的译制视频是 `yCXDwSNGUjU`，文章编号 `727135`，原直播是 `WzIIgU45u-M`。同一条剪辑的三个目标保持独立。
+- [官方音乐 RSS](https://hololive.hololivepro.com/en/music/feed/) 读到 5 条发行。[CHART LOG 新作](https://vtuber.lunaety.com/new/)匹配到 14 支 MV，[歌回页](https://vtuber.lunaety.com/singing/)匹配到 24 场歌回。新作卡片不会写入累计播放量。另用星街すいせい的完整分页确认 46 支原创 MV、73 支翻唱和 30 场歌回，原创累计 604,556,198 次。分别解析到 73 个频道的听众数据和该成员的 30 条频道观测。
+- 另以 2026-12-29 14:10 UTC 保留的公开响应跑离线回放。分区处理后 7 场采集时在播、16 场预告、17 场有标题的往期节目、20 条烤肉、5 条发行共 65 条与应用选录逐项一致。与 `ios/native-app` 逐字节核对 44 个别名、65 条内容及 503 条艺人作品。按视频合并后为 451 个作品，含 163 支原创 MV、157 支翻唱、114 场歌回与 17 支未明确分类的 MV。四人合作曲 `Y1OdONXfcjo` 在 MV 列表出现一次。
+
+### 核心和跨语言测试
+
+| 范围 | 结果 |
+|---|---|
+| Rust | 25 项数据处理、12 项节目与作品、23 项会话逻辑全部通过。覆盖预告时区、明确的在播标志、翻译来源、分区缓存有效期、搜索分页、关注、稍后看、选曲、返回和旧缓存升级。另有 2 项联网测试和 1 项按日期回放测试，单独运行 |
+| 原脚本行为 | 104 项对照通过。使用真实缓存和与应用隔离的固定输入分别核对两类排行榜与趋势。原 Scripting 测试 112 项通过 |
+| 时区和升级 | 在 `Asia/Tokyo`、`America/Los_Angeles` 和 `Pacific/Kiritimati` 下分别通过 60 项 Rust 测试和 104 项对照。较旧的艺人目录可补上这版新收录的作品，原统计和缓存时间不变。更新到完整新目录后以新目录为准 |
+
+### 构建和设备
+
+本次验证的[应用源码](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/7afa76da832da5cdb6d491d92bd95eec73f4f067)在 `android/content-home`。以下为 0.3.0-preview 的独立试用包，旧版发布页继续提供原版本。
+
+| 检查 | 实际结果 |
+|---|---|
+| Gradle | `assembleDebug`、`assembleDebugAndroidTest`、`testDebugUnitTest`、`lintDebug`、`assemblePreview` 成功。Android Lint 报告为 `No issues found.`。构建期间 SDK 工具提示元数据 XML 版本 4 高于其支持的 3 |
+| 主机测试 | 3 项 JNI、34 项 Compose 测试，37 项通过，0 项跳过。内容入口、烤肉的三个跳转目标、艺人作品、搜索无结果、窄屏、大字、迷你栏、无历史、离线和重试分别覆盖。测试任务现在将本机 Rust 动态库列为输入，Rust 改动也会触发重新测试 |
+| 安装包 | `dev.roy.vtuber`，版本号 4，最低 API 26，目标 API 35。R8 优化。独立编译的两份 Rust 库用 NDK r28c 的 `llvm-strip --strip-unneeded` 处理后，分别与 debug 和 preview 包内的 `libvtuber.so` 逐字节相同。APK 的声明文件与仓库内的声明一致 |
+| 签名 | `apksigner verify` 通过 v2。使用已有 Android Debug 证书，证书 SHA-256 为 `89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239`。与 0.2.0-preview 对比，包名、签名一致，版本代码 3 升至 4。未使用正式签名 |
+| 页对齐 | `zipalign -c -P 16 4` 通过。仅打包 `arm64-v8a` 和 `x86_64`。两种架构的 `libvtuber.so` 和 `libandroidx.graphics.path.so` 均按 16 KiB 对齐，14 个 ELF LOAD 段的对齐值均为 16,384 |
+
+```text
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  VTuber-Now-Music-0.3.0-preview.apk
+```
+
+### 从节目首页到作品详情
+
+在 Android 8.0（API 26，x86_64，480 × 960，240 dpi）的专用模拟器运行 [AppEntryTest](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/5597f3d73b9333f5b767b6ca6120fc6d714e97b5/android/app/src/androidTest/java/dev/roy/vtuber/AppEntryTest.kt)。使用可调试的应用包与测试 APK 运行 AndroidJUnitRunner。设备留有之前实采的公开历史缓存，包含 76 份频道资料。没有使用测试账号。
+
+| 操作 | 实测结果 |
+|---|---|
+| 停止进程后单独检查入口 | 1 项通过，耗时 322.433 秒。第一次点击前 Now 首页已选中，有节目列表，未显示排行列表 |
+| 同一进程跑完整套件 | 5 项全部通过，耗时 1,464.667 秒。包括 Activity 重建、跨页导航、分类和历史、节目收藏与官方链接、艺人对比及日期选择 |
+| 烤肉与稍后看 | 从第一条烤肉打开节目页，捕获与所点视频 ID 匹配的 YouTube 地址和字幕组文章地址。在「关注 → 稍后看」找到同一个 ID |
+| 歌回与迷你栏 | 选择整场歌回，展开并收起播放选项，清除选曲，再回到原先的烤肉分类 |
+| 音乐平台 | 从艺人作品切换到下一首。两个官方入口发出的 HTTPS `ACTION_VIEW` 分别指向 YouTube 和 YouTube Music，参数都是被选中的视频 ID。测试在系统启动外部应用前截获 Intent |
+
+单项冷启动重复了完整套件中的一个流程。以上为软件模拟器执行测试的总用时。首次合跑有两处失败。前一项测试会留下进程内的 Rust 导航状态，另一项在「回到最新」异步完成前就读取了上一期的日期。测试现已区分冷启动和已有会话，并在历史提示退出、下一期不可用后检查当前日期是否被日历选中。修正前后应用的 debug 和 preview APK 哈希均未改变。原始失败和最终状态都列在[输出摘要](verification/0.3.0/CheckOutput.txt)中。
+
+设备请求公开站点时出现连接失败。节目页面使用有采集时间的公开选录，历史与头像来自此前采集的公开缓存。联网解析与设备 UI 分开验证。本次未确认设备上的实时刷新、外部平台实际播放、会员或地区限定内容。测试没有更改 TLS 校验。
+
+### 试用包覆盖安装
+
+以下结果来自上面这份 0.3.0-preview APK。每次用系统启动器的 MAIN 和 LAUNCHER 入口打开，用 `pm path` 取出安装后的 `base.apk`。每个包与交付文件逐字节相同。覆盖安装前后的应用用户 ID 与首次安装时间相同。APK 中的应用未开启调试，设备自动化测试使用的 debug APK 另列于上节。
+
+| 专用模拟器 | 操作与观察 |
+|---|---|
+| Android 8.0 · API 26 · 4 KB | x86_64，320 dp 窄屏。将同版本的测试包覆盖为试用包。启动后打开烤肉和出处页、稍后看、歌回、迷你栏和官方入口。停止进程再启动，确认上次选中的歌回留在最近选择 |
+| Android 9 · API 28 · 4 KB | x86_64，384 dp。先从设备回读 0.2.0-preview，确认与当时的交付文件字节相同。使用 `adb install -r` 更新，版本代码由 3 升至 4，启动后直接显示节目内容 |
+
+[模拟器输出节选和校验值](verification/0.3.0/CheckOutput.txt)包含旧版和新版的回读、主机校验、单项和整套设备测试。安装可在保留原测试版本的专用模拟器上复现。以下命令适用于 x86_64 设备，在 APK 所在目录执行。
+
+```sh
+apk=VTuber-Now-Music-0.3.0-preview.apk
+sha256sum -c "$apk.sha256"
+adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|versionName=|firstInstallTime='
+adb install -r --abi x86_64 "$apk"
+adb shell am start -W -S -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n dev.roy.vtuber/.MainActivity
+adb shell dumpsys package dev.roy.vtuber | grep -E 'userId=|versionName=|firstInstallTime='
+p=$(adb shell pm path dev.roy.vtuber | tr -d '\r' | sed -n 's/^package://p')
+d=$(mktemp -d)
+adb pull "$p" "$d/base.apk"
+cmp "$d/base.apk" "$apk"
+```
+
+云端没有 KVM。在 Android 9 的默认软件模拟器上，系统服务启动期间出现 Watchdog 超时。没有清空用户数据或替换系统镜像。使用 Android SDK 自带 QEMU 的 `-icount shift=2,align=off,sleep=on` 选项后系统正常启动。此时虚拟时钟会慢于墙上时间，记录中的启动耗时仅作日志使用。Android 8.0 使用普通软件模拟时钟。设备日程显示当地时间，所用模拟器使用 UTC。网络恢复、图片加载、各地区平台可用性以及启动用时仍需在真机上验证。
+
+## Android · 0.2.0-preview
 
 <a id="preview-020"></a>
 ## 关注筛选、按日回看和同日对比
@@ -225,6 +305,9 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked --all-targets
 cargo test --locked --test public -- --ignored --nocapture
+cargo test --locked --test program_sources fetch_nine_sources -- --ignored --nocapture
+# 若本机留有对应时点的公开响应，文件名见 core/tests/program_sources.rs
+GUIDE_SOURCES=/path/to/2026-12-29-responses cargo test --locked --test program_sources replay_nine_sources -- --ignored --nocapture
 cd ../..
 tsdir="$(mktemp -d)"
 npm install --prefix "$tsdir" typescript@5.9.3
@@ -247,6 +330,14 @@ cd android
 serial=emulator-5554
 adb -s "$serial" install -r app/build/outputs/apk/debug/app-debug.apk
 adb -s "$serial" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+# 独立冷启动。首次断言前不触碰底栏，检查 Now 首页及烤肉、收藏和迷你栏
+adb -s "$serial" shell am force-stop dev.roy.vtuber
+adb -s "$serial" shell am instrument -w -r -e coldEntry true \
+  -e class 'dev.roy.vtuber.AppEntryTest#contentHomeAndOfficialHandoff' \
+  dev.roy.vtuber.test/androidx.test.runner.AndroidJUnitRunner
+
+# 默认全套用例允许跨 Activity 保留 Rust 会话
 adb -s "$serial" shell am instrument -w dev.roy.vtuber.test/androidx.test.runner.AndroidJUnitRunner
 
 # 可选，在允许访问公开站点的主机采集测试缓存

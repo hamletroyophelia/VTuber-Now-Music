@@ -65,3 +65,17 @@
 - [cargo-ndk](https://github.com/bbqsrc/cargo-ndk/tree/8cffdefbc9fc29b15ef50390b73258032b26734b)（Apache 2.0，10-17）展示了按 ABI 输出 jniLibs 的流程。本仓库的[构建脚本](tools/build-rust.sh)直接调用 NDK Clang、Cargo 及锁定的依赖。[NDK 外部构建](https://developer.android.com/ndk/guides/other_build_systems) · [16 KB 页面](https://developer.android.com/guide/practices/page-sizes) · [验签](https://developer.android.com/tools/apksigner)
 - [YouTube 最低功能要求](https://developers.google.com/youtube/terms/required-minimum-functionality)与[官方播放控件文档](https://developer.android.com/media/media3/ui/compose)用于检查边界。应用不嵌播放器，不获取媒体文件，不猜测外部播放状态。
 - 本应用直接和间接使用的软件许可见[离线 notices](app/src/main/assets/third-party.txt)。iOS 参考项目继续保留在[原第三方说明](../THIRD_PARTY_NOTICES.md)。
+
+## 0.3.0 的节目与音乐入口
+
+本次再按前述产品和组件核对从首页到观看的路径。具体修改在 [Discovery.kt](app/src/main/java/dev/roy/vtuber/Discovery.kt)、[ArtistPage.kt](app/src/main/java/dev/roy/vtuber/ArtistPage.kt) 和 [Rust 节目单](core/src/guide.rs)。未增加第三方 UI 库。
+
+| 用户要找的内容 | 参考交互 | 本项目实现 |
+|---|---|---|
+| 看谁在播，找切片 | YouTube Android 的分类入口、单列视频卡片和时间信息 | Now 按官方直播标记展示有日期的节目，用 Material 3 Surface、可横向滚动的分类和 LazyColumn。烤肉卡片优先显示译者，详情保留来源和多人署名 |
+| 找翻唱或整场歌会 | Apple Music Android 的发现页、作品与艺人入口 | Music 首页区分 MV、歌回、原创、翻唱及发行。艺人的节目与歌曲使用独立分页和筛选，趋势单独进入。设备允许加载时展示原平台公开缩略图 |
+| 从作品回到艺人，保留选曲 | YouTube Music Android 的播放条和展开层 | ModalBottomSheet 提供作品、收藏和艺人入口，MiniPlayer 在切换标签后保留选曲。系统 ACTION_VIEW 把地址交给官方客户端。入口不显示虚构的播放进度 |
+| 横屏与小屏 | Google Reply 的尺寸适配和 Now in Android 的内容筛选 | 700 dp 起切换侧栏，小屏按需滚动分类。界面保留动态色和深色主题，控件目标至少 48 dp。大字号标题和导航分别测量 |
+| 回看近期动态 | 上述榜单与图表研究 | 点排行后才进入榜期回放和个人趋势。节目与音乐流独立更新，缺少统计记录的艺人仍可出现 |
+
+[YouTube 最低功能要求](https://developers.google.com/youtube/terms/required-minimum-functionality)适用于播放器集成。本版只提供外部链接，未使用 WebView、IFrame、音频抽取、后台播放或自建播放服务。用于核对公开页面的标识不会触发媒体请求。

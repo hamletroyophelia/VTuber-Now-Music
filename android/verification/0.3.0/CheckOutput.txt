@@ -1,0 +1,366 @@
+VTuber Now & Music · 0.3.0-preview
+UTC. Selected command output, test summaries and hashes. Guest timestamps use UTC and may lag wall time on software emulators. Debug and Preview use the same application ID.
+Shipping code at 7afa76da832da5cdb6d491d92bd95eec73f4f067
+
+Host · Rust · guide, recordings and public sources
+test calendar_skips_empty_months_and_separates_actuals_from_carried_rows ... ok
+test audience_matches_by_id_and_retains_zero_and_missing_as_distinct ... ok
+test adequate_or_empty_latest_day_needs_no_coverage_shortcut ... ok
+test compare_dates_are_an_inner_join_not_two_independent_axes ... ok
+test chart_duplicate_video_and_ambiguous_credits ... ok
+test compare_handles_constant_totals_large_counts_and_ties ... ok
+test coverage_suggests_the_newest_best_date_without_counting_pending_mv_totals ... ok
+test classify_music_without_guessing_unassigned_tracks ... ok
+test gap_geometry_and_negative_delta_have_real_dates ... ok
+test directory_match_is_unique_across_normalized_aliases ... ok
+test daily_keeps_verified_report_distinct_from_newer_snapshot ... ok
+test live_schedule_uses_offsets_and_hides_past_upcoming_items ... ok
+test no_growth_without_an_exact_baseline ... ok
+test paginated_repeated_page_is_incomplete ... ok
+test pagination_counts_raw_rows_with_an_inexact_total ... ok
+test observation_dates_are_canonical_utc_and_bounded ... ok
+test reject_misrouted_and_unavailable_performances ... ok
+test search_handles_width_and_punctuation ... ok
+test source_whitelist_and_retry_rules ... ok
+test staggered_originals_do_not_forge_a_daily_snapshot ... ok
+test stream_timezones_and_duration_lower_bound ... ok
+test timestamp_must_fit_the_android_wire_format ... ok
+test roster_links_are_unique_and_valid ... ok
+test reject_wrong_channel_bad_totals_and_misaligned_dates ... ok
+test chart_pagination_cross_checks_identity_and_refuses_partial_sums ... ok
+test expired_or_refused_sources_keep_programs_and_age_without_chart_jobs ... ok
+test migration_repairs_titles_by_exact_id_without_losing_history ... ok
+test live_card_opens_artist_shows_and_keeps_the_return_path ... ok
+test public_guide_has_same_entries_and_collaborations_as_swift ... ok
+test fresh_discoveries_are_unseen_tracks_not_profile_observations ... ok
+test schedule_time_title_and_explicit_live_marker ... ok
+test release_metadata_allowlist_and_cache_round_trip ... ok
+test translated_video_is_not_its_source ... ok
+test singing_cards_require_matching_canonical_video_and_artist ... ok
+test programme_indexes_follow_new_metadata_and_resolve_each_tab_independently ... ok
+test real_home_follows_bookmarks_queue_and_chart_are_independent ... ok
+test upgrade_keeps_cached_credits_and_adds_missing_picks_until_refresh ... ok
+test cache_expiry_excludes_future_and_uninitialized_times ... ok
+test app_initial_offline_retry_cancel_and_rate_limit ... ok
+test cached_rows_remain_readable_after_refresh_fails ... ok
+test audience_redirect_preserves_cached_date_and_paired_values ... ok
+test comparison_picker_search_uses_cached_matches_and_keeps_board_query_private ... ok
+test comparison_respects_replay_anchor_and_cannot_fill_in_a_missing_artist ... ok
+test categories_three_per_page_and_precise_start_survive_restart ... ok
+test filters_keep_independent_metric_period_and_selection ... ok
+test corrupt_file_does_not_disable_other_metrics ... ok
+test following_is_a_view_on_the_whole_rank_and_is_independent_per_tab ... ok
+test calendar_browses_only_observed_months_and_seeks_by_date ... ok
+test late_network_completion_cannot_replace_a_new_view ... ok
+test incomplete_activity_never_overwrites_complete_activity ... ok
+test musicdex_short_overlapping_pages_deduplicate_without_losing_offsets ... ok
+test organizations_are_isolated_and_never_persist_credentials ... ok
+test persisted_history_survives_shorter_upstream_windows_and_bad_refreshes ... ok
+test playback_seek_and_trend_follow_board_anchor ... ok
+test relative_mode_never_replaces_a_single_observation_with_zero ... ok
+test sparse_day_shortcut_keeps_follows_and_search_and_has_a_round_trip ... ok
+test stale_live_flags_and_passed_start_times_disappear ... ok
+test shared_cursor_and_cross_tab_drilldown_reach_the_exact_baseline_day ... ok
+test verified_chart_index_survives_roster_updates_in_other_organizations ... ok
+test two_channel_refreshes_run_once_each_and_do_not_leak_into_song_requests ... ok
+Mv matched 14 cards
+Karaoke matched 24 cards
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test replay_nine_sources ... ok
+
+Separate requests to the public services
+test fetch_nine_sources ... Live: 130 items, 41 titles, 0 verified source links
+Clip: 20 items, 20 titles, 12 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 14 items, 14 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 38.37s
+test verify_live_sources ... Subs 30 observations Some((2026-12-28, Sample(2940000, Some((2940000, 10000)))))
+Views 30 observations Some((2026-12-28, Sample(1879650441, Some((1879650441, 31980297)))))
+73 artist listener series. Latest Some((2026-12-27, Sample(1018525, None)))
+36 visible schedule events
+19 official releases
+219 chart directory entries, verified artist alias
+46 original MVs, Some(604556198) combined views
+Original: 46
+Cover: 73
+Karaoke: 30
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.80s
+
+Host · offline Rust / TypeScript parity
+Asia/Tokyo
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+America/Los_Angeles
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+Pacific/Kiritimati
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+Host · Android debug JVM
+dev.roy.vtuber.BridgeTest tests=3 skipped=0 errors=0 failures=0
+  localTimeKeepsTheCorrectDay
+  rustSessionAndWireFormat
+  numbersAndLinks
+dev.roy.vtuber.ComposeTest tests=34 skipped=0 errors=0 failures=0
+  missingPeerDatesNeverPresentTheSoloSeriesAsAComparison
+  comparisonPickerHasLocalSearchAndDayCounts
+  calendarSelectsARealDayAndLabelsCarryovers
+  narrowComparisonHasBothValuesScrubbingAndBoardAction
+  tabsAndCategoryActions
+  narrowMusicBoardFitsTitlePeriodAndDate
+  offlineKeepsCachedBoardActionable
+  followingAndSpotlightKeepGlobalRank
+  spotlightKeepsDateMetricAndRankIntactAtDoubleType
+  rankAccessibilityAndActions
+  sparseCoverageNamesTheDateAndReturnsToLatest
+  accessibleClipAndNoResultLayout
+  narrowTrackMovesDateAndViewCountAsWholeFields
+  doubleTypeKeepsComparisonCountAndMetricIntact
+  missingHistoryShowsNoInventedNumbers
+  artistProgramsLeadToDetailAndOtherCatalogues
+  weeklyMissingHistoryNeverAdvertisesAMonthlyReport
+  contentEntryAndCategoryActions
+  clipInformationPreservesTheThreeDestinations
+  largeFiltersKeepCoverageAndBothMenusReadable
+  growthAndMetricButtons
+  loadingCancelAndOfflineRetry
+  musicPrioritizesOriginalVideosAndUsesTheMusicProvider
+  firstFollowIsVisibleWithoutScrolling
+  plotOffersKeyboardAndTouchAlternatives
+  externalPlaybackStartsAnOfficialViewIntentOnly
+  musicDiscoveryKeepsTitleFiltersAndRefreshAtLargeText
+  emptyFollowingOffersLibraryAndSearchRecovery
+  outOfScopeUrlsDoNotLeaveTheApp
+  narrowArtistAndAliasStayTogetherBesideComparison
+  narrowBoardWithLargeTypeKeepsDateAndPlaybackUsable
+  wideDarkNavigationAndSearch
+  sharedArtistTransitionKeepsTheRightChannel
+  scrollingPastProfileKeepsArtistContextAndOffersReturn
+Lint: No issues found.
+
+Debug, test and Preview APK hashes
+6f4b166364263072d578e0f2ef5f96c7abb2b8e352d53f4120e6db52b0f93873  app-debug.apk
+d6fc14aff34a0f7947cd16d5d96fd71dd81be83dabd82fb08b9abf77166f31a2  app-debug-androidTest.apk
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  VTuber-Now-Music-0.3.0-preview.apk
+
+Verification of the actual Preview APK used in this session
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+package: name='dev.roy.vtuber' versionCode='4' versionName='0.3.0-preview' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+native-code: 'arm64-v8a' 'x86_64'
+lib/arm64-v8a/libandroidx.graphics.path.so offset 1359872 ELF LOAD [16384, 16384, 16384]
+lib/arm64-v8a/libvtuber.so offset 1376256 ELF LOAD [16384, 16384, 16384, 16384]
+lib/x86_64/libandroidx.graphics.path.so offset 7307264 ELF LOAD [16384, 16384, 16384]
+lib/x86_64/libvtuber.so offset 7323648 ELF LOAD [16384, 16384, 16384, 16384]
+
+Device · Android 8 (API 26) · AndroidJUnitRunner on debug, no external media launched
+Status 1 = started, 0 = passed, -2 = assertion failure.
+
+Original combined suite, before fixing the warm-start and calendar checks
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS_CODE: -2
+Time: 2,223.17
+1) contentHomeAndOfficialHandoff(dev.roy.vtuber.AppEntryTest)
+2) followFilterAndCompareTwoArtists(dev.roy.vtuber.AppEntryTest)
+Tests run: 5,  Failures: 2
+
+Independent cold-entry check
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 322.433
+OK (1 test)
+
+Combined suite with a public history cache
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 1,464.667
+OK (5 tests)
+
+Android 9 · observed text and accessibility labels in the Preview APK
+PASS no first-place entry on the program or music home page
+app28-home: 首页 / 采集时在播 / ときのそら / 夜にまったり / 中文烤肉
+app28-live: 直播 / 采集时在播 / ときのそら
+app28-next: 预告 / THEY SAID FREE GACHA
+app28-clips: 烤肉 / 宵夜烤肉鋪 / 索菲婭
+app28-archives: 往期节目 / ヨット
+app28-music: 精选 / めにしゅき / 歌回现场
+app28-mv: MV / めにしゅき
+app28-original: 原创 MV / ロマンティカ
+app28-cover: 翻唱 MV / 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+app28-karaoke: 歌回 / 寝かしつけ
+app28-release: 发行 / Burning hope / IRyS
+app28-song: 选作当前曲目 / 寝かしつけ / 桃鈴ねね / 收藏到稍后看
+app28-mini: 歌回 / 寝かしつけ / 关闭所选曲目
+app28-artist-shows: 星街すいせい / 往期节目 / 今年最後の配信
+app28-artist-songs: 星街すいせい / 歌曲 / だって僕は / 第 1 / 16 页
+app28-artist-options: だって僕は / 在 YouTube 播放 / 在 YouTube Music 打开 / 收起到下方
+app28-artist-mini: だって僕は / 关闭所选曲目
+app28-now-mini: 往期 / だって僕は / 关闭所选曲目
+app28-nboard: 最新仅 1 人有记录 / 查看 12.23 · 76 人
+app28-nfull: 2026.12.23 / 入榜 76 / 76 / 回到最新
+app28-nviewsfull: 2026.12.23 / 第2名，星街すいせい，视频播放1,875,872,680
+app28-ntrend: 星街すいせい / 视频播放 · 28 条记录 / 1,875,872,680 / 2026-12-23
+app28-mboard: 2026.12.24 / 第1名，星街すいせい，每月听众976,173，已关注
+app28-mtrend: 星街すいせい / 每月听众 · 11 条记录 / 976,173 / 2026-12-24
+
+app26 · installation readback
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 480x960
+Physical density: 240
+Tue Dec 29 17:15:50 UTC 2026
+before
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0
+firstInstallTime=2026-12-26 04:46:18
+lastUpdateTime=2026-12-29 15:43:08
+after
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+firstInstallTime=2026-12-26 04:46:18
+lastUpdateTime=2026-12-29 17:16:33
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+TotalTime: 7151
+PASS app26 x86_64
+PASS userId, firstInstallTime unchanged, installed package is not debuggable
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+
+app28 · installation readback
+sdk_phone_x86_64-userdebug 9 PSR1.180720.012 4923214 test-keys
+x86_64,x86
+0
+28
+KernelPageSize:        4 kB
+Physical size: 720x1560
+Physical density: 300
+Tue Dec 29 18:58:37 UTC 2026
+before
+primaryCpuAbi=x86_64
+versionCode=3 minSdk=26 targetSdk=35
+versionName=0.2.0-preview
+firstInstallTime=2026-12-27 04:20:32
+lastUpdateTime=2026-12-27 04:31:15
+after
+primaryCpuAbi=x86_64
+versionCode=4 minSdk=26 targetSdk=35
+versionName=0.3.0-preview
+firstInstallTime=2026-12-27 04:20:32
+lastUpdateTime=2026-12-29 18:58:55
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+TotalTime: 1587
+PASS app28 x86_64
+PASS userId, firstInstallTime unchanged, installed package is not debuggable
+6120856187812acb6024c355cf5bd1fe0f18516d7780fcac777c682962405acf  0.2.0-preview/base.apk
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  base.apk
+
+Unmodified emulator screenshots · SHA-256
+f1aacad4f57d6695f5c0d6c76faf37ce04cecdb7a9b824864f67a6ec694d782a  app26-attribution.png
+0ff969ccfa41184ae02d88a705a49e02c31cbf96528d59b69dc924ee9baf1155  app26-clip-detail.png
+e0797031fb3974fe21ea3874c045e0eb6f8983262d4d1fa7523322ab0aafc6eb  app26-clips.png
+850b9d2de95cd58718924a11ef894309bb94db8f2dd60c9afc6dadd09d6d4397  app26-history.png
+392c9f52d3a2ce99ee28476fcaf65d934075eee4c7655c4b571aa43deed20695  app26-home.png
+a6a290c201a7c356fc0216c2a8f9d8fee90c308f76e596523b5ec82e2e74e3a5  app26-karaoke.png
+818666702266649b9fa580922f1d56d23a1163ad125896fa0b59445370f2a1de  app26-mini.png
+cde65c2329baef9d473e9c1d59ab0eccc0ab357b73b4d8c34c2a8e3c75502e80  app26-music.png
+e3948e7e03d3bb6818375cfd3445da79bd2aceede4a3b238161d24bcc7cc0831  app26-now-mini.png
+21bec51278bb9c205cfde0acc7daadd06e019fa3fa905a175b4ce745911d94d2  app26-options.png
+fb19e645eef4f21874d736d81e0797860fcd970494be040cc473e88b638e1d83  app26-saved.png
+f02c76449623c102f77988db4951f2e48c6b3f34175dcd6fbae210be24ef6699  app26-song.png
+4e9a9cc35b48e380b79f61a487b77df8a92310ca60f644ece8fe3b33cc42e575  app28-archives.png
+475ec5578c47d7500c19ab9348ef0aca9c568a143518b663e954a68709948cb5  app28-artist-mini.png
+de93eaf0dc95e98afd4b3590582f3ee50d1438f0acf285c406726a4b0f28f872  app28-artist-options.png
+ef984b168cde61e42c3fef0625b4defc6214c097b59a2ceaaa1be10e1e0c3b22  app28-artist-shows.png
+d6cc9d3e09f5c5921f2030e1ceb158d63b28f4198caa82d16b7add314bc44249  app28-artist-songs.png
+f954e806e760733e95289f5db969fb068ba1ead78626ffb7a2b14944428e1cc2  app28-clips.png
+00354149f7626dc85029d7b393bf1903bbbfb0020d8a82ddf873f6e6975d5a27  app28-cover.png
+20e98036c7ec20dc784f686ea37617138079a636292f91cdbe08fe8999c06d70  app28-home.png
+30df2d6d36df160c6e99826fa932e538485633f1a6df0c1f3d5c0a60bdc46b39  app28-karaoke.png
+eff567bc42ee4d2450c55b11d7d7054b8b62077f39135f44afae02eef0b4b01a  app28-live.png
+ac0f778512fbc2137ec0fb1215dc6832f065fddf93d8579e8f9fbd3e60ab8c3c  app28-mboard.png
+c0b9bf6d02e6f608f9c0e82906ed0dad92cffaeb2b1c2dac6e344511a304a259  app28-mini.png
+19d61d657828fb6431a109c09d5d5dfef652ba1bf253c9680eff20765389db09  app28-mtrend.png
+ab5c4b6bef00f958c784b9798ab397883aca062a577c3b0faa3c6f10dfae9b8b  app28-music.png
+c45b1138529969d0cdb9208722a6bb601791ac643b52da79283d63b6748031e9  app28-mv.png
+ac5b45466c8a4898ece73a30c74d7f96512d09069ef09ad48d202af4fccc3abd  app28-nboard.png
+f0ab27f7be50771f007e26d4d94b9132f7058f7ce95da0dc332dc3b5d4331164  app28-next.png
+62a425aff6d29320ca960136f65a5416f745bb09b38e0f999e929ca8abed89ce  app28-nfull.png
+04d5362ac69c4832e879511a7c57eaabc974370de55264d8c4d70c4f8565c381  app28-now-mini.png
+93e074fd0973e924654428de980403e234a65386b2186bf8796ce1eb87c35988  app28-ntrend.png
+ff63e958f5aff7c9d4fc56317d7b496436f43d1e3c54e9f18947cb8a53e85e27  app28-nviewsfull.png
+62d71e549366cdee31d60b11ecbf6131323f68eb232d7095828eeaf963720b97  app28-original.png
+52fc6b73e829ba4287ec9857fb6eed692ec203f0b7dcb020cdc9e13265b34fb5  app28-release.png
+7a54abd1d34ea23a3f0b0dab970ec1e75553be64b430fca2d0829b910ac4be14  app28-song.png
