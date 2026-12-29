@@ -69,16 +69,24 @@ struct DiscoverView: View {
         return LazyVStack(alignment: .leading, spacing: 6) {
             if let lead {
                 ProgramCard(item: lead, featured: true) { app.open(.program(lead)) }
+                #if os(iOS)
                 ForEach(Array(sections.dropFirst())) { section in
-                    #if os(iOS)
                     shelf(section, excluding: lead.id)
-                    #else
-                    let index = sections.firstIndex(of: section) ?? 1
-                    PreviewSection(title: section.section, height: 130, delay: UInt64(index * 540)) {
-                        shelf(section, excluding: lead.id)
-                    }
-                    #endif
                 }
+                #else
+                // The lead needs to respond even while the rest of the guide
+                // is still being laid out by the single web worker.
+                PreviewSection(title: "正在载入节目…", height: 100, delay: 480) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(sections.dropFirst())) { section in
+                            let index = sections.firstIndex(of: section) ?? 1
+                            PreviewSection(title: section.section, height: 130, delay: UInt64(index * 640 - 350)) {
+                                shelf(section, excluding: lead.id)
+                            }
+                        }
+                    }
+                }
+                #endif
             } else {
                 EmptyNote(icon: "calendar", title: "暂无内容", detail: "请稍后再试。")
             }
@@ -99,7 +107,19 @@ struct DiscoverView: View {
                     }.padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("查看全部" + section.section)
                 ForEach(slice) { item in
+                    #if os(iOS)
                     ProgramCard(item: item) { app.open(.program(item)) }
+                    #else
+                    // Allow the first clip or song to accept taps before
+                    // rendering the second card on the same preview worker.
+                    if item.id == slice.first?.id {
+                        ProgramCard(item: item) { app.open(.program(item)) }
+                    } else {
+                        PreviewSection(title: "正在载入节目…", height: 86, delay: 340) {
+                            ProgramCard(item: item) { app.open(.program(item)) }
+                        }
+                    }
+                    #endif
                 }
             }
         }

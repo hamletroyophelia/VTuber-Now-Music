@@ -6,6 +6,7 @@ struct BoardControls: View {
     var stacked: Bool
     let onlyCalendar: Bool
     @State private var browsing = false
+    @State private var datePage = 0
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
     private var filter: Filter { state.filter }
@@ -65,6 +66,11 @@ struct BoardControls: View {
             arrow(-1)
             Button {
                 state.pause()
+                if !browsing && Pages.last(state.board.dates.count) > 0 {
+                    let count = state.board.dates.count
+                    let offset = state.date.flatMap { state.board.dates.lastIndex(of: $0) } ?? (count - 1)
+                    datePage = (count - 1 - offset) / Pages.size
+                }
                 browsing.toggle()
             } label: {
                 HStack(spacing: 4) {
@@ -92,11 +98,34 @@ struct BoardControls: View {
         })
     }
 
+    private func pageDates(_ offset: Int, from page: Int, last: Int) -> some View {
+        let next = page + offset
+        return Button {
+            datePage = next
+        } label: {
+            Image(systemName: offset < 0 ? "chevron.left" : "chevron.right")
+                .font(.footnote.bold())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(next < 0 || next > last)
+        .accessibilityLabel(offset < 0 ? "较近日期" : "更早日期")
+        .accessibilityValue("第 \(page + 1) 页，共 \(last + 1) 页")
+    }
+
     private var timeline: some View {
-        HStack(spacing: 5) {
+        // The WebAssembly renderer instantiates every LazyHStack child at
+        // once. Reuse the preview's short pages. iOS keeps its full strip.
+        let dates = state.board.dates.reversed()
+        let last = Pages.last(dates.count)
+        let page = min(datePage, last)
+        let visible = dates.dropFirst(page * Pages.size).prefix(min(dates.count, Pages.size))
+        return HStack(spacing: 5) {
+            if last > 0 { pageDates(-1, from: page, last: last) }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 5) {
-                    ForEach(state.board.dates.reversed(), id: \.self) { day in
+                    ForEach(visible, id: \.self) { day in
                         let active = state.date == day
                         let label = UTC.iso(day)
                         Button {
@@ -114,7 +143,8 @@ struct BoardControls: View {
                         .accessibilityAddTraits(active ? .isSelected : [])
                     }
                 }
-            }.frame(height: 44)
+            }.frame(height: 44).id(page)
+            if last > 0 { pageDates(1, from: page, last: last) }
             Button("最新") {
                 state.seek(state.board.dates.last)
                 browsing = false

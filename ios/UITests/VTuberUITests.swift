@@ -51,6 +51,13 @@ final class VTuberUITests: XCTestCase {
         let mini = button(startingWith: "打开已选作品")
         XCTAssertTrue(mini.waitForExistence(timeout: 5))
         XCTAssertTrue(mini.label.contains("寝かしつけ"))
+        let work = mini.label
+        app.buttons["打开Music排行"].tap()
+        XCTAssertTrue(app.buttons["每月听众"].waitForExistence(timeout: 8))
+        XCTAssertEqual(mini.label, work)
+        app.buttons["返回内容"].tap()
+        XCTAssertTrue(app.buttons["歌回"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["歌回"].isSelected)
         app.buttons["Now"].tap()
         mini.tap()
         XCTAssertTrue(app.buttons["收至迷你栏"].waitForExistence(timeout: 5))
@@ -76,6 +83,7 @@ final class VTuberUITests: XCTestCase {
 
     func testNowReplayAndProfile() {
         app.buttons["打开Now排行"].tap()
+        XCTAssertTrue(app.buttons["回放排行榜"].waitForExistence(timeout: 8))
         app.buttons["回放排行榜"].tap()
         XCTAssertTrue(app.buttons["暂停回放"].waitForExistence(timeout: 4))
         app.buttons["暂停回放"].tap()
@@ -112,6 +120,7 @@ final class VTuberUITests: XCTestCase {
     func testBrowsingDoesNotMoveTheOtherTab() throws {
         app.buttons["打开Now排行"].tap()
         let date = app.buttons["选择日期"]
+        XCTAssertTrue(date.waitForExistence(timeout: 8))
         let initial = try XCTUnwrap(date.value as? String)
         app.buttons["上一期"].tap()
         let previous = try XCTUnwrap(date.value as? String)
@@ -140,6 +149,7 @@ final class VTuberUITests: XCTestCase {
         match.tap()
         XCTAssertTrue(app.buttons["个人趋势"].waitForExistence(timeout: 4))
         app.buttons["个人趋势"].tap()
+        XCTAssertTrue(button(startingWith: "每月听众").waitForExistence(timeout: 8))
         app.buttons["Now"].tap()
         XCTAssertTrue(button(startingWith: "订阅数").waitForExistence(timeout: 4))
         app.buttons["Music"].tap()
@@ -149,6 +159,7 @@ final class VTuberUITests: XCTestCase {
 
     func testDeviceOnlyHistoryControls() {
         app.buttons["打开Now排行"].tap()
+        XCTAssertTrue(app.buttons["历史记录与数据来源"].waitForExistence(timeout: 8))
         app.buttons["历史记录与数据来源"].tap()
         for label in ["更新当前榜单", "导入 JSON", "导出历史"] {
             XCTAssertTrue(app.buttons[label].waitForExistence(timeout: 5))

@@ -4,7 +4,7 @@ import Foundation
 struct DashboardView: View {
     @State private var app = Dashboard()
     private enum Launch: Int {
-        case reading, heading, dock, navigation, calendar, filters, firstRows, ready
+        case reading, heading, dock, calendar, filters, firstRows, ready
         func shows(_ section: Launch) -> Bool { rawValue >= section.rawValue }
     }
     @State private var launch = Launch.reading
@@ -13,6 +13,8 @@ struct DashboardView: View {
     @State private var notice = ""
     @State private var syncing = false
     @State private var catalogueRevision = 0
+    private enum History { case deferred, board, profile, ready }
+    @State private var history = History.deferred
     #if os(iOS)
     // The XCUITest launch option uses the bundled public guide and session
     // state without importing or writing the owner's settings or archive.
@@ -38,7 +40,11 @@ struct DashboardView: View {
     var body: some View {
         ZStack {
             palette.canvas.ignoresSafeArea()
-            if launch != .reading {
+            if launch == .reading {
+                StartView(percent: progress)
+            } else if history == .board {
+                Text("正在整理榜单…").foregroundStyle(palette.secondary)
+            } else {
                 #if os(iOS)
                 content
                 #else
@@ -46,11 +52,10 @@ struct DashboardView: View {
                 // behind the Cloud preview's full-screen sheet.
                 if let route = app.route { overlay(route) } else { content }
                 #endif
-            } else {
-                StartView(percent: progress)
             }
         }
         .task { await start() }
+        .task(id: history) { await loadHistory() }
         #if os(iOS)
         .sheet(item: $app.route) { route in
             overlay(route).presentationDragIndicator(.visible)
@@ -97,7 +102,7 @@ struct DashboardView: View {
                         Text(feedMessage).font(.footnote).foregroundStyle(palette.secondary).padding(.vertical, 4)
                     }
                     #endif
-                    if app.ranking && launch.shows(.navigation) {
+                    if app.ranking && launch.shows(.calendar) {
                         PillPicker(labels: app.choices, selected: app.page, tint: accent) { index in
                             guard index != app.page else { return }
                             app.select(index)
@@ -161,10 +166,7 @@ struct DashboardView: View {
                         if refreshing { feedJob?.cancel() } else { refreshFeed(force: true) }
                     }
                     #endif
-                    Button {
-                        app.showChart(true)
-                        stageBoard()
-                    } label: {
+                    Button(action: showChart) {
                         HStack(spacing: 5) {
                             Image(systemName: "chart.bar.fill").font(.subheadline)
                             Text("排行").font(.subheadline.weight(.semibold))
@@ -208,7 +210,7 @@ struct DashboardView: View {
 
     @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
         if !app.ranking {
-            DiscoverView(app: $app, ready: launch.shows(.navigation), catalogueRevision: catalogueRevision,
+            DiscoverView(app: $app, ready: loaded, catalogueRevision: catalogueRevision,
                          visit: visit, follow: follow, chooseSong: chooseSong)
         } else if !launch.shows(.firstRows) {
             Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
@@ -239,6 +241,7 @@ struct DashboardView: View {
                              bookmark: { bookmark(item) }, keep: { keep(item) }, follow: follow, visit: visit, close: dismiss)
             case .profile(let artist, let metric):
                 ArtistView(artist: artist, initial: metric, archive: app.archive,
+                           requestHistory: history == .ready ? nil : requestHistory,
                            songs: app.guide.catalogue(for: artist.id, archive: app.archive),
                            programs: app.guide.all.filter { $0.artistIDs.contains(artist.id) && !$0.kind.isWork },
                            showProgram: { app.open(.program($0)) }, chooseSong: chooseSong,
@@ -267,6 +270,37 @@ struct DashboardView: View {
 
     private func visit(_ person: Artist, _ metric: Metric) {
         app.open(.profile(person, metric))
+    }
+
+    private func showChart() {
+        if history != .ready {
+            history = .board
+            return
+        }
+        app.showChart(true)
+        stageBoard()
+    }
+
+    private func requestHistory() {
+        if history == .deferred { history = .profile }
+    }
+
+    /// Neither the guide nor artist catalogues need historical observations.
+    /// Merge against the current archive in case a refresh finished meanwhile.
+    private func loadHistory() async {
+        let target = history
+        guard target == .board || target == .profile else { return }
+        do {
+            let data = try await Library.bootstrap(.history)
+            try Task.checkCancellation()
+            guard target == history else { return }
+            app.archive.addBundledHistory(data)
+            history = .ready
+            if target == .board {
+                app.showChart(true)
+                stageBoard()
+            }
+        } catch { /* Changing the target cancels the previous task. */ }
     }
 
     private func chooseSong(_ song: Song) {
@@ -315,7 +349,7 @@ struct DashboardView: View {
             // once keeps independent boards from invalidating one another's UI.
             var ready = Dashboard()
             #if os(iOS)
-            var data = try await Library.bootstrap { percent in
+            var data = try await Library.bootstrap(.works) { percent in
                 reportProgress(percent * 8 / 100 * 10)
             }
             if !isolatedGuide {
@@ -337,7 +371,7 @@ struct DashboardView: View {
             // The preview shares a worker with layout. Decode in the same
             // cooperative batches without repainting a progress bar 11 times.
             try await Task.sleep(nanoseconds: 80_000_000)
-            let data = try await Library.bootstrap()
+            let data = try await Library.bootstrap(.works)
             #endif
             try Task.checkCancellation()
             ready.archive = data
@@ -370,7 +404,7 @@ struct DashboardView: View {
         do {
             try await Task.sleep(nanoseconds: 320_000_000)
             guard !Task.isCancelled, phase == launch else { return }
-            launch = phase == .navigation ? .ready : next
+            launch = phase == .dock ? .ready : next
         } catch { /* The window or phase changed. */ }
     }
     #endif

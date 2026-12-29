@@ -168,6 +168,36 @@ enum Checks {
         var t = Log()
         let people = Library.people
         t.check(people.count == 76 && Set(people.map(\.id)).count == people.count, "channel identity")
+        let works = try await Library.bootstrap(.works)
+        t.check(works.records.isEmpty && works.catalogues == data.catalogues, "open shows without statistical history")
+        var reader = Dashboard()
+        reader.archive = works
+        reader.guide.load(.bundled, archive: works)
+        t.check(reader.guide.works.count == 451 && reader.guide.items(.clip).count == 20,
+                "all works and translated clips available before any chart")
+        if let recording = reader.guide.items(.karaoke).first {
+            reader.keepWork(recording)
+            reader.toggleBookmark(recording)
+        }
+        let history = try await Library.bootstrap(.history)
+        t.check(history.catalogues.isEmpty && history.count == 11_164, "independent history request")
+        reader.archive.addBundledHistory(history)
+        t.check(reader.archive == data, "deferred and full archives match")
+        t.check(reader.selectedWork != nil && reader.bookmarks.first == reader.selectedWork,
+                "opening history preserves the mini bar and saved work")
+        let localID = "UC5CwaMl1eIgY8h02uZw7u8A"
+        let localDay = UTC.day("2026-12-29")!
+        var device = works
+        device.merge([localDay: Reading(1), localDay + 1: Reading(0)], id: localID, metric: .views)
+        device.checked["views." + localID] = 1234
+        device.catalogues[localID] = []
+        device.addBundledHistory(history)
+        let values = device.series(localID, .views)
+        t.check(values[localDay]?.value == 1 && values[localDay + 1]?.value == 0 &&
+                values[localDay - 1] == data.series(localID, .views)[localDay - 1],
+                "device corrections and new real zeros survive the first chart")
+        t.check(device.checked["views." + localID] == 1234 && device.catalogues[localID]?.isEmpty == true,
+                "loading history preserves refreshed catalogues and check times")
         t.check(data.count == 11_164 && data.checked.isEmpty, "public historical observations")
         t.check(data.catalogues.values.reduce(0) { $0 + $1.count } == 503, "public works")
         t.check(data.catalogues.values.allSatisfy { Set($0.map(\.id)).count == $0.count }, "unique works per artist")

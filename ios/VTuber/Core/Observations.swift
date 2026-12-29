@@ -205,10 +205,22 @@ struct Archive: Codable, Equatable {
         }
     }
 
-    mutating func merge(_ other: Archive) {
+    private mutating func mergeRecords(_ other: Archive) {
         for field in Metric.allCases {
             for (id, values) in other.table(field) { merge(values, id: id, metric: field) }
         }
+    }
+
+    /// The bundled history is a baseline. A device may already have corrections,
+    /// newer observations and a refreshed catalogue by the first chart visit.
+    mutating func addBundledHistory(_ history: Archive) {
+        var combined = history
+        combined.mergeRecords(self)
+        records = combined.records
+    }
+
+    mutating func merge(_ other: Archive) {
+        mergeRecords(other)
         for (id, songs) in other.catalogues where !songs.isEmpty { catalogues[id] = songs }
         // Refreshes are serialized. The incoming successful check supersedes
         // a clock that was set ahead. Unchecked metrics retain their own TTL.

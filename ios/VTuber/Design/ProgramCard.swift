@@ -82,26 +82,12 @@ struct ProgramArt: View {
                 LinearGradient(colors: colors, startPoint: .bottomLeading, endPoint: .topTrailing)
                 Circle().fill(Color.white.opacity(0.16)).frame(width: r * 2, height: r * 2)
                     .position(x: x, y: y)
-                Path { path in
-                    for i in 1...6 {
-                        let d = r * (0.44 + CGFloat(i) * 0.08)
-                        path.addEllipse(in: CGRect(x: x - d, y: y - d, width: 2 * d, height: 2 * d))
-                    }
-                }.stroke(Color.white.opacity(0.23), lineWidth: 1)
+                SleevePrint(width: w, height: h, x: x, y: y, radius: r)
                 Circle().fill(Color.white.opacity(0.94)).frame(width: r * 0.8, height: r * 0.8)
                     .position(x: x, y: y)
                 Text(mark).font(.system(size: r * (mark.count == 1 ? 0.37 : 0.24), weight: .heavy, design: .rounded))
                     .foregroundStyle(colors[1])
                     .position(x: x, y: y)
-                Path { path in
-                    for i in 0..<21 {
-                        let h2 = h * CGFloat(1 + (i * i + i * 11 + 3) % 17) / 90
-                        let width = w / 111
-                        let xx = w * 0.06 + CGFloat(i) * width * 2.2
-                        path.addRoundedRect(in: CGRect(x: xx, y: h * 0.76 - h2 / 2, width: width, height: h2),
-                                            cornerSize: CGSize(width: width / 2, height: width / 2))
-                    }
-                }.fill(Color.white.opacity(0.6))
                 VStack(alignment: .leading, spacing: 6) {
                     Text(item.kind == .clip ? "CLIP" : (item.kind.isMusic ? item.kind.label : "VTUBER NOW"))
                         .font(.system(.caption2, design: .rounded, weight: .bold))
@@ -113,6 +99,59 @@ struct ProgramArt: View {
                 .position(x: w * 0.32, y: h * 0.39)
             }.frame(width: w, height: h).clipped()
         }
+    }
+}
+
+/// Print the decorative lines independently of the title and tap target.
+/// iOS draws everything immediately. The preview defers just these two paths.
+private struct SleevePrint: View {
+    let width: CGFloat
+    let height: CGFloat
+    let x: CGFloat
+    let y: CGFloat
+    let radius: CGFloat
+    #if os(iOS)
+    private let visible = true
+    #else
+    @State private var visible = false
+    #endif
+
+    var body: some View {
+        ZStack {
+            Color.clear
+            if visible {
+                let w = width
+                let h = height
+                let r = radius
+                Path { path in
+                    for i in 1...6 {
+                        let d = r * (0.44 + CGFloat(i) * 0.08)
+                        path.addEllipse(in: CGRect(x: x - d, y: y - d, width: 2 * d, height: 2 * d))
+                    }
+                }.stroke(Color.white.opacity(0.23), lineWidth: 1)
+                Path { path in
+                    for i in 0..<21 {
+                        let h2 = h * CGFloat(1 + (i * i + i * 11 + 3) % 17) / 90
+                        let bar = w / 111
+                        let xx = w * 0.06 + CGFloat(i) * bar * 2.2
+                        path.addRoundedRect(in: CGRect(x: xx, y: h * 0.76 - h2 / 2, width: bar, height: h2),
+                                            cornerSize: CGSize(width: bar / 2, height: bar / 2))
+                    }
+                }.fill(Color.white.opacity(0.6))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        #if !os(iOS)
+        .task {
+            guard !visible else { return }
+            do {
+                try await Task.sleep(nanoseconds: 230_000_000)
+                try Task.checkCancellation()
+                visible = true
+            } catch { /* The user opened a program immediately. */ }
+        }
+        #endif
     }
 }
 
@@ -247,21 +286,20 @@ struct ProgramSheet: View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    #if os(iOS)
                     links
+                    ForEach(item.artists) { artist in creator(artist) }
+                    #else
+                    // The browser is also releasing the list we just left.
+                    // Mount the title and actions before links and credits.
+                    PreviewSection(title: "正在载入官方入口…", height: 90, delay: 360) { links }
                     ForEach(item.artists) { artist in
-                        #if os(iOS)
-                        creator(artist)
-                        #else
                         let index = item.artistIDs.firstIndex(of: artist.id) ?? 0
-                        if index == 0 {
+                        PreviewSection(title: artist.name, height: 66, delay: UInt64(700 + index * 290)) {
                             creator(artist)
-                        } else {
-                            PreviewSection(title: artist.name, height: 66, delay: UInt64(index * 260)) {
-                                creator(artist)
-                            }
                         }
-                        #endif
                     }
+                    #endif
                 }.padding(.bottom, 24)
             }
         }.padding(.horizontal, 16).frame(maxWidth: 620)

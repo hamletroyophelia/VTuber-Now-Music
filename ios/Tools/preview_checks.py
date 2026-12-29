@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini") or mobile
+        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini", "carry", "early") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -26,9 +26,9 @@ class Preview:
             print("Waiting before first inspection", args.settle, "seconds", flush=True)
             self.wait(args.settle * 1000)
         if args.flow != "startup":
-            self.ready()
+            self.ready(first_only=args.flow == "early")
 
-    def ready(self):
+    def ready(self, first_only=False):
         self.page.wait_for_selector("iframe")
         start = time.monotonic()
         limit = start + 45
@@ -45,10 +45,12 @@ class Preview:
                 if current and current != stage:
                     print(f"Visible {current} at {time.monotonic() - start:.1f}s", flush=True)
                     stage = current
-                if current == "full page" and "ときのそら" in body:
+                if (first_only or current == "full page") and "ときのそら" in body:
                     self.app = frame
                     self.viewer = self.page.frames[1]
                     self.button("查看采集时在播", False).wait_for()
+                    if first_only:
+                        return
                     self.button("打开Now排行").wait_for()
                     self.expect("2026-12-29 22:10", "索菲婭", "直播预告", "往期节目", "THEY SAID")
                     self.wait(780)
@@ -77,7 +79,7 @@ class Preview:
             content = self.text()
             # Read the finished page, including deferred cards and chart rows.
             pending = any(label in content for label in
-                          ("正在绘制趋势", "正在整理作品", "正在整理榜单", "正在载入节目"))
+                          ("正在绘制趋势", "正在整理作品", "正在整理榜单", "正在载入节目", "正在载入官方入口"))
             if not pending and all(word in content for word in words):
                 print("✓", *words, flush=True)
                 return content
@@ -109,6 +111,20 @@ class Preview:
         self.tap("打开" + tab + "排行", pause=1000)
         self.button("第 1 名", False).wait_for()
         self.expect("· UTC")
+
+    def early(self):
+        """Open the lead as soon as it appears, without waiting for the later sections."""
+        self.tap("查看采集时在播", False, pause=0)
+        self.button("收藏到稍后看").wait_for()
+        self.tap("收藏到稍后看", pause=0)
+        self.expect("已收藏", "CK6R7mxtX7w")
+        self.button("关注ときのそら").wait_for()
+        self.tap("关闭")
+        self.tap("关注")
+        self.tap("稍后看")
+        self.expect("夜にまったり")
+        self.tap("Now")
+        self.expect("索菲婭", "THEY SAID", "直播预告", "往期节目")
 
     def home(self):
         self.capture("home")
@@ -241,6 +257,24 @@ class Preview:
         self.tap("稍后看")
         self.expect("寝かしつけ")
 
+    def carry(self):
+        """Loading optional observations must not discard the user's program or place."""
+        self.tap("Music")
+        self.tap("歌回")
+        self.expect("寝かしつけ")
+        self.tap("查看歌回", False)
+        self.expect("noDa7fV9yew", "桃鈴ねね")
+        self.tap("收藏到稍后看")
+        self.tap("收至迷你栏")
+        self.button("打开已选作品", False).wait_for()
+        self.rank("Music")
+        self.expect("每月听众", "2026.12.27", "寝かしつけ")
+        self.capture("mini-in-chart")
+        self.tap("返回内容")
+        self.button("查看歌回", False).wait_for()
+        self.tap("打开已选作品", False)
+        self.expect("已收藏", "noDa7fV9yew", "桃鈴ねね")
+
     def resize(self):
         self.tap("烤肉")
         menu = self.viewer.locator("select").first
@@ -297,6 +331,15 @@ class Preview:
         self.tap("选择日期", False)
         self.expect("最新", "12-26")
         self.capture("dates")
+        self.tap("更早日期", False)
+        self.expect("12-24")
+        self.capture("older-dates")
+        self.tap("2026-12-24")
+        self.expect("2026.12.24")
+        self.tap("选择日期", False)
+        self.expect("12-24")
+        self.tap("较近日期", False)
+        self.expect("12-26")
         self.tap("2026-12-26")
         self.expect("2026.12.26")
         self.tap("上一期")
@@ -650,11 +693,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "clips", "discover", "mini", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "clips", "discover", "mini", "carry", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,
                         help="Seconds to leave the viewer untouched after loading its URL")
+    parser.add_argument("--headed", action="store_true",
+                        help="Use a browser window, e.g. WebKitGTK on a test display")
     engines = parser.add_mutually_exclusive_group()
     engines.add_argument("--chromium", help="Path to a Chromium installation")
     engines.add_argument("--webkit", nargs="?", const="default", metavar="PATH",
@@ -664,10 +709,12 @@ def main():
     args = parser.parse_args()
     with sync_playwright() as api:
         if args.webkit:
-            browser = api.webkit.launch(headless=True, executable_path=None if args.webkit == "default" else args.webkit)
+            browser = api.webkit.launch(headless=not args.headed,
+                                        executable_path=None if args.webkit == "default" else args.webkit)
         else:
-            browser = api.chromium.launch(headless=True, executable_path=args.chromium)
-        print(browser.browser_type.name, browser.version, args.scheme, flush=True)
+            browser = api.chromium.launch(headless=not args.headed, executable_path=args.chromium)
+        print(browser.browser_type.name, browser.version, args.scheme,
+              "headed" if args.headed else "headless", flush=True)
         try:
             if args.flow == "startup":
                 check_starts(browser, args)

@@ -18,6 +18,7 @@ struct ArtistView: View {
     let artist: Artist
     let initial: Metric
     let archive: Archive
+    let requestHistory: (() -> Void)?
     let songs: [Song]
     let programs: [Program]
     let showProgram: (Program) -> Void
@@ -53,7 +54,12 @@ struct ArtistView: View {
                     PillPicker(labels: ["节目", "作品", "个人趋势"], selected: panel,
                                tint: palette.accent(initial)) { selectedPanel = $0 }
                     if panel == 2 {
-                        trends
+                        if let requestHistory {
+                            Text("正在绘制趋势…").font(.footnote).foregroundStyle(palette.secondary)
+                                .task { requestHistory() }
+                        } else {
+                            trends
+                        }
                     } else if panel == 0 {
                         if programs.isEmpty {
                             EmptyNote(icon: "calendar", title: "暂未收录相关节目", detail: "可以查看作品或前往官方频道。")

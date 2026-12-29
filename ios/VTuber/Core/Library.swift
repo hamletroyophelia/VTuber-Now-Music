@@ -10,12 +10,14 @@ enum Library {
 
     static let byID = Dictionary(uniqueKeysWithValues: people.map { ($0.id, $0) })
 
+    enum Contents { case full, works, history }
+
     /// Yield between small batches on single-threaded preview hosts. The same
     /// decoder runs on device. No synthetic days, no zero for missing counts.
-    static func bootstrap(progress: (Int) -> Void = { _ in }) async throws -> Archive {
+    static func bootstrap(_ part: Contents = .full, progress: (Int) -> Void = { _ in }) async throws -> Archive {
         var data = Archive()
-        let rows = Snapshot.observations.utf8.split(separator: 10)
-        let songs = Snapshot.songs.utf8.split(separator: 10)
+        let rows = part == .works ? [] : Snapshot.observations.utf8.split(separator: 10)
+        let songs = part == .history ? [] : Snapshot.songs.utf8.split(separator: 10)
         let total = rows.count + songs.count
         for (index, line) in rows.enumerated() {
             if index % 14 == 0 {
