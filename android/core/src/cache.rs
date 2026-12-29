@@ -98,6 +98,16 @@ impl Store {
         let mut watch_later: Vec<Program> = read(&dir.join("later.json"), &mut warning);
         let mut ids = std::collections::BTreeSet::new();
         watch_later.retain(|v| v.valid() && ids.insert(v.id()));
+        if org == 0 {
+            for row in bulletin
+                .clips
+                .iter_mut()
+                .chain(&mut bulletin.schedule)
+                .chain(&mut watch_later)
+            {
+                row.restore_credits();
+            }
+        }
         let mut s = Self {
             supplements: bulletin.supplements(),
             bulletin,

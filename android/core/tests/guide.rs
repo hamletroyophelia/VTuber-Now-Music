@@ -540,3 +540,84 @@ fn local_watch_later_and_empty_following_skip_feed_requests() {
     ));
     assert_eq!(still_saved["guide"]["items"][0]["key"], "CK6R7mxtX7w");
 }
+
+const KYOKO: &str = "UCSjQDxud2HkAO2DVD3lwxmw";
+
+#[test]
+fn all_four_clip_guests_can_be_followed_without_chart_history() {
+    let root = Scratch::new();
+    let e = Engine::new(&root.0, Offline, AT);
+    e.dispatch(Action::Open, AT);
+    let info = run(&e, "programOpen", "yCXDwSNGUjU");
+    let people = info["guide"]["artists"].as_array().unwrap();
+    assert_eq!(people.len(), 4);
+    assert_eq!(people[2]["id"], KYOKO);
+    assert_eq!(people[2]["name"], "百灯キョーコ");
+    assert_eq!(info["guide"]["opened"]["origin"], "WzIIgU45u-M");
+    e.dispatch(Action::Star { id: KYOKO.into() }, AT);
+    e.dispatch(Action::CloseProgram, AT);
+    let reopened = Engine::new(&root.0, Offline, AT);
+    let mine = run(&reopened, "discover", "following");
+    let mut keys = mine["guide"]["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["key"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    keys.sort_unstable();
+    assert_eq!(keys, ["iuu8t8oJDaQ", "vzaTGNEhTAU", "yCXDwSNGUjU"]);
+    run(&reopened, "discover", "now");
+    for query in ["百灯キョーコ", "百燈響子", "百灯响子", "Hyakuto Kyoko"] {
+        let ui = run(&reopened, "query", query);
+        assert_eq!(ui["guide"]["items"].as_array().unwrap().len(), 3, "{query}");
+    }
+    let data = Store::open(&root.0, 0, AT);
+    let artist = data.artist(KYOKO).unwrap();
+    assert!(artist.chart.is_empty() && artist.spotify.is_empty());
+    assert!(data.profiles[KYOKO].series.is_empty());
+}
+
+#[test]
+fn older_clip_and_watch_later_recover_verified_credits_only() {
+    let root = Scratch::new();
+    let mut old = Bulletin::bundled();
+    old.clips_at = AT + 10;
+    old.schedule_at = AT + 10;
+    for p in old.clips.iter_mut().chain(&mut old.schedule) {
+        p.artists.retain(|id| id != KYOKO);
+    }
+    let mut other = old.clips[0].clone();
+    other.key = "abcdefghijk".into();
+    other.artists = vec![SORA.to_owned()];
+    other.byline = "ときのそら".into();
+    other.title = "百灯キョーコ".into();
+    old.clips.push(other.clone());
+    let dir = root.0.join("v1/org-0");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("bulletin.json"), serde_json::to_vec(&old).unwrap()).unwrap();
+    fs::write(
+        dir.join("later.json"),
+        serde_json::to_vec(&old.clips).unwrap(),
+    )
+    .unwrap();
+    let store = Store::open(&root.0, 0, AT + 20);
+    assert_eq!(store.bulletin.clips_at, AT + 10);
+    assert_eq!(
+        store.bulletin.clips[0].artists.get(2).map(String::as_str),
+        Some(KYOKO)
+    );
+    assert_eq!(
+        store.watch_later[0].artists,
+        store.bulletin.clips[0].artists
+    );
+    let live = store
+        .bulletin
+        .schedule
+        .iter()
+        .find(|v| v.key == "vzaTGNEhTAU")
+        .unwrap();
+    assert_eq!(live.artists, [KYOKO]);
+    assert_eq!(store.watch_later.last().unwrap().artists, [SORA]);
+    assert_eq!(store.watch_later[0].origin, old.clips[0].origin);
+    assert_eq!(store.watch_later.len(), old.clips.len());
+}

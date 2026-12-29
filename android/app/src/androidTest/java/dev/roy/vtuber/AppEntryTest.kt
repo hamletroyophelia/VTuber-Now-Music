@@ -86,6 +86,17 @@ class AppEntryTest {
             assertEquals(youtube(key), taps[0].dataString)
             assertEquals("holo-clips.com", taps[1].data?.host)
             assertTrue(taps.all { it.action == Intent.ACTION_VIEW && it.data?.scheme == "https" })
+            if (key == "yCXDwSNGUjU") {
+                // This dated clip has four named guests, an article and a distinct source.
+                // A refreshed feed may lead with a different clip.
+                rule.onNodeWithTag("clip-origin").performScrollTo().performClick()
+                rule.waitUntil(60_000) { taps.size == 3 }
+                assertEquals(youtube("WzIIgU45u-M"), taps[2].dataString)
+                assertEquals(Intent.ACTION_VIEW, taps[2].action)
+                rule.onNodeWithTag("creator-UCSjQDxud2HkAO2DVD3lwxmw")
+                    .performScrollTo().assertIsDisplayed().assert(hasText("百灯キョーコ"))
+                rule.onNodeWithTag("creator-UCy9mgxB8pn2C4aNK_MPthDQ").performScrollTo().assertIsDisplayed()
+            }
         } finally {
             instrumentation.removeMonitor(capture)
         }

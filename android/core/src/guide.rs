@@ -182,6 +182,26 @@ pub fn cover_path(path: &str) -> bool {
 }
 
 impl Program {
+    /// Older feeds can predate a verified channel mapping. Re-read the
+    /// credited names in source order, never the title or translator's name.
+    /// Keep the original IDs if a correction would discard any known credit.
+    pub(crate) fn restore_credits(&mut self) {
+        if !(self.kind.scheduled() || self.kind == Section::Clip) {
+            return;
+        }
+        let names: Vec<_> = self.byline.split('、').map(str::to_owned).collect();
+        if names.len() <= self.artists.len() {
+            return;
+        }
+        let ids = resolve(&names);
+        if ids.len() <= 80
+            && ids.len() > self.artists.len()
+            && self.artists.iter().all(|v| ids.contains(v))
+        {
+            self.artists = ids;
+        }
+    }
+
     // Borrow keys while filtering. Only a release can share its numeric
     // publisher ID with a video ID without denoting the same content.
     fn identity(&self) -> (bool, &str) {

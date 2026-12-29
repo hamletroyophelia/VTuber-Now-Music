@@ -28,7 +28,7 @@ fn artist() -> Artist {
 #[test]
 fn roster_links_are_unique_and_valid() {
     let all = bundled();
-    assert_eq!(all.len(), 76);
+    assert_eq!(all.len(), 77);
     let mut ids = HashSet::new();
     let mut spotify = HashSet::new();
     for a in all {

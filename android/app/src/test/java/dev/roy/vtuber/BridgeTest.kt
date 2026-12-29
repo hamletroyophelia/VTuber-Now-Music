@@ -18,7 +18,7 @@ class BridgeTest {
         assertEquals("home", first.guide.section)
         assertTrue(first.rows.isEmpty())
         assertEquals("subs", first.metric)
-        assertEquals(76, first.roster)
+        assertEquals(77, first.roster)
         assertFalse(dispatch("""{"cmd":"cancel"}""").busy)
         assertFalse(NativeBridge.work(first.epoch))
         val roster = dispatch("""{"cmd":"tab","value":"library"}""")

@@ -1,6 +1,12 @@
 # Hololive 频道目录
 
-`hololive.tsv` 是 Android 的身份索引。2026-12-26 核对了 76 个不同的 YouTube 频道、65 个 Chart Log 艺人标识和 73 个 Spotify ID。正在活动、毕业和共享频道的情况会变化。这个数字只代表本次匹配到的频道，不能当作在籍人数或某期的入榜人数。
+`hololive.tsv` 是 Android 的身份索引。2026-12-29 补齐一位艺人的频道后，目录共有 77 个不同的 YouTube 频道、65 个 Chart Log 艺人标识和 73 个 Spotify ID。正在活动、毕业和共享频道的情况会变化。这个数字只代表本次匹配到的频道。
+
+### 从烤肉找到参与者
+
+[百灯キョーコ的官方艺人页](https://hololive.hololivepro.com/en/talents/hyakuto-kyoko/)对应个人账号 `@HyakutoKyoko`。核对 [hololive 日程](https://schedule.hololive.tv/lives/hololive)和 [VSTATS 频道页](https://www.vstats.jp/channels/1:UCSjQDxud2HkAO2DVD3lwxmw/overall)时，两处都列出了她的[同一场直播](https://www.youtube.com/watch?v=vzaTGNEhTAU)。据此将 [Holo Clips 的四人合作切片](https://holo-clips.com/archives/727135)及另一条署名中的百灯キョーコ关联到该频道。搜索也支持「百燈響子」和「百灯响子」。
+
+0.3.2 读取旧节目单和稍后看时，只按原有的署名字段核对频道。保留原片与译制视频的独立链接、采集时间、关注和已有署名，不从标题猜测出场人。无对应频道的署名仍显示原文。未确认的音乐平台标识与历史观测保持空缺。
 
 | 字段 | 核对方式 |
 |---|---|
