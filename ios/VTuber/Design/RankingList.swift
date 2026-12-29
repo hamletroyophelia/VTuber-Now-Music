@@ -17,7 +17,9 @@ struct RankingList: View {
     var body: some View {
         let all = state.rows
         let page = Pages.slice(all, page: state.page)
-        let rows = firstPass ? page.prefix(2) : page
+        // Divide the initial five rows between two mounts. The second
+        // also creates the pager, footer and accessibility actions.
+        let rows = firstPass ? page.prefix(3) : page
         let currentPeak = state.pagePeak
         let maxValue = state.running ? max(state.board.peak, currentPeak) : currentPeak
         rankStack {

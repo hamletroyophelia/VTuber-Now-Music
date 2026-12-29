@@ -174,33 +174,42 @@ struct DashboardView: View {
         #endif
     }
 
+    private func reportProgress(_ step: Int) {
+        #if os(iOS)
+        if progress != step { progress = step }
+        #endif
+    }
+
     private func start() async {
         guard !loaded else { return }
         do {
             // Populate value types off-screen. Publishing an entire dashboard
             // once keeps independent boards from invalidating one another's UI.
             var ready = Dashboard()
-            var data = try await Library.bootstrap { percent in
-                let step = percent * 8 / 100 * 10
-                if step != progress { progress = step }
-            }
             #if os(iOS)
+            var data = try await Library.bootstrap { percent in
+                reportProgress(percent * 8 / 100 * 10)
+            }
             let saved = UserDefaults.standard.stringArray(forKey: "followedChannels.v1") ?? []
             ready.following = Set(saved.filter { Library.byID[$0] != nil })
             let restored = await Repository.shared.restore()
             data.merge(restored.update)
             notice = restored.message
+            #else
+            // The preview shares a worker with layout. Decode in the same
+            // cooperative batches without repainting a progress bar 11 times.
+            let data = try await Library.bootstrap()
             #endif
             try Task.checkCancellation()
             ready.archive = data
             ready.now = Playback(Board(.now, data, Library.people))
-            progress = 86
+            reportProgress(86)
             try await Task.sleep(nanoseconds: 16_000_000)
             ready.music = Playback(Board(.music, data, Library.people))
-            progress = 93
+            reportProgress(93)
             try await Task.sleep(nanoseconds: 16_000_000)
             ready.followers = Playback(Board(.followers, data, Library.people))
-            progress = 100
+            reportProgress(100)
             try await Task.sleep(nanoseconds: 16_000_000)
             app = ready
             #if os(iOS)
