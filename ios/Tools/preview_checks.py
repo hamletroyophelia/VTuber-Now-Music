@@ -13,26 +13,34 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 
 
 class Preview:
-    def __init__(self, browser, args):
+    def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow == "touch"
+        self.use_touch = args.flow == "touch" or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
                                      color_scheme=args.scheme)
         self.page.set_default_timeout(12000)
         self.page.goto(f"http://127.0.0.1:{args.port}/")
-        self.ready()
+        if args.flow != "startup":
+            self.ready()
 
     def ready(self):
         self.page.wait_for_selector("iframe")
-        limit = time.monotonic() + 45
+        start = time.monotonic()
+        limit = start + 45
+        stage = None
         while time.monotonic() < limit:
             frame = self.page.frames[-1]
             try:
                 body = frame.locator("body").inner_text(timeout=2000)
                 if "stopped responding" in body or "Could not open" in body:
                     raise AssertionError(body[:180])
+                current = next((name for word, name in [("入榜", "ranking"), ("正在整理", "filters"),
+                                                          ("正在读取", "archive")] if word in body), None)
+                if current and current != stage:
+                    print(f"Visible {current} at {time.monotonic() - start:.1f}s", flush=True)
+                    stage = current
                 if "视频播放数" in body and "入榜" in body:
                     self.app = frame
                     self.viewer = self.page.frames[1]
@@ -45,6 +53,11 @@ class Preview:
                 pass  # The viewer replaces its app frame during restart.
             self.wait(180)
         raise AssertionError("No channel ranking after 45 seconds")
+
+    def reload(self):
+        self.page.frames[1].get_by_role("button", name="Reload app", exact=True).click()
+        self.wait(1600)
+        self.ready()
 
     def wait(self, ms=670):
         self.page.wait_for_timeout(ms)
@@ -94,9 +107,7 @@ class Preview:
         self.tap("第 1 名", False)
         self.expect("艺人主页", "1,018,525")
         self.capture("music-trend")
-        self.viewer.get_by_role("button", name="Reload app", exact=True).click()
-        self.wait(1600)
-        self.ready()
+        self.reload()
         if "成员主页" in self.text():
             raise AssertionError("Reload should start with all rows closed")
         self.tap("第 1 名", False)
@@ -118,8 +129,10 @@ class Preview:
         self.tap("回放排行榜", pause=1300)
         self.tap("暂停回放")
         self.button("继续回放").wait_for()
+
         def date():
             return re.search(r"2026\.\d\d\.\d\d", self.text())[0]
+
         held = date()
         self.wait(1600)
         if date() != held:
@@ -190,6 +203,12 @@ class Preview:
         self.tap("星街すいせい · 歌回", False)
         self.expect("官方链接", "youtube.com/watch?v=")
         self.capture("official-link")
+        self.tap("星街すいせい · 艺人主页", False)
+        self.expect("个人趋势", "星街すいせい")
+        self.tap("关闭")
+        self.expect("星街すいせい · 歌回")
+        if self.button("歌回").count() != 1 or "星街すいせい · 翻唱" in self.text():
+            raise AssertionError("Returning from profile lost the song filter")
         self.tap("全部", pause=1250)
         query.fill("not-a-public-title-87465")
         self.expect("没有找到作品")
@@ -207,7 +226,36 @@ class Preview:
         self.app.get_by_role("textbox").first.fill("Pekora")
         self.tap("Usada Pekora", False)
         self.expect("共同记录", "兎田ぺこら")
+        self.tap("上一个共同日期")
+        self.expect("2026-12-24")
+        self.app.get_by_role("button", name=re.compile("^兎田ぺこら")).last.click()
+        self.expect("个人趋势")
+        self.tap("关闭")
+        self.expect("共同记录", "兎田ぺこら", "2026-12-24")
+        self.tap("Music")
+        self.tap("Now")
+        self.expect("共同记录", "兎田ぺこら", "2026-12-24")
 
+    def gaps(self):
+        # Real members with different coverage in the dated snapshot.
+        self.tap("搜索")
+        query = self.app.get_by_role("textbox").first
+        query.fill("Gawr Gura")
+        self.tap("がうる・ぐら，查看主页")
+        self.expect("个人趋势", "167,202", "原创曲播放数", "无记录")
+        self.tap("原创曲播放数", False)
+        self.expect("暂无原创曲播放数", "其他指标可单独查看")
+        self.capture("single-series")
+        self.tap("每月听众", False)
+        self.expect("167,202")
+        self.tap("关闭")
+        query.fill("Achichi Mela")
+        self.tap("熱千めら，查看主页")
+        self.expect("订阅数", "视频播放数", "DigitalCreators")
+        self.tap("Music")
+        self.expect("暂无每月听众", "其他指标可单独查看")
+        self.tap("Now")
+        self.expect("订阅数", "视频播放数", "DigitalCreators")
 
     def sizes(self):
         self.tap("Music")
@@ -279,10 +327,57 @@ class Preview:
         self.expect("视频播放数")
 
 
+def check_starts(browser, args):
+    """Keep failed starts in the tally even if Reload app succeeds."""
+    if args.starts < 1:
+        raise ValueError("--starts must be positive")
+    failures = []
+    recovered = []
+
+    def open_first(preview):
+        preview.tap("第 1 名", False)
+        preview.expect("成员主页", "视频播放数 · 增减")
+        preview.wait(900)
+        preview.expect("成员主页")
+
+    for i in range(args.starts):
+        mobile = bool(i % 2)
+        mode = "touch" if mobile else "pointer"
+        print("Attempt", i + 1, mode, flush=True)
+        start = time.monotonic()
+        preview = None
+        try:
+            preview = Preview(browser, args, mobile=mobile)
+            preview.ready()
+            open_first(preview)
+            print(f"PASS {mode} {time.monotonic() - start:.1f}s", flush=True)
+        except (BrowserError, AssertionError) as error:
+            failures.append(i + 1)
+            print("FAIL", mode, " ".join(str(error).split())[:220], flush=True)
+            if preview:
+                try:
+                    if args.output:
+                        preview.capture(f"failed-start-{i+1}", viewer=True)
+                    preview.reload()
+                    open_first(preview)
+                    recovered.append(i + 1)
+                    print("Recovered with Reload app", i + 1, flush=True)
+                except (BrowserError, AssertionError) as retry_error:
+                    print("Reload failed", " ".join(str(retry_error).split())[:220], flush=True)
+        finally:
+            for context in browser.contexts:
+                context.close()
+    print("Cold starts", args.starts - len(failures), "/", args.starts)
+    if failures:
+        print("Recovered after reload", len(recovered), "/", len(failures))
+        raise AssertionError(f"Failed starts {failures}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
-    parser.add_argument("--flow", required=True, choices=["core", "replay", "music", "search", "sizes", "touch", "cursor"])
+    parser.add_argument("--flow", required=True, choices=["core", "replay", "music", "search", "sizes", "touch", "cursor", "startup", "gaps"])
+    parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--chromium")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--scheme", choices=["light", "dark"], default="light")
@@ -290,9 +385,17 @@ def main():
     with sync_playwright() as api:
         browser = api.chromium.launch(headless=True, executable_path=args.chromium)
         try:
-            preview = Preview(browser, args)
-            getattr(preview, args.flow)()
+            if args.flow == "startup":
+                check_starts(browser, args)
+            else:
+                preview = Preview(browser, args)
+                getattr(preview, args.flow)()
             print("PASS", args.flow)
+        except (BrowserError, AssertionError):
+            if args.output and args.flow != "startup" and browser.contexts:
+                args.output.mkdir(parents=True, exist_ok=True)
+                browser.contexts[-1].pages[-1].screenshot(path=args.output / (args.flow + "-failed.png"))
+            raise
         finally:
             browser.close()
 

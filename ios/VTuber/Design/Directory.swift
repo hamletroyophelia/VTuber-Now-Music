@@ -31,33 +31,32 @@ struct Directory: View {
     let tab: SectionTab
     let archive: Archive
     let following: Set<String>
-    @Binding var search: String
+    @Binding var position: DirectoryPosition
     let insideScroll: Bool
     let catalogueRevision: Int
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
-    @State private var localSearch = ""
-    @State private var page = 0
-    @State private var category = Category.all
-    @State private var songsOnly = false
     @State private var found = [SongMatch]()
     @State private var showing: String?
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
-    private var term: String { tab == .search ? search : localSearch }
+    private var term: String { position.term }
+    private var category: Category { position.category }
+    private var songsOnly: Bool { tab == .search && position.songsOnly }
+    private var page: Int { position.page }
     private var query: String { (songsOnly ? category.rawValue + String(catalogueRevision) : "") + ":" + term }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if tab != .following || !following.isEmpty {
                 SearchBox(placeholder: songsOnly ? "艺人或作品名" : "姓名或英文名",
-                          text: tab == .search ? $search : $localSearch)
+                          text: $position.term)
             }
             if tab == .search {
                 PillPicker(labels: ["艺人", "作品"], selected: songsOnly ? 1 : 0, tint: palette.now) {
-                    songsOnly = $0 == 1
+                    position.songsOnly = $0 == 1
                 }
-                if songsOnly { CategoryPicker(category: $category) }
+                if songsOnly { CategoryPicker(category: $position.category) }
             }
             Group {
                 if songsOnly {
@@ -70,7 +69,7 @@ struct Directory: View {
             .scrollIf(!insideScroll)
             .id(String(page) + query)
         }
-        .onChange(of: query) { _, _ in page = 0 }
+        .onChange(of: query) { _, _ in position.page = 0 }
         .task(id: query) {
             guard songsOnly else { return }
             // Coalesce keystrokes. Find, sort and deduplicate once per query.
@@ -98,7 +97,7 @@ struct Directory: View {
                               open: { visit(artist, tab == .music || tab == .search ? .listeners : .views) },
                               save: { follow(artist) })
                 }
-                PageLinks(page: page, count: displayed.count, tint: palette.now) { page = $0 }
+                PageLinks(page: page, count: displayed.count, tint: palette.now) { position.page = $0 }
             }
         }.padding(.bottom, 12)
     }
@@ -113,7 +112,7 @@ struct Directory: View {
                 ForEach(Pages.slice(found, page: page)) { match in
                     SongRow(song: match.song, person: match.artist) { visit(match.artist, .originals) }
                 }
-                PageLinks(page: page, count: found.count, tint: palette.music) { page = $0 }
+                PageLinks(page: page, count: found.count, tint: palette.music) { position.page = $0 }
             }
         }.padding(.bottom, 12)
     }

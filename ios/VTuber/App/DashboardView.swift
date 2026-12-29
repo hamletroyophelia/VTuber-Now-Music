@@ -3,10 +3,10 @@ import Foundation
 
 struct DashboardView: View {
     @State private var app = Dashboard()
-    @State private var loaded = false
-    @State private var headerReady = false
+    private enum Launch { case reading, navigation, filters, ready }
+    @State private var launch = Launch.reading
+    private var loaded: Bool { launch == .ready }
     @State private var progress = 0
-    @State private var search = ""
     @State private var notice = ""
     @State private var syncing = false
     @State private var catalogueRevision = 0
@@ -30,7 +30,7 @@ struct DashboardView: View {
     var body: some View {
         ZStack {
             palette.canvas.ignoresSafeArea()
-            if loaded || headerReady {
+            if launch != .reading {
                 #if os(iOS)
                 content
                 #else
@@ -65,7 +65,7 @@ struct DashboardView: View {
                         PillPicker(labels: app.choices, selected: app.page, tint: accent) { app.select($0) }
                             .padding(.bottom, 4)
                     }
-                    if app.isBoard {
+                    if app.isBoard && launch != .navigation {
                         BoardControls(state: $app.active, archive: app.archive, stacked: stacked)
                             .id(app.active.filter.metric.rawValue)
                     }
@@ -81,7 +81,7 @@ struct DashboardView: View {
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
         .allowsHitTesting(loaded && app.route == nil)
-        .accessibilityHidden(app.route != nil)
+        .accessibilityHidden(!loaded || app.route != nil)
     }
 
     private var header: some View {
@@ -122,10 +122,10 @@ struct DashboardView: View {
                 .scrollIf(!short)
                 .id(app.tab.rawValue + String(app.page) + app.active.filter.metric.rawValue + String(app.active.page))
         } else if app.tab == .now && app.members == 2 {
-            CompareView(archive: app.archive, initial: app.now.filter.metric, visit: visit)
+            CompareView(archive: app.archive, initial: app.now.filter.metric, position: $app.comparison, visit: visit)
                 .scrollIf(!short)
         } else {
-            Directory(tab: app.tab, archive: app.archive, following: app.following, search: $search,
+            Directory(tab: app.tab, archive: app.archive, following: app.following, position: $app.directory,
                       insideScroll: short, catalogueRevision: catalogueRevision, visit: visit, follow: follow)
                 .id(app.tab.rawValue)
         }
@@ -163,28 +163,41 @@ struct DashboardView: View {
     private func start() async {
         guard !loaded else { return }
         do {
-            var data = try await Library.bootstrap { progress = $0 }
+            // Populate value types off-screen. Publishing an entire dashboard
+            // once keeps independent boards from invalidating one another's UI.
+            var ready = Dashboard()
+            var data = try await Library.bootstrap { percent in
+                let step = percent * 8 / 100 * 10
+                if step != progress { progress = step }
+            }
             #if os(iOS)
             let saved = UserDefaults.standard.stringArray(forKey: "followedChannels.v1") ?? []
-            app.following = Set(saved.filter { Library.byID[$0] != nil })
+            ready.following = Set(saved.filter { Library.byID[$0] != nil })
             let restored = await Repository.shared.restore()
             data.merge(restored.update)
             notice = restored.message
             #endif
             try Task.checkCancellation()
-            app.archive = data
-            app.now = Playback(Board(.now, data, Library.people))
+            ready.archive = data
+            ready.now = Playback(Board(.now, data, Library.people))
+            progress = 86
+            try await Task.sleep(nanoseconds: 16_000_000)
+            ready.music = Playback(Board(.music, data, Library.people))
+            progress = 93
+            try await Task.sleep(nanoseconds: 16_000_000)
+            ready.followers = Playback(Board(.followers, data, Library.people))
+            progress = 100
+            try await Task.sleep(nanoseconds: 16_000_000)
+            app = ready
             #if !os(iOS)
-            // Let the browser lay out the controls while the independent
-            // Music boards are prepared. Avoid a single long first frame.
-            headerReady = true
-            try await Task.sleep(nanoseconds: 90_000_000)
+            // Give the single-threaded preview a rendering opportunity between
+            // the navigation, date controls and the first interactive page.
+            launch = .navigation
+            try await Task.sleep(nanoseconds: 200_000_000)
+            launch = .filters
+            try await Task.sleep(nanoseconds: 250_000_000)
             #endif
-            app.music = Playback(Board(.music, data, Library.people))
-            try await Task.sleep(nanoseconds: 16_000_000)
-            app.followers = Playback(Board(.followers, data, Library.people))
-            try await Task.sleep(nanoseconds: 16_000_000)
-            loaded = true
+            launch = .ready
         } catch { /* A cancelled window restarts its task on reappearance. */ }
     }
 

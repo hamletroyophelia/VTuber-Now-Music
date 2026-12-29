@@ -18,7 +18,7 @@ struct RankingList: View {
         let rows = Pages.slice(all, page: state.page)
         let currentPeak = state.pagePeak
         let maxValue = state.running ? max(state.board.peak, currentPeak) : currentPeak
-        LazyVStack(spacing: 6) {
+        rankStack {
             if rows.isEmpty {
                 if state.filter.growth && state.board.latest != nil {
                     EmptyNote(icon: "calendar", title: "暂无 \(state.filter.period) 天增量",
@@ -100,6 +100,16 @@ struct RankingList: View {
                 withAnimation(transitionMotion(0.52, reduced: reduce)) { state.tick() }
             }
         }
+    }
+
+    @ViewBuilder private func rankStack<Rows: View>(@ViewBuilder rows: () -> Rows) -> some View {
+        #if os(iOS)
+        LazyVStack(spacing: 6) { rows() }
+        #else
+        // A five-row preview page fits in memory. Avoid extra layout passes
+        // from virtualizing a short list during startup and rank movements.
+        VStack(spacing: 6) { rows() }
+        #endif
     }
 
     private func accessible(_ p: Placed) -> String {

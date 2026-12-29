@@ -119,6 +119,23 @@ enum Checks {
         t.check(playback.canResume && !playback.running, "pause")
         playback.seek(0)
         t.check(playback.date == 31 && playback.adjacent(-1) == nil, "invalid manual date")
+        var app = Dashboard()
+        app.jump(.search)
+        let search = DirectoryPosition(term: "Suisei", page: 1, category: .karaoke, songsOnly: true)
+        app.directory = search
+        app.open(.profile(a, .originals))
+        app.route = nil
+        t.check(app.directory == search, "restore work category on return")
+        app.jump(.now)
+        t.check(app.directory == DirectoryPosition(), "search does not filter Now")
+        app.directory.term = "a"
+        let pairView = ComparisonPosition(field: .followers, first: b, second: a, recent: false, selected: 8)
+        app.comparison = pairView
+        app.open(.profile(b, .followers))
+        app.jump(.search)
+        t.check(app.directory == search, "independent directory positions")
+        app.jump(.now)
+        t.check(app.comparison == pairView && app.directory.term == "a", "restore pair, date and directory")
         data.checked["channel"] = 100
         t.check(!data.isFresh("channel", at: 99, ttl: 10), "future timestamp")
         t.check(data.isFresh("channel", at: 109, ttl: 10) && !data.isFresh("channel", at: 110, ttl: 10), "cache boundary")

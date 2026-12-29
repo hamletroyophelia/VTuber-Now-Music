@@ -5,21 +5,17 @@ import SwiftUI
 struct CompareView: View {
     let archive: Archive
     let initial: Metric
+    @Binding var position: ComparisonPosition
     let visit: (Artist, Metric) -> Void
-    @State private var field: Metric?
-    @State private var first: Artist?
-    @State private var second: Artist?
     @State private var picking: Int?
     @State private var term = ""
     @State private var page = 0
-    @State private var recent = true
-    @State private var selected: Day?
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
-    private var metric: Metric { field ?? initial }
+    private var metric: Metric { position.field ?? initial }
     private var options: [Metric] { [.subscribers, .views, .listeners, .originals, .followers] }
-    private var left: Artist? { first ?? Library.people.first { $0.official == "hoshimachi-suisei" } }
-    private var right: Artist? { second ?? Library.people.first { $0.official == "houshou-marine" } }
+    private var left: Artist? { position.first ?? Library.people.first { $0.official == "hoshimachi-suisei" } }
+    private var right: Artist? { position.second ?? Library.people.first { $0.official == "houshou-marine" } }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -33,8 +29,8 @@ struct CompareView: View {
                 } else {
                     PillPicker(labels: ["订阅数", "播放数", "月听众", "原创播放", "关注者"],
                                selected: options.firstIndex(of: metric) ?? 0, tint: palette.accent(metric)) { index in
-                        field = options[index]
-                        selected = nil
+                        position.field = options[index]
+                        self.position.selected = nil
                     }
                     comparison(left, right)
                 }
@@ -71,9 +67,9 @@ struct CompareView: View {
             LazyVStack(spacing: 5) {
                 ForEach(Pages.slice(options, page: page)) { artist in
                     Button {
-                        if position == 0 { first = artist } else { second = artist }
+                        if position == 0 { self.position.first = artist } else { self.position.second = artist }
                         picking = nil
-                        selected = nil
+                        self.position.selected = nil
                     } label: {
                         HStack {
                             Portrait(artist: artist, size: 34)
@@ -91,22 +87,22 @@ struct CompareView: View {
     }
 
     private func comparison(_ a: Artist, _ b: Artist) -> some View {
-        let pair = Comparison(archive.series(a.id, metric), archive.series(b.id, metric), recent: recent)
+        let pair = Comparison(archive.series(a.id, metric), archive.series(b.id, metric), recent: position.recent)
         let points = pair.points
-        let i = points.firstIndex { $0.day == selected } ?? max(0, points.count - 1)
+        let i = points.firstIndex { $0.day == position.selected } ?? max(0, points.count - 1)
         return VStack(spacing: 9) {
             HStack {
                 Text("共同记录 \(points.count) 期").font(.subheadline).foregroundStyle(palette.secondary)
                 Spacer(minLength: 1)
-                PillPicker(labels: ["近 30 天", "全部"], selected: recent ? 0 : 1, tint: palette.accent(metric)) {
-                    recent = $0 == 0
-                    selected = nil
+                PillPicker(labels: ["近 30 天", "全部"], selected: position.recent ? 0 : 1, tint: palette.accent(metric)) {
+                    position.recent = $0 == 0
+                    self.position.selected = nil
                 }.frame(width: 140)
             }
             if !points.isEmpty {
                 HStack {
                     IconButton(icon: "chevron.left", title: "上一个共同日期", color: palette.secondary) {
-                        if i > 0 { selected = points[i - 1].day }
+                        if i > 0 { position.selected = points[i - 1].day }
                     }.disabled(i == 0)
                     VStack(spacing: 2) {
                         Text(UTC.iso(points[i].day)).font(.subheadline.bold())
@@ -114,11 +110,11 @@ struct CompareView: View {
                             .font(.caption).foregroundStyle(palette.secondary)
                     }.monospacedDigit().frame(maxWidth: .infinity)
                     IconButton(icon: "chevron.right", title: "下一个共同日期", color: palette.secondary) {
-                        if i + 1 < points.count { selected = points[i + 1].day }
+                        if i + 1 < points.count { position.selected = points[i + 1].day }
                     }.disabled(i + 1 == points.count)
                 }.padding(.vertical, 3).panel(palette.paper)
                 if points.count > 1 {
-                    SharedChart(pair: pair, index: i, first: a, second: b) { selected = $0 }
+                    SharedChart(pair: pair, index: i, first: a, second: b) { position.selected = $0 }
                     if pair.left.hasReportedDrop(metric) || pair.right.hasReportedDrop(metric) {
                         Text("来源记录中播放总量有回落，图中保留原值。")
                             .font(.caption).foregroundStyle(palette.secondary)

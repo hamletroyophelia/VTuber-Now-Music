@@ -32,6 +32,23 @@ enum Sheet: Identifiable {
     }
 }
 
+/// Only session navigation belongs here. Never put a search term in an
+/// exported archive or persist it in the user's statistics cache.
+struct DirectoryPosition: Equatable {
+    var term = ""
+    var page = 0
+    var category = Category.all
+    var songsOnly = false
+}
+
+struct ComparisonPosition: Equatable {
+    var field: Metric?
+    var first: Artist?
+    var second: Artist?
+    var recent = true
+    var selected: Day?
+}
+
 /// Keep Now, Music and followers cursors independent. A selection on one
 /// board never advances a hidden replay or clears another board's history.
 struct Dashboard {
@@ -44,6 +61,12 @@ struct Dashboard {
     var members = 1
     var artists = 1
     var route: Sheet?
+    var comparison = ComparisonPosition()
+    private var directories: [SectionTab: DirectoryPosition] = [:]
+    var directory: DirectoryPosition {
+        get { directories[tab] ?? DirectoryPosition() }
+        set { directories[tab] = newValue }
+    }
     var page: Int { tab == .music ? artists : members }
     var isBoard: Bool { (tab == .now && page == 1) || (tab == .music && page != 0) }
     var choices: [String] { tab == .music ? ["名单", "音乐榜", "关注者"] : ["名单", "增长", "趋势对比"] }

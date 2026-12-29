@@ -24,8 +24,8 @@ struct Palette {
     let dark: Bool
     init(_ scheme: ColorScheme) { dark = scheme == .dark }
 
-    var now: Color { Color(hex: dark ? "5CC3FB" : "0076AB") }
-    var music: Color { Color(hex: dark ? "FF667B" : "D90825") }
+    var now: Color { Color(hex: dark ? "5CC3FB" : "006F9F") }
+    var music: Color { Color(hex: dark ? "FF667B" : "D00624") }
     var rise: Color { Color(hex: dark ? "53D4AA" : "00795A") }
     var down: Color { Color(hex: dark ? "FFABA8" : "BE2C37") }
     var selection: Color { dark ? Color(hex: "17171D") : Color.white }
@@ -47,7 +47,11 @@ struct Palette {
         let brightness = 0.299 * r + 0.587 * g + 0.114 * b
         let factor = dark ? max(0, ((label ? 0.77 : 0.64) - brightness) / max(0.01, 1 - brightness))
                           : min(1, (label ? 0.38 : 0.68) / max(0.01, brightness))
-        func adjust(_ v: Double) -> Double { dark ? v + (1 - v) * factor : v * factor }
+        // Small labels also sit on tinted portraits and inset chart cards.
+        // Keep the source hue for bars while giving text extra contrast.
+        func adjust(_ v: Double) -> Double {
+            dark ? v + (1 - v) * factor : v * factor * (label ? 0.84 : 1)
+        }
         return Color(red: adjust(r), green: adjust(g), blue: adjust(b))
     }
 }
@@ -78,12 +82,12 @@ struct Portrait: View {
             .font(.system(size: size * 0.46, weight: .bold, design: .rounded))
             .foregroundStyle(palette.member(artist, label: true))
             .frame(width: size, height: size)
-            .background(hue.opacity(0.22))
+            .background(hue.opacity(0.22), in: Circle())
     }
 
     var body: some View {
+        #if os(iOS)
         Group {
-            #if os(iOS)
             if let url = URL(string: "https://hololive.hololivepro.com/wp-content/" + artist.avatar) {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
@@ -91,13 +95,13 @@ struct Portrait: View {
                     } else { initials }
                 }
             } else { initials }
-            #else
-            initials
-            #endif
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
         .accessibilityHidden(true)
+        #else
+        initials.accessibilityHidden(true)
+        #endif
     }
 }
 
