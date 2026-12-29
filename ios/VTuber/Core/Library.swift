@@ -18,17 +18,18 @@ enum Library {
         let songs = Snapshot.songs.utf8.split(separator: 10)
         let total = rows.count + songs.count
         for (index, line) in rows.enumerated() {
-            if index % 28 == 0 {
+            if index % 14 == 0 {
                 progress(index * 100 / total)
-                try await Task.sleep(nanoseconds: 6_000_000)
+                try await Task.sleep(nanoseconds: 3_000_000)
             }
             let parts = line.split(separator: 124)
             guard parts.count == 5, let metric = Metric(rawValue: utf8(parts[1])),
                   let start = UTC.day(utf8(parts[2])), let step = Int(utf8(parts[3])), step > 0 else { continue }
             let id = utf8(parts[0])
             guard byID[id] != nil else { continue }
-            var samples = Series()
-            for (i, item) in parts[4].split(separator: 44, omittingEmptySubsequences: false).enumerated() {
+            let values = parts[4].split(separator: 44, omittingEmptySubsequences: false)
+            var samples = Series(minimumCapacity: values.count)
+            for (i, item) in values.enumerated() {
                 let pair = item.split(separator: 47)
                 guard let raw = pair.first, let value = Count(utf8(raw)), (0...Reading.limit).contains(value) else { continue }
                 samples[start + i * step] = Reading(value, monthly: pair.count == 2 ? Count(utf8(pair[1])) : nil)
@@ -36,9 +37,9 @@ enum Library {
             data.merge(samples, id: id, metric: metric)
         }
         for (index, line) in songs.enumerated() {
-            if index % 64 == 0 {
+            if index % 32 == 0 {
                 progress((rows.count + index) * 100 / total)
-                try await Task.sleep(nanoseconds: 6_000_000)
+                try await Task.sleep(nanoseconds: 3_000_000)
             }
             let f = line.split(separator: 124, omittingEmptySubsequences: false).map(utf8)
             guard f.count == 6, byID[f[0]] != nil, Identifier.isVideo(f[1]),

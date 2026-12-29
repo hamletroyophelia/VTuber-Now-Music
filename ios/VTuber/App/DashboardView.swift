@@ -3,7 +3,10 @@ import Foundation
 
 struct DashboardView: View {
     @State private var app = Dashboard()
-    private enum Launch { case reading, navigation, filters, ready }
+    private enum Launch: Int {
+        case reading, heading, dock, navigation, calendar, filters, firstRows, ready
+        func shows(_ section: Launch) -> Bool { rawValue >= section.rawValue }
+    }
     @State private var launch = Launch.reading
     private var loaded: Bool { launch == .ready }
     @State private var progress = 0
@@ -50,22 +53,31 @@ struct DashboardView: View {
             if next != .active { app.active.pause() }
         }
         .onDisappear { syncJob?.cancel() }
+        #else
+        .task(id: launch) { await nextRender(from: launch) }
         #endif
     }
 
     private var content: some View {
         GeometryReader { geo in
+            #if os(iOS)
             let short = geo.size.height < 570 || accessible
+            #else
+            // A single scroller keeps the live list in place during a preview
+            // rotation. The native app keeps controls pinned on tall screens.
+            let short = true
+            #endif
             let stacked = geo.size.width < 355 || accessible
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     header
-                    if app.tab == .now || app.tab == .music {
+                    if launch.shows(.navigation) && (app.tab == .now || app.tab == .music) {
                         PillPicker(labels: app.choices, selected: app.page, tint: accent) { app.select($0) }
                             .padding(.bottom, 4)
                     }
-                    if app.isBoard && launch != .navigation {
-                        BoardControls(state: $app.active, archive: app.archive, stacked: stacked)
+                    if app.isBoard && launch.shows(.calendar) {
+                        BoardControls(state: $app.active, archive: app.archive, stacked: stacked,
+                                      onlyCalendar: launch == .calendar)
                             .id(app.active.filter.metric.rawValue)
                     }
                     pageBody(stacked: stacked, short: short)
@@ -73,7 +85,9 @@ struct DashboardView: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .scrollIf(short)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                Dock(tab: app.tab) { app.jump($0) }
+                if launch.shows(.dock) {
+                    Dock(tab: app.tab) { app.jump($0) }
+                }
             }
             .padding(.horizontal, geo.size.width < 380 ? 12 : 16)
             .frame(maxWidth: 720)
@@ -111,11 +125,12 @@ struct DashboardView: View {
     }
 
     @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
-        if !loaded {
-            ProgressView("正在整理榜单…")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        if !launch.shows(.firstRows) {
+            Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
+                .frame(maxWidth: .infinity).padding(.vertical, 18)
         } else if app.isBoard {
             RankingList(state: $app.active, archive: app.archive, following: app.following, stacked: stacked,
+                        firstPass: launch == .firstRows,
                         visit: visit, follow: follow)
                 .frame(maxWidth: .infinity)
                 .scrollIf(!short)
@@ -188,17 +203,26 @@ struct DashboardView: View {
             progress = 100
             try await Task.sleep(nanoseconds: 16_000_000)
             app = ready
-            #if !os(iOS)
-            // Give the single-threaded preview a rendering opportunity between
-            // the navigation, date controls and the first interactive page.
-            launch = .navigation
-            try await Task.sleep(nanoseconds: 200_000_000)
-            launch = .filters
-            try await Task.sleep(nanoseconds: 250_000_000)
-            #endif
+            #if os(iOS)
             launch = .ready
+            #else
+            launch = .heading
+            #endif
         } catch { /* A cancelled window restarts its task on reappearance. */ }
     }
+
+    #if !os(iOS)
+    /// Wait for the preceding SwiftUI hierarchy to mount before scheduling
+    /// the next one. Each row has its real ID and value from the start.
+    private func nextRender(from phase: Launch) async {
+        guard phase != .reading, let next = Launch(rawValue: phase.rawValue + 1) else { return }
+        do {
+            try await Task.sleep(nanoseconds: 320_000_000)
+            guard !Task.isCancelled, phase == launch else { return }
+            launch = next
+        } catch { /* The window or phase changed. */ }
+    }
+    #endif
 
     private func restore(_ url: URL) {
         #if os(iOS)

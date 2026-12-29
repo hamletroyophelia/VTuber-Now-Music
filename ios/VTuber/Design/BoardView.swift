@@ -4,6 +4,7 @@ struct BoardControls: View {
     @Binding var state: Playback
     let archive: Archive
     var stacked: Bool
+    let onlyCalendar: Bool
     @State private var browsing = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
@@ -15,30 +16,34 @@ struct BoardControls: View {
         VStack(spacing: 1) {
             if stacked {
                 calendar
-                HStack(spacing: 10) { periodPicker; scorePicker }
-                if filter.metric == .followers {
-                    HStack {
-                        audienceTitle
-                        Spacer(minLength: 0)
-                    }.padding(.horizontal, 4).frame(minHeight: 37)
-                } else { metrics }
+                if !onlyCalendar {
+                    HStack(spacing: 10) { periodPicker; scorePicker }
+                    if filter.metric == .followers {
+                        HStack {
+                            audienceTitle
+                            Spacer(minLength: 0)
+                        }.padding(.horizontal, 4).frame(minHeight: 37)
+                    } else { metrics }
+                }
             } else {
                 HStack(spacing: 8) {
                     calendar
                     periodPicker.frame(width: 138)
                 }
-                HStack(spacing: 6) {
-                    if filter.metric == .followers {
-                        audienceTitle
-                        Spacer(minLength: 0)
-                    } else { metrics }
-                    scorePicker.frame(width: 114)
+                if !onlyCalendar {
+                    HStack(spacing: 6) {
+                        if filter.metric == .followers {
+                            audienceTitle
+                            Spacer(minLength: 0)
+                        } else { metrics }
+                        scorePicker.frame(width: 114)
+                    }
                 }
             }
             if browsing && !state.running && state.board.dates.count > 1 {
                 timeline
             }
-            if !state.board.dates.isEmpty {
+            if !onlyCalendar && !state.board.dates.isEmpty {
                 HStack {
                     Text("入榜 \(state.rows.count) / \(state.board.population)")
                     Spacer(minLength: 2)

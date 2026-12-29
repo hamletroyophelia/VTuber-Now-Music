@@ -10,11 +10,21 @@ typealias ChannelSeries = [String: Series]
 enum UTC {
     static var today: Day { Int(floor(Date().timeIntervalSince1970 / 86_400)) }
 
-    private static let calendar: Calendar = {
-        var value = Calendar(identifier: .gregorian)
-        value.timeZone = TimeZone(secondsFromGMT: 0)!
-        return value
-    }()
+    private static let before = [0,31,59,90,120,151,181,212,243,273,304,334,365]
+
+    private static func leap(_ year: Int) -> Bool {
+        year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    }
+
+    private static func january(_ year: Int) -> Day {
+        let n = year - 1
+        // The 1,969 years before the epoch contain 477 leap days.
+        return (year - 1970) * 365 + n / 4 - n / 100 + n / 400 - 477
+    }
+
+    private static func offset(_ month: Int, in year: Int) -> Int {
+        before[month - 1] + (month > 2 && leap(year) ? 1 : 0)
+    }
 
     static func day(_ text: String) -> Day? {
         let bytes = Array(text.utf8)
@@ -28,18 +38,27 @@ enum UTC {
             else { d = d * 10 + digit }
         }
         guard (1970...9999).contains(y), (1...12).contains(m), d > 0 else { return nil }
-        let leap = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)
-        let before = [0,31,59,90,120,151,181,212,243,273,304,334,365]
-        guard d <= before[m] - before[m-1] + (leap && m == 2 ? 1 : 0) else { return nil }
-        let n = y - 1
-        let leapDays = n / 4 - n / 100 + n / 400 - 477
-        return (y - 1970) * 365 + leapDays + before[m-1] + (m > 2 && leap ? 1 : 0) + d - 1
+        let start = offset(m, in: y)
+        guard d <= offset(m + 1, in: y) - start else { return nil }
+        return january(y) + start + d - 1
     }
 
     static func iso(_ day: Day) -> String {
-        let date = Date(timeIntervalSince1970: Double(day) * 86_400)
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        // A day is already UTC. Invert the same Gregorian calculation without
+        // initializing a locale, time-zone database or formatter on first draw.
+        guard day >= january(1), day < january(10_000) else { return "—" }
+        var year = 1, end = 10_000
+        while end - year > 1 {
+            let mid = (year + end) / 2
+            if january(mid) <= day { year = mid } else { end = mid }
+        }
+        let ordinal = day - january(year)
+        var month = 12
+        while month > 1 && offset(month, in: year) > ordinal { month -= 1 }
+        let number = ordinal - offset(month, in: year) + 1
+        let y = String(year)
+        func two(_ n: Int) -> String { n < 10 ? "0" + String(n) : String(n) }
+        return String(repeating: "0", count: 4 - y.count) + y + "-" + two(month) + "-" + two(number)
     }
 }
 

@@ -5,6 +5,7 @@ struct RankingList: View {
     let archive: Archive
     let following: Set<String>
     let stacked: Bool
+    let firstPass: Bool
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
     @Environment(\.colorScheme) private var scheme
@@ -15,7 +16,8 @@ struct RankingList: View {
 
     var body: some View {
         let all = state.rows
-        let rows = Pages.slice(all, page: state.page)
+        let page = Pages.slice(all, page: state.page)
+        let rows = firstPass ? page.prefix(2) : page
         let currentPeak = state.pagePeak
         let maxValue = state.running ? max(state.board.peak, currentPeak) : currentPeak
         rankStack {
@@ -79,7 +81,10 @@ struct RankingList: View {
                 }
                 .panel(palette.paper)
             }
-            if !rows.isEmpty {
+            if firstPass {
+                Text("正在整理榜单…").font(.footnote)
+                    .foregroundStyle(palette.secondary).padding(.top, 16)
+            } else if !rows.isEmpty {
                 PageLinks(page: state.page, count: all.count, tint: accent) { state.go(to: $0) }
                 #if !os(iOS)
                 if state.expanded == nil {

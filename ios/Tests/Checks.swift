@@ -60,6 +60,16 @@ enum Checks {
         t.check(UTC.day("2100-02-29") == nil && UTC.day("2026-02-29") == nil, "invalid leap")
         t.check(UTC.day("2026-13-01") == nil && UTC.day("2026-2-01") == nil, "invalid date")
         t.check(UTC.iso(now) == "2026-12-29" && now == 20816, "utc")
+        // UTC days independently computed from Python's datetime.date.
+        let boundaries = [(789, "1972-02-29"), (10956, "1999-12-31"), (11016, "2000-02-29"),
+                          (11017, "2000-03-01"), (19782, "2024-02-29"), (24855, "2038-01-19"),
+                          (47481, "2099-12-31"), (47540, "2100-02-28"), (47541, "2100-03-01"),
+                          (84065, "2200-03-01"), (120589, "2300-03-01"), (157113, "2400-02-29"),
+                          (157114, "2400-03-01"), (2932896, "9999-12-31")]
+        for (day, iso) in boundaries {
+            t.check(UTC.iso(day) == iso && UTC.day(iso) == day, "civil day " + iso)
+        }
+        t.check(UTC.iso(-1) == "1969-12-31" && UTC.iso(Int.max) == "—", "formatting boundaries")
         t.check(Format.full(2_906_563_168) == "2,906,563,168", "64-bit value")
         t.check(Format.compact(-15000) == "−1.5 万" && Format.compact(100_000_000) == "1 亿", "compact")
         t.check(Format.compact(0, signed: true) == "0", "true zero")

@@ -22,6 +22,9 @@ class Preview:
                                      color_scheme=args.scheme)
         self.page.set_default_timeout(12000)
         self.page.goto(f"http://127.0.0.1:{args.port}/")
+        if args.settle:
+            print("Waiting before first inspection", args.settle, "seconds", flush=True)
+            self.wait(args.settle * 1000)
         if args.flow != "startup":
             self.ready()
 
@@ -36,16 +39,18 @@ class Preview:
                 body = frame.locator("body").inner_text(timeout=2000)
                 if "stopped responding" in body or "Could not open" in body:
                     raise AssertionError(body[:180])
-                current = next((name for word, name in [("入榜", "ranking"), ("正在整理", "filters"),
-                                                          ("正在读取", "archive")] if word in body), None)
+                stages = [("大空スバル", "full page"), ("兎田ぺこら", "leaders"), ("入榜", "controls"),
+                          ("正在整理", "navigation"), ("正在读取", "archive")]
+                current = next((name for word, name in stages if word in body), None)
                 if current and current != stage:
                     print(f"Visible {current} at {time.monotonic() - start:.1f}s", flush=True)
                     stage = current
-                if "视频播放数" in body and "入榜" in body:
+                if "视频播放数" in body and "入榜" in body and current == "full page":
                     self.app = frame
                     self.viewer = self.page.frames[1]
                     self.button("回放排行榜").wait_for()
                     self.button("第 1 名", False).wait_for()
+                    self.button("第 5 名", False).wait_for()
                     self.wait(680)
                     self.expect("2026.12.29", "56 / 76")
                     return
@@ -244,7 +249,7 @@ class Preview:
         self.tap("がうる・ぐら，查看主页")
         self.expect("个人趋势", "167,202", "原创曲播放数", "无记录")
         self.tap("原创曲播放数", False)
-        self.expect("暂无原创曲播放数", "其他指标可单独查看")
+        self.expect("暂无原创曲播放数", "其他指标可单独查看", "暂无作品选录")
         self.capture("single-series")
         self.tap("每月听众", False)
         self.expect("167,202")
@@ -273,6 +278,22 @@ class Preview:
         self.wait(420)
         self.viewer.get_by_role("button", name="Rotate", exact=True).click()
         check("rotated")
+        self.tap("第 1 名", False)
+        self.expect("艺人主页", "1,018,525")
+        link = self.button("艺人主页", False).bounding_box()
+        self.page.mouse.move(link["x"] + 4, link["y"] + 10)
+        self.page.mouse.wheel(0, 245)
+        self.wait(1150)
+        plot = self.button("每月听众 · 总量", False).bounding_box()
+        frame = self.app.frame_element().bounding_box()
+        if not (plot and frame["y"] < plot["y"] < frame["y"] + frame["height"] - 200):
+            raise AssertionError("The landscape chart did not scroll into view")
+        self.capture("rotated-expanded", viewer=True)
+        self.tap("第 1 名", False)
+        self.tap("上一期")
+        self.expect("2026.12.24")
+        self.tap("下一期")
+        self.expect("2026.12.27")
         menu.select_option(label="Tablet")
         check("tablet")
         menu.select_option(label="Phone")
@@ -326,6 +347,43 @@ class Preview:
         self.tap("关闭")
         self.expect("视频播放数")
 
+    def navigation(self):
+        def drag(direction):
+            box = self.button("选择日期", False).bounding_box()
+            x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+            self.page.mouse.move(x, y)
+            self.page.mouse.down()
+            self.page.mouse.move(x + direction * 42, y, steps=5)
+            self.page.mouse.up()
+            self.wait(900)
+
+        drag(1)
+        self.expect("2026.12.28")
+        self.tap("Music")
+        self.expect("2026.12.27")
+        self.tap("上一期")
+        self.expect("2026.12.24")
+        self.tap("Now")
+        self.expect("2026.12.28")
+        drag(-1)
+        self.expect("2026.12.29")
+        self.tap("回放排行榜", pause=1450)
+        self.button("暂停回放").wait_for()
+        self.tap("Music")
+        self.expect("2026.12.24")
+        self.tap("Now")
+        self.button("继续回放").wait_for()
+        date = re.search(r"2026\.\d\d\.\d\d", self.text())[0]
+        self.wait(1800)
+        self.expect(date)
+        self.tap("继续回放", pause=1580)
+        self.tap("历史记录与数据来源")
+        self.expect("云端交互预览")
+        self.tap("关闭")
+        self.button("继续回放").wait_for()
+        if re.search(r"2026\.\d\d\.\d\d", self.text())[0] <= date:
+            raise AssertionError("Replay did not advance between pauses")
+
 
 def check_starts(browser, args):
     """Keep failed starts in the tally even if Reload app succeeds."""
@@ -376,14 +434,25 @@ def check_starts(browser, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
-    parser.add_argument("--flow", required=True, choices=["core", "replay", "music", "search", "sizes", "touch", "cursor", "startup", "gaps"])
+    parser.add_argument("--flow", required=True, choices=[
+        "core", "replay", "music", "search", "sizes", "touch", "cursor", "startup", "gaps", "navigation"
+    ])
     parser.add_argument("--starts", type=int, default=10)
-    parser.add_argument("--chromium")
+    parser.add_argument("--settle", type=int, default=0,
+                        help="Seconds to leave the viewer untouched after loading its URL")
+    engines = parser.add_mutually_exclusive_group()
+    engines.add_argument("--chromium", help="Path to a Chromium installation")
+    engines.add_argument("--webkit", nargs="?", const="default", metavar="PATH",
+                         help="Use Playwright WebKit, optionally at a specified executable path")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--scheme", choices=["light", "dark"], default="light")
     args = parser.parse_args()
     with sync_playwright() as api:
-        browser = api.chromium.launch(headless=True, executable_path=args.chromium)
+        if args.webkit:
+            browser = api.webkit.launch(headless=True, executable_path=None if args.webkit == "default" else args.webkit)
+        else:
+            browser = api.chromium.launch(headless=True, executable_path=args.chromium)
+        print(browser.browser_type.name, browser.version, args.scheme, flush=True)
         try:
             if args.flow == "startup":
                 check_starts(browser, args)
