@@ -11,6 +11,7 @@ use std::{
     fs::{self, File},
     io::{BufWriter, Write},
     path::{Path, PathBuf},
+    sync::OnceLock,
 };
 pub fn fresh(at: i64, now: i64, seconds: i64) -> bool {
     at > 0 && at <= now && now - at < seconds
@@ -66,6 +67,10 @@ pub struct Store {
     pub bulletin: Bulletin,
     /// Publication cutoff for supplementing pre-upgrade artist caches.
     pub(crate) bundled_at: i64,
+    // Derived publication cards are built lazily. Refreshing the clock or
+    // opening a sheet should never rebuild thousands of works.
+    pub(crate) programs: OnceLock<Vec<Program>>,
+    pub(crate) music: OnceLock<Vec<Program>>,
     pub supplements: BTreeMap<String, Vec<Track>>,
     pub watch_later: Vec<Program>,
 }
@@ -97,6 +102,8 @@ impl Store {
             supplements: bulletin.supplements(),
             bulletin,
             bundled_at,
+            programs: OnceLock::new(),
+            music: OnceLock::new(),
             watch_later,
             dir,
             org,
@@ -142,6 +149,8 @@ impl Store {
                 self.profiles.insert(a.id.clone(), p);
             }
         }
+        self.programs.take();
+        self.music.take();
         self.artists = list;
         self.match_artists();
         if self.roster.at > 0 && self.roster.at <= now {
@@ -192,6 +201,7 @@ impl Store {
         }
     }
     pub fn profile_mut(&mut self, id: &str) -> Result<&mut Profile> {
+        self.music.take();
         self.profiles.get_mut(id).ok_or(Problem::Format)
     }
     pub fn save_profile(&self, id: &str) -> Result<()> {
@@ -250,6 +260,7 @@ impl Store {
             partial,
         };
         write(&self.dir.join("live.json"), &events)?;
+        self.programs.take();
         self.schedule = events;
         Ok(())
     }
@@ -286,7 +297,12 @@ impl Store {
             return Err(Problem::Format);
         }
         write(&self.dir.join("bulletin.json"), &feed)?;
-        self.supplements = feed.supplements();
+        if section.music() {
+            self.music.take();
+            self.supplements = feed.supplements();
+        } else {
+            self.programs.take();
+        }
         self.bulletin = feed;
         Ok(())
     }

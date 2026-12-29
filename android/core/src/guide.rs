@@ -68,7 +68,7 @@ impl Section {
             Self::Mv => "MV",
             Self::Original => "原创 MV",
             Self::Cover => "翻唱 MV",
-            Self::Karaoke => "歌回 歌会 歌枠",
+            Self::Karaoke => "歌回 歌会 歌枠 karaoke",
             Self::Release => "音乐发行",
             Self::Home | Self::Saved => "",
         }
@@ -182,6 +182,12 @@ pub fn cover_path(path: &str) -> bool {
 }
 
 impl Program {
+    // Borrow keys while filtering. Only a release can share its numeric
+    // publisher ID with a video ID without denoting the same content.
+    fn identity(&self) -> (bool, &str) {
+        (self.kind == Section::Release, &self.key)
+    }
+
     pub fn id(&self) -> String {
         if self.kind == Section::Release {
             format!("release:{}", self.key)
@@ -539,10 +545,9 @@ impl Browse {
         }
     }
 
-    pub fn items(store: &Store, area: Area) -> Vec<Program> {
-        let feed = &store.bulletin;
-        let mut rows = Vec::new();
-        if area != Area::Music {
+    fn programs(store: &Store) -> &[Program] {
+        store.programs.get_or_init(|| {
+            let feed = &store.bulletin;
             let mut events: Vec<_> = if store.org == 0 {
                 feed.schedule.clone()
             } else {
@@ -577,40 +582,87 @@ impl Browse {
                 Section::Planned => (1, v.stamp.unwrap_or_default(), v.key.clone()),
                 _ => (2, -v.stamp.unwrap_or_default(), v.key.clone()),
             });
-            rows.extend(events);
-            rows.extend(feed.clips.clone());
-        }
-        if area != Area::Now {
-            rows.extend(works(store));
-            rows.extend(feed.releases.clone());
-        }
-        if area == Area::Personal {
-            rows.sort_by_key(|v| match v.kind {
-                Section::Live => (0, -v.stamp.unwrap_or_default()),
-                Section::Planned => (1, v.stamp.unwrap_or_default()),
-                _ => (2, -v.stamp.unwrap_or_default()),
-            });
-        }
-        let mut seen = HashSet::new();
-        rows.retain(|item| seen.insert(item.id()));
-        rows
+            events.extend(feed.clips.iter().cloned());
+            let mut seen = HashSet::new();
+            events.retain(|item| seen.insert(item.id()));
+            events
+        })
     }
 
-    pub fn find(store: &Store, key: &str) -> Option<Program> {
-        Self::items(store, Area::Personal)
-            .into_iter()
-            .chain(store.watch_later.iter().cloned())
-            .find(|p| p.id() == key)
+    fn music(store: &Store) -> &[Program] {
+        store.music.get_or_init(|| {
+            let mut rows = works(store);
+            let mut seen = HashSet::new();
+            rows.extend(
+                store
+                    .bulletin
+                    .releases
+                    .iter()
+                    .filter(|p| seen.insert(&p.key))
+                    .cloned(),
+            );
+            rows
+        })
+    }
+
+    pub fn items(store: &Store, area: Area) -> Vec<&Program> {
+        match area {
+            Area::Now => Self::programs(store).iter().collect(),
+            Area::Music => Self::music(store).iter().collect(),
+            Area::Personal => {
+                let mut rows = Self::programs(store)
+                    .iter()
+                    .chain(Self::music(store))
+                    .collect::<Vec<_>>();
+                rows.sort_by_key(|v| match v.kind {
+                    Section::Live => (0, -v.stamp.unwrap_or_default()),
+                    Section::Planned => (1, v.stamp.unwrap_or_default()),
+                    _ => (2, -v.stamp.unwrap_or_default()),
+                });
+                let mut seen = HashSet::new();
+                rows.retain(|item| seen.insert(item.identity()));
+                rows
+            }
+        }
+    }
+
+    /// The same YouTube video can be a live event and a published song.
+    /// Resolve a tap in the section it came from, including its play options.
+    pub fn find(store: &Store, area: Area, key: &str) -> Option<Program> {
+        let target = key
+            .strip_prefix("release:")
+            .map_or((false, key), |v| (true, v));
+        let row = match area {
+            Area::Now => Self::programs(store)
+                .iter()
+                .find(|p| p.identity() == target),
+            Area::Music => Self::music(store).iter().find(|p| p.identity() == target),
+            Area::Personal => Self::items(store, area)
+                .into_iter()
+                .chain(&store.watch_later)
+                .find(|p| p.identity() == target),
+        };
+        row.cloned()
     }
 
     pub fn describe(&self, store: &Store, area: Area, query: &str, now: i64) -> Value {
-        let mut list = Self::items(store, area);
         let cursor = match area {
             Area::Now => self.now,
             Area::Music => self.music,
             Area::Personal => self.personal,
         };
         let section = cursor.section;
+        let empty = area == Area::Personal
+            && if section == Section::Saved {
+                store.watch_later.is_empty()
+            } else {
+                store.favorites.artists.is_empty()
+            };
+        let mut list = if empty {
+            Vec::new()
+        } else {
+            Self::items(store, area)
+        };
         let targets: BTreeSet<_> = if query.is_empty() {
             BTreeSet::new()
         } else {
@@ -629,11 +681,11 @@ impl Browse {
         };
         if area == Area::Personal {
             if section == Section::Saved {
-                let current: BTreeMap<_, _> = list.iter().map(|v| (v.id(), v)).collect();
+                let current: BTreeMap<_, _> = list.iter().map(|v| (v.identity(), *v)).collect();
                 list = store
                     .watch_later
                     .iter()
-                    .map(|p| current.get(&p.id()).copied().unwrap_or(p).clone())
+                    .map(|p| current.get(&p.identity()).copied().unwrap_or(p))
                     .collect();
             } else {
                 list.retain(|p| {
@@ -676,7 +728,7 @@ impl Browse {
                 let slice: Vec<_> = list
                     .iter()
                     .filter(|p| p.kind == kind || kind == Section::Mv && p.kind.mv())
-                    .filter(|p| used.insert(p.id()))
+                    .filter(|p| used.insert(p.identity()))
                     .take(limit)
                     .collect();
                 if !slice.is_empty() {
@@ -717,6 +769,7 @@ impl Browse {
         Self::items(store, Area::Now)
             .into_iter()
             .filter(|p| p.artists.iter().any(|a| a == artist))
+            .cloned()
             .collect()
     }
 

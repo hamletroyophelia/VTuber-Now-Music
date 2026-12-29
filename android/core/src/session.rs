@@ -869,7 +869,7 @@ impl Session {
                 }
             }
             ProgramOpen { value } if self.content && self.detail.is_none() => {
-                self.browse.opened = guide::Browse::find(&self.store, &value);
+                self.browse.opened = guide::Browse::find(&self.store, self.area(), &value);
             }
             CloseProgram => self.browse.opened = None,
             SaveProgram => {

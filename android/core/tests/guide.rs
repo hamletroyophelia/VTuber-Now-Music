@@ -82,7 +82,9 @@ fn public_guide_has_same_entries_and_collaborations_as_swift() {
     assert_eq!(collab.key, "Y1OdONXfcjo");
     assert_eq!(collab.artists.len(), 4);
     assert_eq!(
-        Browse::find(&store, "release:891").unwrap().title,
+        Browse::find(&store, Area::Music, "release:891")
+            .unwrap()
+            .title,
         "Burning hope"
     );
     assert!(store
@@ -418,4 +420,48 @@ fn live_card_opens_artist_shows_and_keeps_the_return_path() {
     assert_eq!(run(&e, "panel", "songs")["detail"]["panel"], "songs");
     assert_eq!(run(&e, "panel", "trend")["detail"]["panel"], "trend");
     assert_eq!(e.dispatch(Action::Back, AT)["guide"]["section"], "home");
+}
+
+#[test]
+fn programme_indexes_follow_new_metadata_and_resolve_each_tab_independently() {
+    let root = Scratch::new();
+    let mut store = Store::open(&root.0, 0, AT);
+    let event = Browse::items(&store, Area::Now)[0].clone();
+    assert_eq!(event.kind, Section::Live);
+    assert!(Browse::find(&store, Area::Music, &event.key).is_none());
+
+    // A singing stream can be listed as both a broadcast and a musical work.
+    let song = Track {
+        kind: Kind::Karaoke,
+        video: event.key.clone(),
+        title: "Singing programme".to_owned(),
+        ..Default::default()
+    };
+    let artist = store.profile_mut(SORA).unwrap();
+    artist.songs = vec![song];
+    artist.songs_at = AT + 1;
+    let play = Browse::find(&store, Area::Music, &event.key).unwrap();
+    assert_eq!(play.kind, Section::Karaoke);
+    assert!(play.selection(&store).is_some());
+    assert_eq!(
+        Browse::find(&store, Area::Now, &event.key),
+        Some(event.clone())
+    );
+    assert_eq!(
+        Browse::items(&store, Area::Personal)
+            .iter()
+            .filter(|s| s.key == event.key)
+            .count(),
+        1
+    );
+
+    let mut changed = event.clone();
+    changed.title = "Updated broadcast".to_owned();
+    store
+        .save_bulletin(Section::Live, vec![changed.clone()], AT + 2)
+        .unwrap();
+    assert_eq!(Browse::find(&store, Area::Now, &event.key), Some(changed));
+    assert_eq!(Browse::find(&store, Area::Music, &event.key), Some(play));
+    store.profile_mut(SORA).unwrap().songs.clear();
+    assert!(Browse::find(&store, Area::Music, &event.key).is_none());
 }
