@@ -40,6 +40,34 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(button(startingWith: "查看音乐发行").waitForExistence(timeout: 5))
     }
 
+    func testLandscapeStartsWithAReadableProgram() {
+        let device = XCUIDevice.shared
+        let previous = device.orientation
+        defer { device.orientation = previous }
+        device.orientation = .landscapeLeft
+        let lead = button(startingWith: "查看采集时在播")
+        XCTAssertTrue(lead.waitForExistence(timeout: 8))
+        XCTAssertTrue(lead.isHittable)
+        XCTAssertTrue(lead.label.contains("夜にまったり"))
+        XCTAssertLessThanOrEqual(lead.frame.maxY, app.buttons["Now"].frame.minY + 1)
+
+        app.buttons["Music"].tap()
+        app.buttons["歌回"].tap()
+        button(startingWith: "查看歌回").tap()
+        let pin = app.buttons["收至迷你栏"]
+        XCTAssertTrue(pin.waitForExistence(timeout: 5))
+        if !pin.isHittable { app.swipeUp() }
+        pin.tap()
+        app.buttons["Now"].tap()
+        let mini = button(startingWith: "打开已选作品")
+        XCTAssertTrue(mini.waitForExistence(timeout: 5))
+        XCTAssertTrue(mini.isHittable)
+        XCTAssertTrue(lead.isHittable)
+        XCTAssertLessThanOrEqual(lead.frame.maxY, mini.frame.minY + 1)
+        lead.tap()
+        XCTAssertTrue(app.staticTexts["ときのそら"].waitForExistence(timeout: 5))
+    }
+
     func testSelectedWorkAcrossTabs() {
         app.buttons["Music"].tap()
         app.buttons["歌回"].tap()

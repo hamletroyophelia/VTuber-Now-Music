@@ -91,7 +91,7 @@ struct ProgramArt: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(item.kind == .clip ? "CLIP" : (item.kind.isMusic ? item.kind.label : "VTUBER NOW"))
                         .font(.system(.caption2, design: .rounded, weight: .bold))
-                    Text(coverLine).font(.system(.title2, design: .rounded, weight: .bold))
+                    Text(coverLine).font(.system(w < 225 ? .subheadline : .title2, design: .rounded, weight: .bold))
                         .lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(Color.white)
@@ -158,6 +158,7 @@ private struct SleevePrint: View {
 struct ProgramCard: View {
     let item: Program
     var featured = false
+    var artwork: CGFloat? = nil
     let open: () -> Void
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
@@ -166,7 +167,13 @@ struct ProgramCard: View {
     var body: some View {
         Button(action: open) {
             Group {
-                if featured {
+                if featured, let artwork {
+                    HStack(spacing: 14) {
+                        ProgramArt(item: item, featured: true)
+                            .frame(width: artwork, height: artwork * 9 / 16)
+                        caption.padding(.trailing, 6)
+                    }
+                } else if featured {
                     VStack(alignment: .leading, spacing: 9) {
                         ProgramArt(item: item, featured: true).aspectRatio(2.15, contentMode: .fit)
                         caption.padding(.horizontal, 7).padding(.bottom, 6)
@@ -241,6 +248,7 @@ struct ProgramSheet: View {
     let item: Program
     let saved: Bool
     let following: Set<String>
+    let wide: Bool
     let bookmark: () -> Void
     let keep: () -> Void
     let follow: (Artist) -> Void
@@ -255,20 +263,19 @@ struct ProgramSheet: View {
             SheetHeader(title: item.kind.label, close: close)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
-                    ProgramArt(item: item, featured: true)
-                        .aspectRatio(item.kind == .release ? 1 : 16.0 / 9.0, contentMode: .fit)
-                        .frame(maxWidth: item.kind == .release ? 290 : 540)
-                        .frame(maxWidth: .infinity)
-                    Text(item.headline).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
-                    Text(item.byline).font(.subheadline.weight(.medium))
-                    if !item.credit.isEmpty {
-                        Text("翻译剪辑 · " + item.credit).font(.subheadline).foregroundStyle(tint)
-                    }
-                    Text(item.date + (item.kind.scheduled || item.kind == .clip ? "  北京时间" : ""))
-                        .font(.subheadline).foregroundStyle(palette.secondary)
-                    if item.kind.scheduled {
-                        Text("日程可能变动。直播状态和回放能否观看以 YouTube 页面为准。")
-                            .font(.caption).foregroundStyle(palette.secondary)
+                    if wide {
+                        HStack(alignment: .top, spacing: 14) {
+                            ProgramArt(item: item, featured: true)
+                                .frame(width: item.kind == .release ? 126 : 208,
+                                       height: item.kind == .release ? 126 : 117)
+                            descriptionBlock.frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        ProgramArt(item: item, featured: true)
+                            .aspectRatio(item.kind == .release ? 1 : 16.0 / 9.0, contentMode: .fit)
+                            .frame(maxWidth: item.kind == .release ? 290 : 540)
+                            .frame(maxWidth: .infinity)
+                        descriptionBlock
                     }
                     HStack(spacing: 8) {
                         Button(action: bookmark) {
@@ -303,6 +310,22 @@ struct ProgramSheet: View {
                 }.padding(.bottom, 24)
             }
         }.padding(.horizontal, 16).frame(maxWidth: 620)
+    }
+
+    private var descriptionBlock: some View {
+        VStack(alignment: .leading, spacing: wide ? 6 : 12) {
+            Text(item.headline).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+            Text(item.byline).font(.subheadline.weight(.medium))
+            if !item.credit.isEmpty {
+                Text("翻译剪辑 · " + item.credit).font(.subheadline).foregroundStyle(tint)
+            }
+            Text(item.date + (item.kind.scheduled || item.kind == .clip ? "  北京时间" : ""))
+                .font(.subheadline).foregroundStyle(palette.secondary)
+            if item.kind.scheduled {
+                Text("日程可能变动。直播状态和回放能否观看以 YouTube 页面为准。")
+                    .font(.caption).foregroundStyle(palette.secondary)
+            }
+        }
     }
 
     private func creator(_ artist: Artist) -> some View {

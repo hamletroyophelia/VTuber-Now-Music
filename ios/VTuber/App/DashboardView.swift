@@ -102,9 +102,13 @@ struct DashboardView: View {
             let short = true
             #endif
             let stacked = geo.size.width < 355 || accessible
+            // Use the space actually assigned to this window, including Split View.
+            let wide = geo.size.width >= 520 && !accessible
+            let compact = wide && geo.size.height < 460
+            let artwork: CGFloat? = wide ? (compact ? 168 : min(288, geo.size.width * 0.40)) : nil
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    header
+                    header(compact: compact)
                     #if os(iOS)
                     if !app.ranking && !feedMessage.isEmpty && (app.tab == .now || app.tab == .music) {
                         Text(feedMessage).font(.footnote).foregroundStyle(palette.secondary).padding(.vertical, 4)
@@ -123,20 +127,23 @@ struct DashboardView: View {
                                       onlyCalendar: launch == .calendar)
                             .id(app.active.filter.metric.rawValue)
                     }
-                    pageBody(stacked: stacked, short: short)
+                    pageBody(stacked: stacked, short: short, artwork: artwork)
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
                 .scrollIf(short || !app.ranking)
                 .id(scrollIdentity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 if launch.shows(.dock) {
-                    if let selected = app.selectedWork {
-                        WorkBar(item: selected, open: {
-                            let latest = app.guide.works.first { $0.id == selected.id }
-                            app.open(.program(latest ?? selected))
-                        }, clear: { keep(nil) })
+                    if compact && app.selectedWork != nil {
+                        HStack(spacing: 8) {
+                            mini
+                            Dock(tab: app.tab) { app.jump($0) }
+                                .frame(width: min(308, geo.size.width * 0.46))
+                        }
+                    } else {
+                        mini
+                        Dock(tab: app.tab) { app.jump($0) }
                     }
-                    Dock(tab: app.tab) { app.jump($0) }
                 }
             }
             .padding(.horizontal, geo.size.width < 380 ? 12 : 16)
@@ -147,7 +154,26 @@ struct DashboardView: View {
         .accessibilityHidden(!loaded || app.route != nil)
     }
 
-    @ViewBuilder private var header: some View {
+    @ViewBuilder private var mini: some View {
+        if let selected = app.selectedWork {
+            WorkBar(item: selected, open: {
+                let latest = app.guide.works.first { $0.id == selected.id }
+                app.open(.program(latest ?? selected))
+            }, clear: { keep(nil) })
+        }
+    }
+
+    @ViewBuilder private var subheading: some View {
+        if app.tab == .now {
+            let stamp = app.browse.filter == .clip ? app.guide.feed.clipsAt : app.guide.feed.scheduleAt
+            Text("快照 " + Program.time(stamp) + " · 北京时间")
+                .font(.caption).foregroundStyle(palette.secondary).lineLimit(1).minimumScaleFactor(0.78)
+        } else if app.tab == .music {
+            Text("VTuber Music  ·  作品选录").font(.caption).foregroundStyle(palette.secondary)
+        }
+    }
+
+    @ViewBuilder private func header(compact: Bool) -> some View {
         if app.ranking {
             boardHeader
         } else {
@@ -155,16 +181,11 @@ struct DashboardView: View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title)
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        .font(.system(compact ? .title3 : .largeTitle, design: .rounded, weight: .bold))
                         .lineLimit(1).minimumScaleFactor(0.65)
-                    if app.tab == .now {
-                        let stamp = app.browse.filter == .clip ? app.guide.feed.clipsAt : app.guide.feed.scheduleAt
-                        Text("快照 " + Program.time(stamp) + " · 北京时间")
-                            .font(.caption).foregroundStyle(palette.secondary).lineLimit(1).minimumScaleFactor(0.78)
-                    } else if app.tab == .music {
-                        Text("VTuber Music  ·  作品选录").font(.caption).foregroundStyle(palette.secondary)
-                    }
+                    if !compact { subheading }
                 }
+                if compact { subheading.padding(.leading, 6) }
                 Spacer(minLength: 1)
                 if app.tab == .now || app.tab == .music {
                     #if os(iOS)
@@ -184,7 +205,7 @@ struct DashboardView: View {
                     }.buttonStyle(.plain).accessibilityLabel("打开" + app.tab.rawValue + "排行")
                 }
             }
-            .padding(.top, 9).padding(.bottom, 6).padding(.horizontal, 3)
+            .padding(.top, compact ? 0 : 9).padding(.bottom, compact ? 0 : 6).padding(.horizontal, 3)
         }
     }
 
@@ -216,9 +237,9 @@ struct DashboardView: View {
         .padding(.top, 7).padding(.bottom, 6).padding(.horizontal, 3)
     }
 
-    @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
+    @ViewBuilder private func pageBody(stacked: Bool, short: Bool, artwork: CGFloat?) -> some View {
         if !app.ranking {
-            DiscoverView(app: $app, ready: loaded, catalogueRevision: catalogueRevision,
+            DiscoverView(app: $app, ready: loaded, catalogueRevision: catalogueRevision, artwork: artwork,
                          visit: visit, follow: follow, chooseSong: chooseSong)
         } else if !launch.shows(.firstRows) {
             Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
@@ -245,8 +266,12 @@ struct DashboardView: View {
             palette.canvas.ignoresSafeArea()
             switch route {
             case .program(let item):
-                ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id }, following: app.following,
-                             bookmark: { bookmark(item) }, keep: { keep(item) }, follow: follow, visit: visit, close: dismiss)
+                GeometryReader { geo in
+                    ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id }, following: app.following,
+                                 wide: geo.size.width >= 520 && geo.size.height < 700 && !accessible,
+                                 bookmark: { bookmark(item) }, keep: { keep(item) }, follow: follow, visit: visit, close: dismiss)
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                }
             case .profile(let artist, let metric):
                 ArtistView(artist: artist, initial: metric, archive: app.archive,
                            requestHistory: history == .ready ? nil : requestHistory,

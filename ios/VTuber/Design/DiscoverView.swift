@@ -5,6 +5,7 @@ struct DiscoverView: View {
     @Binding var app: Dashboard
     let ready: Bool
     let catalogueRevision: Int
+    let artwork: CGFloat?
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
     let chooseSong: (Song) -> Void
@@ -69,7 +70,7 @@ struct DiscoverView: View {
         let lead = sections.first.flatMap { app.guide.items($0).first }
         return LazyVStack(alignment: .leading, spacing: 6) {
             if let lead {
-                ProgramCard(item: lead, featured: true) { app.open(.program(lead)) }
+                ProgramCard(item: lead, featured: true, artwork: artwork) { app.open(.program(lead)) }
                 #if os(iOS)
                 ForEach(Array(sections.dropFirst())) { section in
                     shelf(section, excluding: lead.id)

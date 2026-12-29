@@ -307,6 +307,64 @@ class Preview:
         self.tap("打开已选作品", False)
         self.expect("已收藏", "noDa7fV9yew", "桃鈴ねね")
 
+    def wide(self):
+        """Read the whole lead before any scroll, including beside a selected work."""
+        self.viewer.locator("select").first.select_option(label="Full window")
+        self.wait(950)
+
+        def check(lead, label, bar="Now"):
+            self.button(lead, False).wait_for()
+            self.wait(1100)
+            viewport = self.app.frame_element().bounding_box()
+            card = self.button(lead, False).bounding_box()
+            dock = self.button(bar, bar == "Now").bounding_box()
+            print(label, "frame", viewport, "lead", card, "control", dock, flush=True)
+            if not viewport or not card or not dock:
+                raise AssertionError("Missing frame or content")
+            if (card["y"] < viewport["y"] or card["height"] < 70 or
+                    card["y"] + card["height"] > dock["y"] + 1):
+                raise AssertionError(f"{label} has a clipped lead")
+            self.capture(label)
+
+        def resize(width, height):
+            self.page.set_viewport_size({"width": width, "height": height})
+            self.wait(1150)
+
+        for width, height in [(812, 375), (800, 600), (1024, 768), (672, 480), (390, 844)]:
+            resize(width, height)
+            self.expect("ときのそら", "夜にまったり")
+            check("查看采集时在播", "lead-" + str(width))
+
+        resize(812, 375)
+        self.tap("Music", pause=1500)
+        self.expect("翻唱 MV", "めにしゅき")
+        check("查看翻唱 MV", "wide-music")
+        self.tap("查看翻唱 MV", False)
+        self.expect("Y1OdONXfcjo", "不知火フレア", "虎金妃笑虎")
+        self.capture("wide-collaboration")
+        self.tap("关闭")
+        self.tap("歌回")
+        self.expect("寝かしつけ")
+        self.tap("查看歌回", False)
+        self.expect("noDa7fV9yew", "桃鈴ねね")
+        self.capture("wide-karaoke")
+        self.tap("收至迷你栏")
+        self.tap("Now", pause=1350)
+        self.expect("夜にまったり", "寝かしつけ")
+        check("查看采集时在播", "wide-mini", "打开已选作品")
+        self.tap("查看采集时在播", False)
+        self.expect("CK6R7mxtX7w")
+        self.capture("wide-program")
+        self.tap("关闭")
+        self.tap("打开已选作品", False)
+        self.expect("noDa7fV9yew")
+        self.tap("关闭")
+        resize(390, 844)
+        self.expect("寝かしつけ")
+        self.tap("清除迷你栏")
+        self.button("打开已选作品", False).wait_for(state="hidden")
+        self.expect("夜にまったり")
+
     def resize(self):
         self.tap("烤肉")
         menu = self.viewer.locator("select").first
@@ -725,7 +783,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "early", "typing", "clips", "discover", "mini", "carry", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "typing", "clips", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,
