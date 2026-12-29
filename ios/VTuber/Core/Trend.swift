@@ -17,6 +17,13 @@ struct Trend: Equatable {
         }.sorted { $0.day < $1.day }
     }
 
+    /// Keep unexpected drops in cumulative counters visible. A missing date
+    /// has no point, so it can never introduce a fabricated fall to zero.
+    func hasReportedDrop(_ metric: Metric) -> Bool {
+        guard metric == .views || metric == .originals else { return false }
+        return zip(points, points.dropFirst()).contains { $0.total > $1.total }
+    }
+
     var span: Int { (points.last?.day ?? 0) - (points.first?.day ?? 0) + 1 }
     var slots: Int { min(36, span) }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct SourcesView: View {
     let archive: Archive
@@ -6,6 +7,7 @@ struct SourcesView: View {
     let notice: String
     let syncing: Bool
     let refresh: () -> Void
+    let restore: (URL) -> Void
     let close: () -> Void
     @Environment(\.colorScheme) private var scheme
 
@@ -34,6 +36,10 @@ struct SourcesView: View {
                     }
                     .font(.subheadline).frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14).panel(palette.paper)
+                    #if os(iOS)
+                    ArchiveControls(archive: archive, busy: syncing, restore: restore)
+                        .padding(14).panel(palette.paper)
+                    #endif
                     ForEach(Metric.allCases) { field in
                         let table = archive.table(field)
                         let last = table.values.compactMap { $0.keys.max() }.max()

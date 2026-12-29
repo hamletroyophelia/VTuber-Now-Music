@@ -39,7 +39,7 @@ struct RankingList: View {
                 let open = state.expanded == item.id
                 VStack(spacing: 0) {
                     Button {
-                        withAnimation(reduce ? nil : .easeInOut(duration: 0.25)) { state.toggle(item.id) }
+                        withAnimation(transitionMotion(0.25, reduced: reduce)) { state.toggle(item.id) }
                     } label: {
                         StandingLabel(placement: placement, growth: state.filter.growth, maxValue: maxValue,
                                       accent: accent, stacked: stacked, followed: following.contains(item.id))
@@ -81,9 +81,15 @@ struct RankingList: View {
             }
             if !rows.isEmpty {
                 PageLinks(page: state.page, count: all.count, tint: accent) { state.go(to: $0) }
+                #if !os(iOS)
+                if state.expanded == nil {
+                    Text("轻点榜单行，展开个人趋势").font(.footnote)
+                        .foregroundStyle(palette.secondary).padding(.top, 6)
+                }
+                #endif
                 Text(metric.source + " · UTC")
                     .font(.caption).foregroundStyle(palette.secondary)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 6)
             }
         }
         .padding(.bottom, 10)
@@ -91,7 +97,7 @@ struct RankingList: View {
             while state.running && !Task.isCancelled {
                 do { try await Task.sleep(nanoseconds: 850_000_000) } catch { return }
                 guard state.running, !Task.isCancelled else { return }
-                withAnimation(reduce ? nil : .easeInOut(duration: 0.52)) { state.tick() }
+                withAnimation(transitionMotion(0.52, reduced: reduce)) { state.tick() }
             }
         }
     }
@@ -132,14 +138,11 @@ private struct StandingLabel: View {
                 if stacked {
                     HStack(spacing: 6) { primary; secondary }
                 }
-                GeometryReader { geo in
-                    let fraction = Double(abs(row.score)) / Double(max(1, maxValue))
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(palette.track)
-                        if row.score != 0 {
-                            Capsule().fill(row.score < 0 ? palette.loss : palette.member(row.artist))
-                                .frame(width: max(3, geo.size.width * CGFloat(fraction)))
-                        }
+                ZStack(alignment: .leading) {
+                    Capsule().fill(palette.track)
+                    if row.score != 0 {
+                        RankBar(fraction: CGFloat(Double(abs(row.score)) / Double(max(1, maxValue))))
+                            .fill(row.score < 0 ? palette.loss : palette.member(row.artist))
                     }
                 }
                 .frame(height: 5)
@@ -151,7 +154,7 @@ private struct StandingLabel: View {
                     .frame(width: 94, alignment: .trailing)
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 11)
+        .padding(.horizontal, 10).padding(.vertical, stacked ? 11 : Pages.rowPadding)
         .frame(maxWidth: .infinity).contentShape(Rectangle())
     }
 
@@ -161,12 +164,9 @@ private struct StandingLabel: View {
                 .font(.system(.footnote, design: .rounded, weight: .bold))
                 .foregroundStyle(placement.rank < 4 ? accent : palette.secondary)
             if placement.movement != 0 {
-                HStack(spacing: 0) {
-                    Image(systemName: placement.movement > 0 ? "arrow.up" : "arrow.down")
-                    Text(String(abs(placement.movement)))
-                }
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundStyle(placement.movement > 0 ? palette.rise : palette.loss)
+                Text((placement.movement > 0 ? "↑" : "↓") + String(abs(placement.movement)))
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(placement.movement > 0 ? palette.rise : palette.down)
             }
         }
         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65).frame(width: 25)
@@ -186,5 +186,24 @@ private struct StandingLabel: View {
             .font(.system(.caption, design: .rounded, weight: .medium))
             .foregroundStyle(growth || row.change == nil ? palette.secondary : palette.change(row.change ?? 0))
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75)
+    }
+}
+
+/// Fill in the proposed rect, avoiding a nested layout pass per leaderboard row.
+private struct RankBar: Shape {
+    var fraction: CGFloat
+
+    var animatableData: CGFloat {
+        get { fraction }
+        set { fraction = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let width = min(rect.width, max(3, rect.width * fraction))
+        let radius = min(rect.height, width) / 2
+        let fill = CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height)
+        path.addRoundedRect(in: fill, cornerSize: CGSize(width: radius, height: radius))
+        return path
     }
 }

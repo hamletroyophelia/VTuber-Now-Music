@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Exercise a running Codex Cloud SwiftUI viewer on loopback using visible controls.
+
+These dated checks use the app's public 2026-12-29 snapshot. They never inject
+data, modify the viewer, open destination links or access an external account.
+Run each suite against a new viewer page. Screenshots contain the app frame.
+"""
+import argparse
+from pathlib import Path
+import re
+import time
+from playwright.sync_api import sync_playwright, Error as BrowserError
+
+
+class Preview:
+    def __init__(self, browser, args):
+        self.out = args.output
+        self.use_touch = args.flow == "touch"
+        size = (390, 844) if self.use_touch else (770, 1000)
+        self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
+                                     has_touch=self.use_touch, is_mobile=self.use_touch,
+                                     color_scheme=args.scheme)
+        self.page.set_default_timeout(12000)
+        self.page.goto(f"http://127.0.0.1:{args.port}/")
+        self.ready()
+
+    def ready(self):
+        self.page.wait_for_selector("iframe")
+        limit = time.monotonic() + 45
+        while time.monotonic() < limit:
+            frame = self.page.frames[-1]
+            try:
+                body = frame.locator("body").inner_text(timeout=2000)
+                if "stopped responding" in body or "Could not open" in body:
+                    raise AssertionError(body[:180])
+                if "视频播放数" in body and "入榜" in body:
+                    self.app = frame
+                    self.viewer = self.page.frames[1]
+                    self.button("回放排行榜").wait_for()
+                    self.button("第 1 名", False).wait_for()
+                    self.wait(680)
+                    self.expect("2026.12.29", "56 / 76")
+                    return
+            except BrowserError:
+                pass  # The viewer replaces its app frame during restart.
+            self.wait(180)
+        raise AssertionError("No channel ranking after 45 seconds")
+
+    def wait(self, ms=670):
+        self.page.wait_for_timeout(ms)
+
+    def text(self):
+        return " ".join(self.app.locator("body").inner_text().split())
+
+    def expect(self, *words):
+        until = time.monotonic() + 9
+        while True:
+            content = self.text()
+            if all(word in content for word in words):
+                print("✓", *words, flush=True)
+                return content
+            if time.monotonic() > until:
+                raise AssertionError(f"Missing {words} in {content[:260]}")
+            self.wait(180)
+
+    def button(self, label, exact=True):
+        return self.app.get_by_role("button", name=label, exact=exact).first
+
+    def tap(self, label, exact=True, pause=720):
+        button = self.button(label, exact)
+        if self.use_touch:
+            button.tap()
+        else:
+            button.click()
+        self.wait(pause)
+
+    def capture(self, name, viewer=False):
+        if self.out is None:
+            return
+        self.out.mkdir(parents=True, exist_ok=True)
+        box = None if viewer else self.app.frame_element().bounding_box()
+        if not viewer and not box:
+            raise AssertionError("No visible SwiftUI app frame")
+        self.page.screenshot(path=self.out / (name + ".png"), clip=box)
+
+    def core(self):
+        self.capture("now")
+        self.tap("第 1 名", False)
+        self.expect("成员主页", "视频播放数 · 增减", "较 2026-11-29")
+        self.capture("now-trend")
+        self.tap("Music")
+        self.expect("每月听众", "73 / 76", "2026.12.27")
+        self.capture("music")
+        self.tap("第 1 名", False)
+        self.expect("艺人主页", "1,018,525")
+        self.capture("music-trend")
+        self.viewer.get_by_role("button", name="Reload app", exact=True).click()
+        self.wait(1600)
+        self.ready()
+        if "成员主页" in self.text():
+            raise AssertionError("Reload should start with all rows closed")
+        self.tap("第 1 名", False)
+        self.expect("成员主页", "视频播放数 · 增减")
+
+    def replay(self):
+        self.tap("选择日期", False)
+        self.expect("最新", "12-26")
+        self.capture("dates")
+        self.tap("2026-12-26")
+        self.expect("2026.12.26")
+        self.tap("上一期")
+        self.expect("2026.12.25")
+        self.tap("下一期")
+        self.expect("2026.12.26")
+        self.tap("选择日期", False)
+        self.tap("最新")
+        self.expect("2026.12.29")
+        self.tap("回放排行榜", pause=1300)
+        self.tap("暂停回放")
+        self.button("继续回放").wait_for()
+        def date():
+            return re.search(r"2026\.\d\d\.\d\d", self.text())[0]
+        held = date()
+        self.wait(1600)
+        if date() != held:
+            raise AssertionError("Replay continued while paused")
+        self.tap("继续回放", pause=1620)
+        if date() <= held:
+            raise AssertionError("Replay did not continue from its cursor")
+        print("✓ replay", held, "→", date(), flush=True)
+        self.tap("暂停回放")
+        self.tap("30 天")
+        self.expect("30 天变化 / 总量")
+        self.tap("订阅数")
+        self.tap("总量")
+        self.tap("全部")
+        self.expect("总量 / 30 天变化", "订阅数")
+        self.capture("subscribers")
+
+    def music(self):
+        self.tap("Music")
+        self.tap("原创曲播放数")
+        self.expect("62 / 76", "2026.12.29")
+        self.capture("originals")
+        self.tap("增量")
+        self.expect("暂无 30 天增量", "查看总量")
+        self.capture("missing")
+        self.tap("查看总量")
+        self.tap("关注者")
+        self.expect("Spotify 关注者", "73 / 76")
+        self.capture("followers")
+        self.tap("音乐榜")
+        self.tap("每月听众")
+        self.tap("增量")
+        self.expect("30 天变化 / 总量")
+        self.tap("总量")
+        self.tap("第 1 名", False)
+        self.tap("艺人主页", False)
+        self.expect("个人趋势", "1,018,525", "星街すいせい")
+        self.capture("artist")
+        self.tap("Now")
+        self.expect("订阅数", "2,940,000")
+        self.tap("视频播放数", False)
+        self.expect("1,879,650,441")
+        self.tap("Music")
+        self.tap("原创曲播放数", False)
+        self.expect("604,556,198")
+        self.capture("artist-originals")
+        self.tap("关注")
+        self.button("取消关注").wait_for()
+        self.tap("关闭")
+        self.tap("关注")
+        self.expect("我的关注", "星街すいせい")
+        self.tap("取消关注", False)
+        self.expect("还没有关注的成员")
+
+    def search(self):
+        self.tap("搜索")
+        query = self.app.get_by_role("textbox").first
+        query.fill("Suisei")
+        self.expect("星街すいせい")
+        self.tap("作品", pause=1250)
+        self.tap("翻唱", pause=1250)
+        self.expect("星街すいせい · 翻唱")
+        self.tap("原创曲", pause=1250)
+        self.expect("星街すいせい · 原创曲")
+        self.tap("歌回", pause=1250)
+        self.expect("星街すいせい · 歌回")
+        self.capture("karaoke")
+        self.tap("星街すいせい · 歌回", False)
+        self.expect("官方链接", "youtube.com/watch?v=")
+        self.capture("official-link")
+        self.tap("全部", pause=1250)
+        query.fill("not-a-public-title-87465")
+        self.expect("没有找到作品")
+        self.tap("Now")
+        self.tap("趋势对比")
+        self.expect("共同记录", "星街すいせい", "宝鐘マリン", "图中保留原值")
+        self.capture("compare")
+        self.tap("关注者")
+        self.expect("700,038")
+        self.tap("月听众")
+        self.expect("2026-12-27")
+        self.tap("上一个共同日期")
+        self.expect("2026-12-24")
+        self.tap("更换第 2 位成员", False)
+        self.app.get_by_role("textbox").first.fill("Pekora")
+        self.tap("Usada Pekora", False)
+        self.expect("共同记录", "兎田ぺこら")
+
+
+    def sizes(self):
+        self.tap("Music")
+        menu = self.viewer.locator("select").first
+
+        def check(name):
+            self.wait(1400)
+            self.expect("音乐榜", "每月听众", "2026.12.27")
+            print(name, self.app.frame_element().bounding_box(), flush=True)
+            self.capture(name, viewer=True)
+
+        menu.select_option(label="Foldable")
+        check("foldable")
+        self.viewer.get_by_role("button", name="View", exact=True).click()
+        self.wait(420)
+        self.viewer.get_by_role("button", name="Rotate", exact=True).click()
+        check("rotated")
+        menu.select_option(label="Tablet")
+        check("tablet")
+        menu.select_option(label="Phone")
+        check("phone")
+        self.page.set_viewport_size({"width": 340, "height": 795})
+        self.wait(950)
+        menu.select_option(label="Full window")
+        check("narrow")
+        self.tap("关注者")
+        self.expect("Spotify 关注者")
+        self.capture("narrow-followers")
+
+    def touch(self):
+        self.viewer.locator("select").first.select_option(label="Full window")
+        self.wait(1200)
+        self.capture("mobile")
+        self.tap("第 1 名", False)
+        self.expect("成员主页")
+        self.tap("Music")
+        self.tap("第 1 名", False)
+        self.expect("艺人主页")
+        self.tap("艺人主页", False)
+        self.expect("个人趋势")
+        self.tap("关闭")
+        self.expect("音乐榜")
+
+    def cursor(self):
+        self.tap("第 1 名", False)
+        self.expect("2026-12-29", "视频播放数 · 增减")
+        # Drag across the plot just below its accessible headline at Phone size.
+        title = self.button("视频播放数 · 增减", False)
+        box = title.bounding_box()
+        x, y = box["x"], box["y"] + box["height"] + 68
+        self.page.mouse.move(x + box["width"] * 0.85, y)
+        self.page.mouse.down()
+        self.page.mouse.move(x + box["width"] * 0.5, y, steps=3)
+        self.page.mouse.up()
+        self.wait(1100)
+        self.expect("2026-12-14")
+        self.capture("cursor")
+        title.click()
+        self.expect("视频播放数 · 总量")
+        self.tap("第 1 名", False)
+        self.tap("下一页")
+        self.button("第 6 名", False).wait_for()
+        self.tap("上一页")
+        self.button("第 1 名", False).wait_for()
+        self.tap("历史记录与数据来源")
+        self.expect("云端交互预览", "DigitalCreators", "Spotify", "Chart Log")
+        self.capture("sources")
+        self.tap("关闭")
+        self.expect("视频播放数")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", required=True, type=int)
+    parser.add_argument("--flow", required=True, choices=["core", "replay", "music", "search", "sizes", "touch", "cursor"])
+    parser.add_argument("--chromium")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--scheme", choices=["light", "dark"], default="light")
+    args = parser.parse_args()
+    with sync_playwright() as api:
+        browser = api.chromium.launch(headless=True, executable_path=args.chromium)
+        try:
+            preview = Preview(browser, args)
+            getattr(preview, args.flow)()
+            print("PASS", args.flow)
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main()

@@ -24,7 +24,7 @@ struct TrendView: View {
             VStack(spacing: 6) {
                 Button {
                     guard trend.points.count > 1 else { return }
-                    withAnimation(reduce ? nil : .easeInOut(duration: 0.24)) { mode = !relative }
+                    withAnimation(transitionMotion(0.24, reduced: reduce)) { mode = !relative }
                 } label: {
                     HStack(spacing: 5) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -67,6 +67,11 @@ struct TrendView: View {
                     Spacer()
                     if first.day != last.day { Text(String(UTC.iso(last.day).suffix(5))) }
                 }.font(.caption2).foregroundStyle(palette.secondary).monospacedDigit()
+                if trend.hasReportedDrop(metric) {
+                    Text("来源记录中播放总量有回落，图中保留原值。")
+                        .font(.caption).foregroundStyle(palette.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .padding(12)
             .panel(palette.subtle, radius: 16)
@@ -86,21 +91,19 @@ struct TrendView: View {
                     Rectangle().fill(palette.secondary.opacity(0.36)).frame(height: 1)
                         .position(x: geo.size.width / 2, y: axis)
                 }
-                ForEach(plot.bars) { bar in
-                    let h = max(2, CGFloat(Double(abs(bar.amount)) / plot.scale) * height)
-                    let y = bar.amount == 0 ? axis : (bar.amount < 0 ? axis + h / 2 : axis - h / 2)
-                    RoundedRectangle(cornerRadius: min(5, h / 2), style: .continuous)
-                        .fill(bar.amount < 0 ? palette.loss : palette.member(artist))
-                        .opacity(bar.opacity)
-                        .frame(width: min(19, step * 0.68), height: h)
-                        .position(x: step * (CGFloat(bar.id) + 0.5), y: y)
+                // Group by hue and emphasis. A cursor move redraws at most six
+                // paths, without creating a separate SwiftUI subtree for each day.
+                layer(plot, step: step, height: height, axis: axis, loss: false)
+                if plot.low < 0 {
+                    layer(plot, step: step, height: height, axis: axis, loss: true)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 let fraction = Double(drag.location.x / max(1, geo.size.width))
-                cursor = trend.nearest(to: fraction)
+                let next = trend.nearest(to: fraction)
+                if next != cursor { cursor = next }
             })
         }
         .frame(height: 89)
@@ -110,6 +113,26 @@ struct TrendView: View {
         .accessibilityAdjustableAction { direction in
             let step = direction == .increment ? 1 : -1
             if trend.points.indices.contains(index + step) { cursor = trend.points[index + step].day }
+        }
+    }
+
+    private func layer(_ plot: Trend.Plot, step: CGFloat, height: CGFloat, axis: CGFloat, loss: Bool) -> some View {
+        let width = min(19, step * 0.68)
+        let ink = loss ? palette.loss : palette.member(artist)
+        return ForEach([1.0, 0.54, 0.23], id: \.self) { opacity in
+            Path { path in
+                for bar in plot.bars where (bar.amount < 0) == loss && bar.opacity == opacity {
+                    let h = max(2, CGFloat(Double(abs(bar.amount)) / plot.scale) * height)
+                    let x = step * (CGFloat(bar.id) + 0.5) - width / 2
+                    let y = bar.amount == 0 ? axis - 1 : (loss ? axis : axis - h)
+                    let radius = min(5, min(width, h) / 2)
+                    path.addRoundedRect(in: CGRect(x: x, y: y, width: width, height: h),
+                                        cornerSize: CGSize(width: radius, height: radius))
+                }
+            }
+            .fill(ink.opacity(opacity))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 }

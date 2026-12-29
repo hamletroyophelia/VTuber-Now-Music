@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Compare only observations the two members actually share. Each panel
-/// keeps its own scale and shows values at the same selected observation.
+/// The shared chart uses a common baseline day and range. Both detail
+/// cards follow the same cursor and show their own totals.
 struct CompareView: View {
     let archive: Archive
     let initial: Metric
@@ -17,7 +17,7 @@ struct CompareView: View {
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
     private var metric: Metric { field ?? initial }
-    private var options: [Metric] { [.subscribers, .views, .listeners, .originals] }
+    private var options: [Metric] { [.subscribers, .views, .listeners, .originals, .followers] }
     private var left: Artist? { first ?? Library.people.first { $0.official == "hoshimachi-suisei" } }
     private var right: Artist? { second ?? Library.people.first { $0.official == "houshou-marine" } }
 
@@ -31,7 +31,7 @@ struct CompareView: View {
                 if let picking {
                     choose(position: picking, excluded: picking == 0 ? right : left)
                 } else {
-                    PillPicker(labels: ["订阅数", "播放数", "月听众", "原创曲"],
+                    PillPicker(labels: ["订阅数", "播放数", "月听众", "原创播放", "关注者"],
                                selected: options.firstIndex(of: metric) ?? 0, tint: palette.accent(metric)) { index in
                         field = options[index]
                         selected = nil
@@ -117,6 +117,13 @@ struct CompareView: View {
                         if i + 1 < points.count { selected = points[i + 1].day }
                     }.disabled(i + 1 == points.count)
                 }.padding(.vertical, 3).panel(palette.paper)
+                if points.count > 1 {
+                    SharedChart(pair: pair, index: i, first: a, second: b) { selected = $0 }
+                    if pair.left.hasReportedDrop(metric) || pair.right.hasReportedDrop(metric) {
+                        Text("来源记录中播放总量有回落，图中保留原值。")
+                            .font(.caption).foregroundStyle(palette.secondary)
+                    }
+                }
                 person(a, points: pair.left.points, at: i)
                 person(b, points: pair.right.points, at: i)
                 Text(metric.source + " · 只比较同一日期的记录")
@@ -145,5 +152,87 @@ struct CompareView: View {
                     .font(.subheadline.weight(.medium)).foregroundStyle(palette.change(delta))
             }
         }.padding(.horizontal, 12).padding(.bottom, 12).panel(palette.paper)
+    }
+}
+
+/// Paired bars share an origin and scale. Empty dates occupy their own space.
+private struct SharedChart: View {
+    let pair: Comparison
+    let index: Int
+    let first: Artist
+    let second: Artist
+    let select: (Day) -> Void
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let palette = Palette(scheme)
+        let points = pair.left.points
+        let day = points[index].day
+        let start = points[0].day
+        let end = points[points.count - 1].day
+        let left = pair.left.plot(selected: day, relative: true)
+        let right = pair.right.plot(selected: day, relative: true)
+        let high = max(left.high, right.high)
+        let low = min(left.low, right.low)
+        let range = Double(max(1, high - low))
+        let axis = high == low ? 0.5 : Double(high) / range
+        let slots = CGFloat(pair.left.slots)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("较共同首日的变化").font(.subheadline.weight(.semibold))
+            HStack(spacing: 10) {
+                caption(first, palette)
+                caption(second, palette)
+            }
+            GeometryReader { geo in
+                let step = geo.size.width / slots
+                let height = max(1, geo.size.height - 10)
+                let zero = 5 + CGFloat(axis) * height
+                ZStack(alignment: .topLeading) {
+                    Rectangle().fill(palette.secondary.opacity(0.30)).frame(height: 1)
+                        .position(x: geo.size.width / 2, y: zero)
+                    bars(left.bars, ink: palette.member(first), step: step, height: height, zero: zero, range: range, offset: -1)
+                    bars(right.bars, ink: palette.member(second), step: step, height: height, zero: zero, range: range, offset: 1)
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { gesture in
+                    if let day = pair.left.nearest(to: Double(gesture.location.x / max(1, geo.size.width))) {
+                        select(day)
+                    }
+                })
+            }
+            .frame(height: 110)
+            .accessibilityHidden(true)
+            HStack {
+                Text(UTC.iso(start))
+                Spacer()
+                Text(UTC.iso(end))
+            }.font(.caption2.monospacedDigit()).foregroundStyle(palette.secondary)
+        }.padding(12).panel(palette.paper)
+    }
+
+    private func caption(_ person: Artist, _ palette: Palette) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(palette.member(person)).frame(width: 8, height: 8)
+            Text(person.name).font(.caption).lineLimit(1).minimumScaleFactor(0.72)
+        }
+    }
+
+    private func bars(_ bars: [Trend.Bar], ink: Color, step: CGFloat, height: CGFloat, zero: CGFloat,
+                      range: Double, offset: CGFloat) -> some View {
+        let width = min(12, step * 0.34)
+        return ZStack(alignment: .topLeading) {
+            ForEach([false, true], id: \.self) { current in
+                Path { path in
+                    for bar in bars where (bar.opacity == 1) == current {
+                        let x = step * (CGFloat(bar.id) + 0.5) + offset * (width + 1) / 2
+                        let h = max(2, CGFloat(Double(abs(bar.amount)) / range) * height)
+                        let y = bar.amount == 0 ? zero - 1 : (bar.amount > 0 ? zero - h : zero)
+                        let rect = CGRect(x: x - width / 2, y: y, width: width, height: h)
+                        path.addRoundedRect(in: rect, cornerSize: CGSize(width: min(2, width / 2), height: min(2, h / 2)))
+                    }
+                }.fill(ink.opacity(current ? 1 : 0.55))
+            }
+        }.allowsHitTesting(false)
     }
 }

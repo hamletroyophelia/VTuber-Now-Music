@@ -1,6 +1,16 @@
 import SwiftUI
 import Foundation
 
+/// The browser runs a single Swift worker. On that target update at the
+/// script’s observation cadence without interpolating every view in the list.
+func transitionMotion(_ duration: Double, reduced: Bool) -> Animation? {
+    #if os(iOS)
+    return reduced ? nil : .easeInOut(duration: duration)
+    #else
+    return nil
+    #endif
+}
+
 extension Color {
     init(hex: String) {
         let rgb = UInt32(hex, radix: 16) ?? 0x517db3
@@ -14,9 +24,11 @@ struct Palette {
     let dark: Bool
     init(_ scheme: ColorScheme) { dark = scheme == .dark }
 
-    var now: Color { Color(hex: dark ? "5CC3FB" : "057EB4") }
+    var now: Color { Color(hex: dark ? "5CC3FB" : "0076AB") }
     var music: Color { Color(hex: dark ? "FF667B" : "D90825") }
     var rise: Color { Color(hex: dark ? "53D4AA" : "00795A") }
+    var down: Color { Color(hex: dark ? "FFABA8" : "BE2C37") }
+    var selection: Color { dark ? Color(hex: "17171D") : Color.white }
     var loss: Color { Color(hex: dark ? "BBA4FF" : "7452BA") }
     var canvas: Color { Color(hex: dark ? "101014" : "F2F2F7") }
     var paper: Color { Color(hex: dark ? "202025" : "FFFFFF") }
@@ -24,7 +36,7 @@ struct Palette {
     var track: Color { Color.primary.opacity(dark ? 0.12 : 0.065) }
     var secondary: Color { Color(hex: dark ? "BEBEC8" : "64646D") }
     func accent(_ metric: Metric) -> Color { metric.isNow ? now : music }
-    func change(_ n: Count) -> Color { n > 0 ? rise : (n < 0 ? loss : secondary) }
+    func change(_ n: Count) -> Color { n > 0 ? rise : (n < 0 ? down : secondary) }
 
     /// Preserve each member's hue while maintaining contrast on the card.
     func member(_ person: Artist, label: Bool = false) -> Color {
@@ -62,14 +74,11 @@ struct Portrait: View {
 
     private var initials: some View {
         let hue = Color(hex: artist.color)
-        let gradient = LinearGradient(colors: [hue.opacity(0.42), hue.opacity(0.16)],
-                                      startPoint: .topLeading, endPoint: .bottomTrailing)
-        return ZStack {
-            Circle().fill(gradient)
-            Text(String(artist.name.prefix(1)))
-                .font(.system(size: size * 0.46, weight: .bold, design: .rounded))
-                .foregroundStyle(palette.member(artist, label: true))
-        }
+        return Text(String(artist.name.prefix(1)))
+            .font(.system(size: size * 0.46, weight: .bold, design: .rounded))
+            .foregroundStyle(palette.member(artist, label: true))
+            .frame(width: size, height: size)
+            .background(hue.opacity(0.22))
     }
 
     var body: some View {
@@ -107,12 +116,12 @@ struct PillPicker: View {
                 let active = index == selected
                 Button {
                     guard !active else { return }
-                    withAnimation(reduce ? nil : .easeInOut(duration: 0.2)) { choose(index) }
+                    withAnimation(transitionMotion(0.2, reduced: reduce)) { choose(index) }
                 } label: {
                     Text(labels[index])
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .lineLimit(1).minimumScaleFactor(0.72)
-                        .foregroundStyle(active ? Color.white : Color.primary)
+                        .foregroundStyle(active ? Palette(scheme).selection : Color.primary)
                         .padding(.horizontal, 3)
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .background(active ? tint : Color.clear, in: Capsule())

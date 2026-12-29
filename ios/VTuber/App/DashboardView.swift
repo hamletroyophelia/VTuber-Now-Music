@@ -4,10 +4,12 @@ import Foundation
 struct DashboardView: View {
     @State private var app = Dashboard()
     @State private var loaded = false
+    @State private var headerReady = false
     @State private var progress = 0
     @State private var search = ""
     @State private var notice = ""
     @State private var syncing = false
+    @State private var catalogueRevision = 0
     #if os(iOS)
     @State private var syncJob: Task<Void, Never>?
     @Environment(\.scenePhase) private var phase
@@ -28,7 +30,7 @@ struct DashboardView: View {
     var body: some View {
         ZStack {
             palette.canvas.ignoresSafeArea()
-            if loaded {
+            if loaded || headerReady {
                 #if os(iOS)
                 content
                 #else
@@ -65,6 +67,7 @@ struct DashboardView: View {
                     }
                     if app.isBoard {
                         BoardControls(state: $app.active, archive: app.archive, stacked: stacked)
+                            .id(app.active.filter.metric.rawValue)
                     }
                     pageBody(stacked: stacked, short: short)
                 }
@@ -77,7 +80,7 @@ struct DashboardView: View {
             .frame(maxWidth: 720)
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
-        .allowsHitTesting(app.route == nil)
+        .allowsHitTesting(loaded && app.route == nil)
         .accessibilityHidden(app.route != nil)
     }
 
@@ -99,8 +102,8 @@ struct DashboardView: View {
             }.buttonStyle(.plain).accessibilityLabel("历史记录与数据来源")
             if app.isBoard && app.active.board.frames.count > 1 {
                 IconButton(icon: app.active.running ? "pause.fill" : "play.fill",
-                           title: app.active.running ? "暂停回放" : "回放排行榜", color: accent, filled: true) {
-                    if app.active.running { app.active.pause() } else { app.active.start() }
+                           title: app.active.running ? "暂停回放" : (app.active.canResume ? "继续回放" : "回放排行榜"), color: accent, filled: true) {
+                    if app.active.running { app.active.pause() } else { app.active.play() }
                 }
                 .padding(.leading, 4)
             }
@@ -109,7 +112,10 @@ struct DashboardView: View {
     }
 
     @ViewBuilder private func pageBody(stacked: Bool, short: Bool) -> some View {
-        if app.isBoard {
+        if !loaded {
+            ProgressView("正在整理榜单…")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if app.isBoard {
             RankingList(state: $app.active, archive: app.archive, following: app.following, stacked: stacked,
                         visit: visit, follow: follow)
                 .frame(maxWidth: .infinity)
@@ -120,7 +126,7 @@ struct DashboardView: View {
                 .scrollIf(!short)
         } else {
             Directory(tab: app.tab, archive: app.archive, following: app.following, search: $search,
-                      insideScroll: short, visit: visit, follow: follow)
+                      insideScroll: short, catalogueRevision: catalogueRevision, visit: visit, follow: follow)
                 .id(app.tab.rawValue)
         }
     }
@@ -135,7 +141,7 @@ struct DashboardView: View {
                            follow: { follow(artist) }, refresh: { refresh(artist) }, close: dismiss)
             case .sources:
                 SourcesView(archive: app.archive, metric: app.active.filter.metric,
-                            notice: notice, syncing: syncing, refresh: { refresh(nil) }, close: dismiss)
+                            notice: notice, syncing: syncing, refresh: { refresh(nil) }, restore: restore, close: dismiss)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -168,13 +174,37 @@ struct DashboardView: View {
             try Task.checkCancellation()
             app.archive = data
             app.now = Playback(Board(.now, data, Library.people))
-            try await Task.sleep(nanoseconds: 16_000_000)
+            #if !os(iOS)
+            // Let the browser lay out the controls while the independent
+            // Music boards are prepared. Avoid a single long first frame.
+            headerReady = true
+            try await Task.sleep(nanoseconds: 90_000_000)
+            #endif
             app.music = Playback(Board(.music, data, Library.people))
             try await Task.sleep(nanoseconds: 16_000_000)
             app.followers = Playback(Board(.followers, data, Library.people))
             try await Task.sleep(nanoseconds: 16_000_000)
             loaded = true
         } catch { /* A cancelled window restarts its task on reappearance. */ }
+    }
+
+    private func restore(_ url: URL) {
+        #if os(iOS)
+        guard !syncing else { return }
+        syncing = true
+        notice = "正在合并历史记录…"
+        syncJob = Task { @MainActor in
+            let result = await Repository.shared.importHistory(url, existing: app.archive)
+            if result.update.count > 0 {
+                var data = app.archive
+                data.merge(result.update)
+                app.install(data)
+            }
+            notice = result.message
+            syncing = false
+            syncJob = nil
+        }
+        #endif
     }
 
     private func refresh(_ artist: Artist?) {
@@ -196,6 +226,7 @@ struct DashboardView: View {
                 var next = app.archive
                 next.merge(result.update)
                 app.install(next)
+                if !result.update.catalogues.isEmpty { catalogueRevision += 1 }
             }
             notice = result.message
             syncing = false

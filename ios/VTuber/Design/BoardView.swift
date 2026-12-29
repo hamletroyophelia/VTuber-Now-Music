@@ -4,6 +4,7 @@ struct BoardControls: View {
     @Binding var state: Playback
     let archive: Archive
     var stacked: Bool
+    @State private var browsing = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
     private var filter: Filter { state.filter }
@@ -15,7 +16,12 @@ struct BoardControls: View {
             if stacked {
                 calendar
                 HStack(spacing: 10) { periodPicker; scorePicker }
-                if filter.metric != .followers { metrics }
+                if filter.metric == .followers {
+                    HStack {
+                        audienceTitle
+                        Spacer(minLength: 0)
+                    }.padding(.horizontal, 4).frame(minHeight: 37)
+                } else { metrics }
             } else {
                 HStack(spacing: 8) {
                     calendar
@@ -23,11 +29,14 @@ struct BoardControls: View {
                 }
                 HStack(spacing: 6) {
                     if filter.metric == .followers {
-                        Text("Spotify 关注者").font(.subheadline.bold()).foregroundStyle(accent)
+                        audienceTitle
                         Spacer(minLength: 0)
                     } else { metrics }
                     scorePicker.frame(width: 114)
                 }
+            }
+            if browsing && !state.running && state.board.dates.count > 1 {
+                timeline
             }
             if !state.board.dates.isEmpty {
                 HStack {
@@ -42,13 +51,32 @@ struct BoardControls: View {
         .padding(.bottom, 4)
     }
 
+    private var audienceTitle: some View {
+        Text("Spotify 关注者").font(.subheadline.bold()).foregroundStyle(accent)
+    }
+
     private var calendar: some View {
         HStack(spacing: 0) {
             arrow(-1)
-            Text(state.date.map { UTC.iso($0).replacingOccurrences(of: "-", with: ".") } ?? "暂无日期")
-                .font(.system(.subheadline, design: .rounded, weight: .bold))
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
+            Button {
+                state.pause()
+                browsing.toggle()
+            } label: {
+                HStack(spacing: 4) {
+                    Text(state.date.map { UTC.iso($0).replacingOccurrences(of: "-", with: ".") } ?? "暂无日期")
+                        .font(.system(.subheadline, design: .rounded, weight: .bold))
+                        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    if state.board.dates.count > 1 {
+                        Image(systemName: browsing && !state.running ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .semibold)).foregroundStyle(palette.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(state.board.dates.count < 2)
+            .accessibilityLabel("选择日期")
+            .accessibilityValue(state.date.map(UTC.iso) ?? "暂无日期")
             arrow(1)
         }
         .background(Capsule().fill(palette.track).padding(.vertical, 3))
@@ -57,6 +85,38 @@ struct BoardControls: View {
             let delta = gesture.translation
             if abs(delta.width) > max(16, abs(delta.height)) { step(delta.width < 0 ? 1 : -1) }
         })
+    }
+
+    private var timeline: some View {
+        HStack(spacing: 5) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 5) {
+                    ForEach(state.board.dates.reversed(), id: \.self) { day in
+                        let active = state.date == day
+                        let label = UTC.iso(day)
+                        Button {
+                            state.seek(day)
+                            browsing = false
+                        } label: {
+                            Text(filter.recent ? String(label.suffix(5)) : label)
+                                .font(.footnote.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(active ? palette.selection : Color.primary)
+                                .padding(.horizontal, 11).frame(minHeight: 32)
+                                .background(active ? accent : palette.paper, in: Capsule())
+                                .padding(.vertical, 6).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).accessibilityLabel(label)
+                        .accessibilityAddTraits(active ? .isSelected : [])
+                    }
+                }
+            }.frame(height: 44)
+            Button("最新") {
+                state.seek(state.board.dates.last)
+                browsing = false
+            }
+            .font(.subheadline.bold()).foregroundStyle(accent)
+            .frame(minWidth: 48, minHeight: 44)
+        }
     }
 
     private func arrow(_ offset: Int) -> some View {
@@ -74,11 +134,13 @@ struct BoardControls: View {
 
     private func step(_ offset: Int) {
         if let next = state.adjacent(offset) {
-            withAnimation(reduce ? nil : .easeInOut(duration: 0.28)) { state.seek(next) }
+            browsing = false
+            withAnimation(transitionMotion(0.28, reduced: reduce)) { state.seek(next) }
         }
     }
 
     private func update(_ change: (inout Filter) -> Void) {
+        browsing = false
         var next = filter
         change(&next)
         state.reload(Board(next, archive, Library.people), preserve: false)

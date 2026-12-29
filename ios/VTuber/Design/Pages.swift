@@ -5,8 +5,10 @@ import SwiftUI
 enum Pages {
     #if os(iOS)
     static let size = Int.max
+    static let rowPadding: CGFloat = 11
     #else
-    static let size = 10
+    static let size = 5
+    static let rowPadding: CGFloat = 16
     #endif
 
     static func last(_ count: Int) -> Int { max(0, count - 1) / size }

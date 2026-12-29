@@ -33,88 +33,89 @@ struct Directory: View {
     let following: Set<String>
     @Binding var search: String
     let insideScroll: Bool
+    let catalogueRevision: Int
     let visit: (Artist, Metric) -> Void
     let follow: (Artist) -> Void
     @State private var localSearch = ""
-    @State private var artistPage = 0
-    @State private var songPage = 0
+    @State private var page = 0
     @State private var category = Category.all
+    @State private var songsOnly = false
+    @State private var found = [SongMatch]()
+    @State private var showing: String?
     @Environment(\.colorScheme) private var scheme
     private var palette: Palette { Palette(scheme) }
     private var term: String { tab == .search ? search : localSearch }
-    private var isMusic: Bool { tab == .music || tab == .search }
+    private var query: String { (songsOnly ? category.rawValue + String(catalogueRevision) : "") + ":" + term }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             if tab != .following || !following.isEmpty {
-                SearchBox(placeholder: tab == .search ? "成员、艺人或作品" : "姓名或英文名",
+                SearchBox(placeholder: songsOnly ? "艺人或作品名" : "姓名或英文名",
                           text: tab == .search ? $search : $localSearch)
             }
             if tab == .search {
-                CategoryPicker(category: $category)
+                PillPicker(labels: ["艺人", "作品"], selected: songsOnly ? 1 : 0, tint: palette.now) {
+                    songsOnly = $0 == 1
+                }
+                if songsOnly { CategoryPicker(category: $category) }
             }
-            results
-                .frame(maxWidth: .infinity)
-                .scrollIf(!insideScroll)
-                .id(String(artistPage) + ":" + String(songPage))
+            Group {
+                if songsOnly {
+                    works
+                } else {
+                    people
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .scrollIf(!insideScroll)
+            .id(String(page) + query)
         }
-        .onChange(of: term) { _, _ in artistPage = 0; songPage = 0 }
-        .onChange(of: category) { _, _ in songPage = 0 }
+        .onChange(of: query) { _, _ in page = 0 }
+        .task(id: query) {
+            guard songsOnly else { return }
+            // Coalesce keystrokes. Find, sort and deduplicate once per query.
+            let current = query
+            do {
+                try await Task.sleep(nanoseconds: 155_000_000)
+                let matches = try await SongMatch.search(archive, people: Library.people,
+                                                         term: term, category: category)
+                try Task.checkCancellation()
+                if current == query { found = matches; showing = current }
+            } catch { /* Superseded query. */ }
+        }
     }
 
-    private var results: some View {
-        let people = Library.people.filter { (tab != .following || following.contains($0.id)) && $0.matches(term) }
-        let songs = tab == .search ? matches() : []
-        let displayed = tab == .search && (term.isEmpty || people.count > 5) ? Array(people.prefix(5)) : people
+    private var people: some View {
+        let displayed = Library.people.filter { (tab != .following || following.contains($0.id)) && $0.matches(term) }
         return LazyVStack(alignment: .leading, spacing: 5) {
             if tab == .following && following.isEmpty {
                 EmptyNote(icon: "heart", title: "还没有关注的成员", detail: "在榜单里展开一位成员，轻点爱心。Now 和 Music 共用这份名单。")
-            } else if people.isEmpty && songs.isEmpty {
-                EmptyNote(icon: "magnifyingglass", title: "没有匹配的结果", detail: "试试英文名、日文名，或切换作品分类。")
+            } else if displayed.isEmpty {
+                EmptyNote(icon: "magnifyingglass", title: "没有匹配的结果", detail: tab == .search ? "可以切换到作品搜索。" : "请试试英文名或日文名。")
             } else {
-                if !displayed.isEmpty {
-                    if tab == .search {
-                        Text(term.isEmpty ? "艺人" : "匹配的艺人").font(.headline).padding(.vertical, 5)
-                    }
-                    ForEach(Pages.slice(displayed, page: artistPage)) { artist in
-                        ArtistRow(artist: artist, saved: following.contains(artist.id),
-                                  open: { visit(artist, isMusic ? .listeners : .views) },
-                                  save: { follow(artist) })
-                    }
+                ForEach(Pages.slice(displayed, page: page)) { artist in
+                    ArtistRow(artist: artist, saved: following.contains(artist.id),
+                              open: { visit(artist, tab == .music || tab == .search ? .listeners : .views) },
+                              save: { follow(artist) })
                 }
-                PageLinks(page: artistPage, count: displayed.count, tint: palette.now) { artistPage = $0 }
-                if !songs.isEmpty {
-                    Text("作品").font(.headline).padding(.top, 12).padding(.bottom, 4)
-                    ForEach(Pages.slice(songs, page: songPage)) { match in
-                        SongRow(song: match.song, person: match.artist) {
-                            visit(match.artist, .originals)
-                        }
-                    }
-                    PageLinks(page: songPage, count: songs.count, tint: palette.music) { songPage = $0 }
-                }
+                PageLinks(page: page, count: displayed.count, tint: palette.now) { page = $0 }
             }
         }.padding(.bottom, 12)
     }
 
-    private struct Match: Identifiable {
-        let artist: Artist
-        let song: Song
-        var id: String { song.id }
-    }
-
-    private func matches() -> [Match] {
-        let term = search.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        var seen = Set<String>()
-        var found = [Match]()
-        for artist in Library.people {
-            let valid = artist.matches(term)
-            for song in archive.catalogues[artist.id] ?? [] where category.includes(song) {
-                if (valid || song.title.lowercased().contains(term)) && seen.insert(song.id).inserted {
-                    found.append(Match(artist: artist, song: song))
+    private var works: some View {
+        LazyVStack(alignment: .leading, spacing: 5) {
+            if showing != query {
+                ProgressView("正在查找作品…").frame(maxWidth: .infinity).padding()
+            } else if found.isEmpty {
+                EmptyNote(icon: "magnifyingglass", title: "没有找到作品", detail: "试试其他关键词或分类。")
+            } else {
+                ForEach(Pages.slice(found, page: page)) { match in
+                    SongRow(song: match.song, person: match.artist) { visit(match.artist, .originals) }
                 }
+                PageLinks(page: page, count: found.count, tint: palette.music) { page = $0 }
             }
-        }
-        return found.sorted { ($0.song.day ?? 0) > ($1.song.day ?? 0) }
+        }.padding(.bottom, 12)
     }
 }
 
