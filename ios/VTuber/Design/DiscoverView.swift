@@ -53,6 +53,7 @@ struct DiscoverView: View {
                     SearchBox(placeholder: "节目、歌名、艺人或烤肉组", text: $app.browse.term)
                         .onChange(of: app.browse.term) { _, _ in app.browse.page = 0 }
                     rows(app.guide.search(app.browse.term), empty: "没有匹配的内容", hint: "试试艺人名、歌名、翻唱、歌回或烤肉。")
+                        .id(app.browse.page)
                 }
             }
         }

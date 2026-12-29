@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini", "carry", "early") or mobile
+        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini", "carry", "early", "typing") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -145,6 +145,38 @@ class Preview:
         self.tap("查看采集时在播", False)
         self.expect("CK6R7mxtX7w", "收藏到稍后看")
         self.button("关注ときのそら").wait_for()
+
+    def typing(self):
+        """Type one key at a time on a later page, then act on the results by touch."""
+        self.tap("搜索")
+        self.expect("节目和音乐", "艺人和作品", "下一页")
+        self.tap("下一页")
+        self.expect("2 /")
+        field = self.app.get_by_role("textbox").first
+        field.tap()
+        # A fill operation would hide focus loss when resetting to page 1.
+        self.page.keyboard.type("sora", delay=300)
+        self.expect("1 /", "ときのそら", "夜にまったり")
+        if field.input_value() != "sora":
+            raise AssertionError("The query was interrupted by pagination")
+        print("✓ typed sora from page 2")
+        self.capture("typed-search")
+        self.tap("查看采集时在播", False)
+        self.expect("CK6R7mxtX7w")
+        self.tap("关闭")
+        self.expect("ときのそら")
+        if field.input_value() != "sora":
+            raise AssertionError("The search was lost on return")
+        field.fill("not-a-program-751")
+        self.expect("没有匹配的内容")
+        field.press("Enter")
+        self.wait(650)
+        self.tap("清除搜索")
+        self.expect("节目和音乐", "下一页", "夜にまったり")
+        if field.input_value():
+            raise AssertionError("Search did not clear")
+        self.tap("关注")
+        self.expect("我的关注")
 
     def clips(self):
         self.tap("烤肉")
@@ -693,7 +725,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "early", "clips", "discover", "mini", "carry", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "typing", "clips", "discover", "mini", "carry", "resize", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,

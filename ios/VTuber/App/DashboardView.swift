@@ -84,6 +84,14 @@ struct DashboardView: View {
         #endif
     }
 
+    // Search results can page independently. Resetting from page 2 while
+    // typing must never replace the focused TextField or its insertion point.
+    private var scrollIdentity: String {
+        let page = app.tab == .search ? 0 : app.browse.page
+        return app.tab.rawValue + String(app.ranking) + app.browse.filter.rawValue
+            + String(page) + String(app.browse.section)
+    }
+
     private var content: some View {
         GeometryReader { geo in
             #if os(iOS)
@@ -119,7 +127,7 @@ struct DashboardView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
                 .scrollIf(short || !app.ranking)
-                .id(app.tab.rawValue + String(app.ranking) + app.browse.filter.rawValue + String(app.browse.page) + String(app.browse.section))
+                .id(scrollIdentity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 if launch.shows(.dock) {
                     if let selected = app.selectedWork {

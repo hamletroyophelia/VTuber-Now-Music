@@ -137,6 +137,26 @@ final class VTuberUITests: XCTestCase {
         XCTAssertEqual(date.value as? String, initial)
     }
 
+    func testSearchForShowAndReturn() {
+        app.buttons["搜索"].tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 4))
+        field.tap()
+        field.typeText("sora\n")
+        let show = button(startingWith: "查看采集时在播")
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(show.label.contains("ときのそら"))
+        show.tap()
+        XCTAssertTrue(app.buttons["关闭"].waitForExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "sora")
+        app.buttons["清除搜索"].tap()
+        XCTAssertFalse(app.buttons["清除搜索"].exists)
+        app.buttons["关注"].tap()
+        XCTAssertTrue(app.buttons["稍后看"].waitForExistence(timeout: 5))
+    }
+
     func testFindArtistAndSwitchMetrics() {
         app.buttons["搜索"].tap()
         app.buttons["艺人和作品"].tap()

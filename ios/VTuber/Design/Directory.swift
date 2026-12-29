@@ -4,6 +4,7 @@ import Foundation
 struct SearchBox: View {
     let placeholder: String
     @Binding var text: String
+    @FocusState private var editing: Bool
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -12,12 +13,17 @@ struct SearchBox: View {
             TextField(placeholder, text: $text)
                 .font(.body)
                 .autocorrectionDisabled()
+                .focused($editing)
+                #if os(iOS)
+                .submitLabel(.search)
+                #endif
+                .onSubmit { editing = false }
                 .accessibilityLabel(placeholder)
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(Palette(scheme).secondary)
-                        .frame(width: 40, height: 44).contentShape(Rectangle())
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("清除搜索")
             }
         }
