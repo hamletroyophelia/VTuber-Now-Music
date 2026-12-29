@@ -90,6 +90,8 @@ val hostLibrary by tasks.registering(Exec::class) {
 }
 tasks.withType<Test>().configureEach {
     dependsOn(hostLibrary)
+    // A Rust-only change must invalidate the JVM integration test result.
+    inputs.files(hostLibrary).withPropertyName("rustHostLibrary")
     systemProperty("java.library.path", rootProject.file("core/target/debug").absolutePath)
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     maxHeapSize = "1536m"
