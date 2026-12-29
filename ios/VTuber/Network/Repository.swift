@@ -1,0 +1,139 @@
+#if os(iOS)
+import Foundation
+
+private final class Redirects: NSObject, URLSessionTaskDelegate {
+    let endpoint: Endpoint
+
+    init(_ endpoint: Endpoint) { self.endpoint = endpoint }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        guard let destination = request.url, endpoint.allowsRedirect(to: destination),
+              response.url == endpoint.url else {
+            completionHandler(nil)
+            return
+        }
+        completionHandler(request)
+    }
+}
+
+private actor Transport {
+    let session: URLSession
+    private var last = [String: Date]()
+    private var retryAfter = [String: Date]()
+
+    init() {
+        let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.urlCredentialStorage = nil
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.timeoutIntervalForRequest = 14
+        config.timeoutIntervalForResource = 35
+        config.httpMaximumConnectionsPerHost = 1
+        session = URLSession(configuration: config)
+    }
+
+    func get(_ endpoint: Endpoint) async throws -> Data {
+        guard let url = endpoint.url, let host = url.host, url.scheme == "https" else { throw SourceError.invalid }
+        if let next = retryAfter[host], next > Date() { throw SourceError.throttled }
+        if let previous = last[host] {
+            let delay = min(1, 0.8 - Date().timeIntervalSince(previous))
+            if delay > 0 { try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+        }
+        try Task.checkCancellation()
+        last[host] = Date()
+        var request = URLRequest(url: url)
+        request.setValue("text/html, application/json", forHTTPHeaderField: "Accept")
+        let (stream, response) = try await session.bytes(for: request, delegate: Redirects(endpoint))
+        guard let http = response as? HTTPURLResponse, let end = http.url,
+              end == url || endpoint.allowsRedirect(to: end) else {
+            stream.task.cancel()
+            throw SourceError.identity
+        }
+        if http.statusCode != 200 {
+            stream.task.cancel()
+            switch http.statusCode {
+            case 401, 403: throw SourceError.restricted
+            case 429:
+                let wait = TimeInterval(http.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 60
+                retryAfter[host] = Date().addingTimeInterval(max(60, wait))
+                throw SourceError.throttled
+            default: throw SourceError.unavailable
+            }
+        }
+        let limit = 12 * 1024 * 1024
+        guard response.expectedContentLength <= Int64(limit) else {
+            stream.task.cancel()
+            throw SourceError.tooLarge
+        }
+        var data = Data()
+        for try await byte in stream {
+            if data.count == limit { stream.task.cancel(); throw SourceError.tooLarge }
+            data.append(byte)
+        }
+        return data
+    }
+}
+
+/// The UI always starts with the read-only archive and merges the persistent
+/// delta. A bad file is kept intact for recovery instead of being overwritten.
+actor Repository {
+    static let shared = Repository()
+    private let client = Transport()
+    private var cache = Archive()
+    private var location: URL?
+    private var restored = false
+    private var busy = false
+
+    func restore() -> UpdateResult {
+        if restored { return UpdateResult(update: cache) }
+        restored = true
+        do {
+            let fm = FileManager.default
+            let directory = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                       appropriateFor: nil, create: true)
+            let file = directory.appendingPathComponent("observations-v1.json")
+            if fm.fileExists(atPath: file.path) {
+                cache = try CacheEnvelope.decode(Data(contentsOf: file), people: Library.people, today: UTC.today)
+            }
+            location = file
+            return UpdateResult(update: cache)
+        } catch {
+            location = nil
+            return UpdateResult(message: "本地历史读取失败，原文件已保留。此次更新仅在内存中生效。")
+        }
+    }
+
+    func refresh(artist: Artist?, metric: Metric, priority: Set<String>,
+                 progress: @escaping @Sendable (Int, Int) async -> Void) async -> UpdateResult {
+        guard !busy else { return UpdateResult(message: "正在更新其他记录") }
+        busy = true
+        defer { busy = false }
+        let people = Library.people
+        let jobs = FetchJob.jobs(for: artist, metric: metric, priority: priority, people: people)
+        let transport = client
+        var result = await Refresh.execute(jobs: jobs, cached: cache, people: people,
+                                           now: { Date().timeIntervalSince1970 }, progress: progress,
+                                           request: { try await transport.get($0) })
+        if !result.update.records.isEmpty || !result.update.catalogues.isEmpty {
+            persist(&result)
+        }
+        return result
+    }
+
+    private func persist(_ result: inout UpdateResult) {
+        var next = cache
+        next.merge(result.update)
+        do {
+            guard let file = location else { throw SourceError.unavailable }
+            let data = try JSONEncoder().encode(CacheEnvelope(archive: next))
+            try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            cache = next
+        } catch {
+            result.message += "。未能写入本地文件，原记录已保留。"
+        }
+    }
+}
+#endif
