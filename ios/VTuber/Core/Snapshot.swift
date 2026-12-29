@@ -470,11 +470,11 @@ UC5CwaMl1eIgY8h02uZw7u8A|IVQ_KZNpuhQ|cover|2026-02-27|198859|ソワレ (Soiree)
 UC5CwaMl1eIgY8h02uZw7u8A|297ru_VlI6w|unknown|2025-12-12|277969|繭と心
 UC5CwaMl1eIgY8h02uZw7u8A|WNUJdRsBi1o|karaoke|2025-10-24||【歌枠 / 大告知アリ！】鼻ドスを乗り越えてうたう‼ 告知はみんな待望のアレ【ホロライブ / 星街すいせい】
 UCFTLzh12_nrtzqBPsTCqenA|9T_dbQ8X8F4|karaoke|2026-08-16||【 ノープラン歌枠 】新衣装で歌うよ～！＆ちいかわにハマった話【アキロゼ/ホロライブ】
-UCFTLzh12_nrtzqBPsTCqenA|Ti2ELlQbuYc|cover|2026-08-12|728214|動画を見る ›
-UCFTLzh12_nrtzqBPsTCqenA|eF4oOhLcf1E|cover|2026-05-29|174756|動画を見る ›
+UCFTLzh12_nrtzqBPsTCqenA|Ti2ELlQbuYc|cover|2026-08-12|728214|Magia
+UCFTLzh12_nrtzqBPsTCqenA|eF4oOhLcf1E|cover|2026-05-29|174756|LOVEマシーン
 UCFTLzh12_nrtzqBPsTCqenA|QUb1KgD7RG8|original|2026-03-06|82850|異薔薇-IBARA-
 UCFTLzh12_nrtzqBPsTCqenA|EqspF6VTp58|karaoke|2025-12-19||【耐久歌枠】登録者102万人達成したら重大発表＆告知させてくれ！【アキロゼ/ホロライブ】
-UCFTLzh12_nrtzqBPsTCqenA|1yWINqm_1k4|cover|2024-04-29|1973797|動画を見る ›
+UCFTLzh12_nrtzqBPsTCqenA|1yWINqm_1k4|cover|2024-04-29|1973797|にっこり^^調査隊のテーマ
 UCFTLzh12_nrtzqBPsTCqenA|eN--w_NA6hs|original|2021-03-17|537471|ヒロインオーディション 3DMV
 UCFTLzh12_nrtzqBPsTCqenA|UYyzAlbcw8w|original|2021-02-18|1083575|あすいろClearSky
 UCdn5BQ06XqgXoAxIhbqw5Rg|kh_lrxeg72M|karaoke|2026-12-28||【雑談】雑談８割 歌枠２割 ゆったり配信です。【ホロライブ/白上フブキ】
@@ -495,10 +495,10 @@ UCQ0UDLQCjY0rmuxCDE38FGg|R-ChvjRIKdk|original|2026-10-28|205429|怪宴スペク�
 UCQ0UDLQCjY0rmuxCDE38FGg|kgvB7YRGZvA|original|2026-07-22|244216|美少女戦士まつりみっとZero
 UCQ0UDLQCjY0rmuxCDE38FGg|SrGhxifIlDU|cover|2025-03-25|768332|みむかｩわナイストライ
 UCQ0UDLQCjY0rmuxCDE38FGg|pm7KBmb98BE|cover|2025-03-22|1257867|わたしの一番かわいいところ
-UC1CfXB_kRs3C-zaeTG3oGyg|JopgqurdtaU|cover|2026-09-19|908749|動画を見る ›
-UC1CfXB_kRs3C-zaeTG3oGyg|bSSzrytfntU|cover|2026-07-18|98990|動画を見る ›
+UC1CfXB_kRs3C-zaeTG3oGyg|JopgqurdtaU|cover|2026-09-19|908749|IRIS OUT
+UC1CfXB_kRs3C-zaeTG3oGyg|bSSzrytfntU|cover|2026-07-18|98990|マシュマロ
 UC1CfXB_kRs3C-zaeTG3oGyg|ApL3K5KccV8|original|2026-04-16|368609|お人形
-UC1CfXB_kRs3C-zaeTG3oGyg|woywfTBSa7E|cover|2026-01-29|232887|動画を見る ›
+UC1CfXB_kRs3C-zaeTG3oGyg|woywfTBSa7E|cover|2026-01-29|232887|糸
 UC1CfXB_kRs3C-zaeTG3oGyg|NplKSsbhqHc|karaoke|2025-09-13||【 歌枠 】懐かしい曲うたう・・・！夏だけに！！！🍉✨【ホロライブ/赤井はあと】
 UC1CfXB_kRs3C-zaeTG3oGyg|EPLQ4GjjJb0|karaoke|2025-09-09||歌って気合入れる！！！【魂の叫び歌枠】
 UC1CfXB_kRs3C-zaeTG3oGyg|sPVnvaBjQI0|original|2025-08-10|224768|感触
@@ -513,28 +513,28 @@ UC-hM6YJuNYVAmUWxeIr9FeA|4I5JQqYIWBg|cover|2025-10-27|2401601|天天天国地獄
 UC-hM6YJuNYVAmUWxeIr9FeA|pj_TXxk-ECs|cover|2025-09-27|273293|アタシポンコツアンドロイド
 UC-hM6YJuNYVAmUWxeIr9FeA|54TvG--sg8c|cover|2025-05-16|1903296|ムーンライト伝説
 UC7fk0CB07ly8oSl0aqKkqFg|tzJm1yDe-YU|original|2026-11-13|202298|極楽ごきげん縁日和
-UC7fk0CB07ly8oSl0aqKkqFg|5g1i3Zxzi6I|cover|2026-10-04|375617|動画を見る ›
+UC7fk0CB07ly8oSl0aqKkqFg|5g1i3Zxzi6I|cover|2026-10-04|375617|Legend-Changer
 UC7fk0CB07ly8oSl0aqKkqFg|-V3iBUpu2qY|original|2026-08-20|357404|万歳☆満開
 UC7fk0CB07ly8oSl0aqKkqFg|V1yGuLLbHJo|karaoke|2026-04-29||【歌枠】まぼろしの歌枠・・？【百鬼あやめ/ホロライブ】
 UC7fk0CB07ly8oSl0aqKkqFg|ahwOMHiOH8M|cover|2026-03-31|758134|チューリングラブを
 UC7fk0CB07ly8oSl0aqKkqFg|XFx_tC6mMVY|karaoke|2026-02-11||【歌枠】お知らせアリ！？な歌枠【百鬼あやめ/ホロライブ】
 UC7fk0CB07ly8oSl0aqKkqFg|O2sSdeZWLXY|original|2026-02-06|150322|花粉にアレ アレ アレジ ON ↗︎ 〜このチョイス超いいっす！〜百鬼あやめ
-UC7fk0CB07ly8oSl0aqKkqFg|i6y0ybi59CI|cover|2025-04-10|1823291|動画を見る ›
+UC7fk0CB07ly8oSl0aqKkqFg|i6y0ybi59CI|cover|2025-04-10|1823291|ずうっといっしょ！
 UC1suqwovbL1kzsoaZgFZLKg|eWHG5bSnot8|original|2026-12-14|88147|Bite The Mind
-UC1suqwovbL1kzsoaZgFZLKg|tfTxDIGbiDc|cover|2026-12-06|108747|動画を見る ›
+UC1suqwovbL1kzsoaZgFZLKg|tfTxDIGbiDc|cover|2026-12-06|108747|虎視眈々
 UC1suqwovbL1kzsoaZgFZLKg|GImIw_LzGx0|original|2026-11-14|105136|サウダーデ
 UC1suqwovbL1kzsoaZgFZLKg|FSDwet-B1P8|original|2026-10-14|121915|Candy Candy Midnight
 UC1suqwovbL1kzsoaZgFZLKg|6HbJFMZyZ44|karaoke|2025-07-25||【#ホロナツ歌枠リレー】滅びの熱い悪魔song響かせたいきもちっ！ 【ホロライブ/癒月ちょこ】
-UC1suqwovbL1kzsoaZgFZLKg|KLUeLae4y6k|cover|2024-11-29|851330|動画を見る ›
-UC1suqwovbL1kzsoaZgFZLKg|iI5S0l80iX8|cover|2024-10-31|564791|動画を見る ›
+UC1suqwovbL1kzsoaZgFZLKg|KLUeLae4y6k|cover|2024-11-29|851330|威風堂々
+UC1suqwovbL1kzsoaZgFZLKg|iI5S0l80iX8|cover|2024-10-31|564791|酔いどれ知らず
 UC1suqwovbL1kzsoaZgFZLKg|y41q06WzctU|karaoke|2022-12-25||【#ホロクリスマス歌枠リレー】クリスマスの滅びのバーストストリーム【ホロライブ/癒月ちょこ】
 UCvzGlP9oQwU--Y0r9id_jnA|78wnR8uh5Ts|karaoke|2026-12-03||【#生スバル】歌枠やるしゅばあああああああああああああああああああああああああああああああああああ【ホロライブ/大空スバル】
 UCvzGlP9oQwU--Y0r9id_jnA|JyP1hD-IzZg|original|2026-09-16|1517032|Okie Dokie Dance
 UCvzGlP9oQwU--Y0r9id_jnA|-a9hq46v0Tk|original|2025-09-16|1407135|ラブミ！
 UCvzGlP9oQwU--Y0r9id_jnA|R7C5Hb4Lp8I|original|2025-08-20|5343078|ドッタバッタ珍道中！
-UCvzGlP9oQwU--Y0r9id_jnA|7A3n7N7qN20|cover|2024-11-08|1254089|動画を見る ›
+UCvzGlP9oQwU--Y0r9id_jnA|7A3n7N7qN20|cover|2024-11-08|1254089|ねぇねぇねぇ。
 UCvzGlP9oQwU--Y0r9id_jnA|1UvQLzbKYxw|cover|2024-09-06|1640992|忘れてやらない
-UCvzGlP9oQwU--Y0r9id_jnA|9rp3TO4iu7Y|cover|2024-07-02|3099512|動画を見る ›
+UCvzGlP9oQwU--Y0r9id_jnA|9rp3TO4iu7Y|cover|2024-07-02|3099512|君が飛び降りるのならば！
 UCvzGlP9oQwU--Y0r9id_jnA|vAvYZZYJ9D0|karaoke|2023-12-25||【#ホロクリスマス歌枠リレー 】メリークリスマスしゅばあああああああああああああああああああああああ！！！！！！【ホロライブ/大空スバル】
 UC0TXe_LYZ4scaW2XMyi5_kw|dF6gdgviYB4|karaoke|2026-12-24||【歌枠】#ホロクリスマス歌枠リレー 2026 Xmas Singing Stream【ホロライブ / AZKi】
 UC0TXe_LYZ4scaW2XMyi5_kw|igVya3UHPuY|karaoke|2026-12-10||【歌枠】深夜にしっとり歌うよ🌙告知もある…！？Singing Stream【ホロライブ / AZKi】
@@ -550,8 +550,8 @@ UCp-5t9SrOQwXMU7iIjQfARg|tCV4RsWxYMU|original|2026-12-07|722686|光の礫
 UCp-5t9SrOQwXMU7iIjQfARg|TZmaUP8ktzM|original|2026-11-21|273086|ビギナーズハイ
 UCp-5t9SrOQwXMU7iIjQfARg|7VaJFM9GkFs|karaoke|2026-11-15||【雑談＆歌】まったり話しながら久々すぎる歌枠をやってみる【ホロライブ/大神ミオ】
 UCp-5t9SrOQwXMU7iIjQfARg|tzJm1yDe-YU|original|2026-11-13|202298|極楽ごきげん縁日和
-UCp-5t9SrOQwXMU7iIjQfARg|5g1i3Zxzi6I|cover|2026-10-04|375617|動画を見る ›
-UCp-5t9SrOQwXMU7iIjQfARg|KmebvK80v7Y|cover|2026-06-17|1051627|動画を見る ›
+UCp-5t9SrOQwXMU7iIjQfARg|5g1i3Zxzi6I|cover|2026-10-04|375617|Legend-Changer
+UCp-5t9SrOQwXMU7iIjQfARg|KmebvK80v7Y|cover|2026-06-17|1051627|KONKON Beats
 UCp-5t9SrOQwXMU7iIjQfARg|9WhOOI8L_Pc|cover|2026-02-14|1093506|ヒロイン
 UCvaTdHTWBGv3MKj3KVqJVCw|_wFR042t70Q|cover|2026-10-16|1002167|モニタリング
 UCvaTdHTWBGv3MKj3KVqJVCw|UGQfq16yY1A|cover|2026-09-20|391396|打上花火
@@ -562,27 +562,27 @@ UCvaTdHTWBGv3MKj3KVqJVCw|wkuv-Vy-_EY|original|2026-02-22|649977|ノンデリシ�
 UCvaTdHTWBGv3MKj3KVqJVCw|kHQ79DoeKh8|original|2025-12-26|288597|おかゆにゅ～～む！R
 UCvaTdHTWBGv3MKj3KVqJVCw|t7lNu-p_ANs|original|2025-08-04|542016|Kurukuru Cruise
 UCvaTdHTWBGv3MKj3KVqJVCw|0PN_xbRCxjk|unknown|2022-06-04|119224|フォニィphonyー雨の街で ー
-UChAnqc_AY5_I3Px5dig3X1Q|nJm5yr_f5Qs|cover|2026-12-27|630485|動画を見る ›
+UChAnqc_AY5_I3Px5dig3X1Q|nJm5yr_f5Qs|cover|2026-12-27|630485|僕らは今のなかで
 UChAnqc_AY5_I3Px5dig3X1Q|nzeN_nNBndQ|karaoke|2026-06-11||【ついに…！！！】告知あり歌枠🎤🐶✨
 UChAnqc_AY5_I3Px5dig3X1Q|nBcExqAmA5I|karaoke|2026-05-14||【歌枠】リベンジするぞ～シェフの気まぐれBANを添えて～
-UChAnqc_AY5_I3Px5dig3X1Q|6CjkMkv-pEY|cover|2026-04-22|1228180|動画を見る ›
-UChAnqc_AY5_I3Px5dig3X1Q|MX0c6Fg3lNQ|cover|2025-12-13|1525567|動画を見る ›
+UChAnqc_AY5_I3Px5dig3X1Q|6CjkMkv-pEY|cover|2026-04-22|1228180|departure!
+UChAnqc_AY5_I3Px5dig3X1Q|MX0c6Fg3lNQ|cover|2025-12-13|1525567|天天天国地獄国
 UChAnqc_AY5_I3Px5dig3X1Q|_bEFfPc1feA|original|2025-10-01|1264172|マフィオーザ
 UChAnqc_AY5_I3Px5dig3X1Q|C-01aqf-oU8|original|2025-07-02|690835|To Be Continued....
 UChAnqc_AY5_I3Px5dig3X1Q|n7ZLEzbubJs|original|2025-02-02|1810340|ワンダーフューチャー！
-UC1DCedRgGHBdm81E1llLhOQ|BVg1H-COU6I|cover|2026-08-08|309301|動画を見る ›
-UC1DCedRgGHBdm81E1llLhOQ|3aiTwK2EHKo|cover|2026-05-29|1726006|動画を見る ›
+UC1DCedRgGHBdm81E1llLhOQ|BVg1H-COU6I|cover|2026-08-08|309301|twinkle night feat somunia ロボ子さん×兎田ぺこら
+UC1DCedRgGHBdm81E1llLhOQ|3aiTwK2EHKo|cover|2026-05-29|1726006|爆裂愛してる
 UC1DCedRgGHBdm81E1llLhOQ|ktu84esKNcY|original|2026-02-14|776352|ラブノカサブタ
 UC1DCedRgGHBdm81E1llLhOQ|O2sSdeZWLXY|original|2026-02-06|150322|花粉にアレ アレ アレジ ON ↗︎ 〜このチョイス超いいっす！〜百鬼あやめ
 UC1DCedRgGHBdm81E1llLhOQ|FaaVX7pwRbY|original|2026-01-31|204424|3tay on, 3tay together
-UC1DCedRgGHBdm81E1llLhOQ|eTBQWLBSUcc|cover|2025-12-17|1066726|動画を見る ›
+UC1DCedRgGHBdm81E1llLhOQ|eTBQWLBSUcc|cover|2025-12-17|1066726|だいしきゅーだいしゅき
 UC1DCedRgGHBdm81E1llLhOQ|u6Olok1ltCA|karaoke|2024-10-10||【オフコラボ歌枠】一週間企画5日目！ぺっこよKARAOKEフェス inこよりハウス【ホロライブ/兎田ぺこら/博衣こより」
 UC1DCedRgGHBdm81E1llLhOQ|2kudaTEJqDk|karaoke|2023-12-25||【#ホロクリスマス歌枠リレー】ぺこらサンタが歌っちゃうぞ～！！！！！！！！ぺこ！【ホロライブ/兎田ぺこら】
-UCvInZx9h3jC2JzsIzoOebWg|Y1OdONXfcjo|cover|2026-12-28|126164|動画を見る ›
+UCvInZx9h3jC2JzsIzoOebWg|Y1OdONXfcjo|cover|2026-12-28|126164|めにしゅき♡ラッシュっしゅ!
 UCvInZx9h3jC2JzsIzoOebWg|OYyQImCX_tY|karaoke|2026-12-25||【#ホロクリスマス歌枠リレー 】クリスマスの歌のやつ🎄【不知火フレア/ホロライブ】
 UCvInZx9h3jC2JzsIzoOebWg|ifJl7HArfro|cover|2026-11-16|146601|祭囃子
 UCvInZx9h3jC2JzsIzoOebWg|FocPvoNiNBw|karaoke|2026-11-13||【歌枠/重大告知】久々に歌っちゃおうかな？！🎤【不知火フレア/ホロライブ】
-UCvInZx9h3jC2JzsIzoOebWg|JUXIXgRI-TY|cover|2026-08-07|381774|動画を見る ›
+UCvInZx9h3jC2JzsIzoOebWg|JUXIXgRI-TY|cover|2026-08-07|381774|絶対零度
 UCvInZx9h3jC2JzsIzoOebWg|dzI-3uW_7QA|original|2026-04-02|1109479|Silent Flame,Never Fade
 UCvInZx9h3jC2JzsIzoOebWg|FaaVX7pwRbY|original|2026-01-31|204424|3tay on, 3tay together
 UCvInZx9h3jC2JzsIzoOebWg|HE-vmyTaaBo|original|2026-01-13|702329|あいあいあいあい♡あいらぶゆー
@@ -591,9 +591,9 @@ UCdyqAaZDKHXg4Ahi7VENThQ|S9WBVmRt_h8|karaoke|2026-11-24||【#白銀ノエル生�
 UCdyqAaZDKHXg4Ahi7VENThQ|mXZ0xmZ1f74|original|2026-11-24|207003|ヒカリノ海へ
 UCdyqAaZDKHXg4Ahi7VENThQ|Br2Tjs4d3HA|original|2026-08-15|343826|カガミヨカガミ
 UCdyqAaZDKHXg4Ahi7VENThQ|QjkiIMRW07w|original|2026-02-22|150121|イタズラーニャ！
-UCdyqAaZDKHXg4Ahi7VENThQ|2uaoZXXC6jY|cover|2025-12-10|535305|動画を見る ›
-UCdyqAaZDKHXg4Ahi7VENThQ|-l-tjkhs3Uk|cover|2025-01-23|1264760|動画を見る ›
-UCdyqAaZDKHXg4Ahi7VENThQ|lYJXHR40j5w|cover|2024-10-31|680636|動画を見る ›
+UCdyqAaZDKHXg4Ahi7VENThQ|2uaoZXXC6jY|cover|2025-12-10|535305|1
+UCdyqAaZDKHXg4Ahi7VENThQ|-l-tjkhs3Uk|cover|2025-01-23|1264760|ウェカピポ
+UCdyqAaZDKHXg4Ahi7VENThQ|lYJXHR40j5w|cover|2024-10-31|680636|神っぽいな
 UCCzUftO8KOVkV4wQG1vkUvg|MQbAJKg5g7M|unknown|2026-09-15|523972|初恋サイダー
 UCCzUftO8KOVkV4wQG1vkUvg|-H4bB6hxeEs|original|2026-08-11|8460256|きゃぴ
 UCCzUftO8KOVkV4wQG1vkUvg|zfYGdSqliRU|original|2026-07-30|3985925|BooooM!!!
@@ -622,27 +622,27 @@ UC1uv2Oq6kNxgATlCiez59hw|yJC-cGyshOg|karaoke|2026-05-16||【 歌枠 】ホロラ
 UC1uv2Oq6kNxgATlCiez59hw|WIGShsmCynI|karaoke|2025-12-29||【 歌枠 】今年もありがとう！！！告知あり！！！！！！【常闇トワ/ホロライブ】
 UC1uv2Oq6kNxgATlCiez59hw|jB6hedTamVk|unknown|2020-12-28|244137|brilliant
 UCa9Y57gfeY0Zro_noHRVrnw|ALtS1P86xpE|karaoke|2026-12-15||【 歌枠 】ゲリラでふなふな『J-POP冬の懐うた』歌うのら～～！！！🎵KARAOKE【姫森ルーナ/ホロライブ】
-UCa9Y57gfeY0Zro_noHRVrnw|3GOncdL3DiA|cover|2026-12-10|248974|動画を見る ›
-UCa9Y57gfeY0Zro_noHRVrnw|vShW-eC3M4I|cover|2026-10-19|353333|動画を見る ›
+UCa9Y57gfeY0Zro_noHRVrnw|3GOncdL3DiA|cover|2026-12-10|248974|Butter-Fly
+UCa9Y57gfeY0Zro_noHRVrnw|vShW-eC3M4I|cover|2026-10-19|353333|チェリーポップ
 UCa9Y57gfeY0Zro_noHRVrnw|wYpu_zz1P3c|original|2026-10-10|295531|プリプリプリンセス
 UCa9Y57gfeY0Zro_noHRVrnw|vFNbYTSAvwk|karaoke|2026-09-20||【 歌枠 】シルバーウィークもふなふな歌うのら～～～！！！KARAOKE🎵【姫森ルーナ/ホロライブ】
 UCa9Y57gfeY0Zro_noHRVrnw|SxVcgZNQ0dU|original|2026-08-24|237392|天たこ観測
-UCa9Y57gfeY0Zro_noHRVrnw|ufn3RmKEqgU|cover|2026-05-24|667573|動画を見る ›
+UCa9Y57gfeY0Zro_noHRVrnw|ufn3RmKEqgU|cover|2026-05-24|667573|いーあるふぁんくらぶ
 UCa9Y57gfeY0Zro_noHRVrnw|owSX1vys9FI|original|2025-10-10|372372|んなっしょいぱっしょん
 UCOyYb1c43VlX9rc_lT6NKQw|IOExErf_EcQ|karaoke|2026-10-22||KARAOKE + NEW ORIGINAL SONG MV PREMIERE !!!!!
 UCOyYb1c43VlX9rc_lT6NKQw|ZngEAESMgyI|original|2026-10-22|251970|S.O.Re : Song Of Reality
 UCOyYb1c43VlX9rc_lT6NKQw|7fPNNW5tVd4|karaoke|2026-07-03||IKIRU YOSUGA - Risu Karaoke from Hololive UtaUma Event ! #ホロライブ歌うま大賞
 UCOyYb1c43VlX9rc_lT6NKQw|qq-ezT0ibIg|original|2026-01-26|258050|星が降る
 UCOyYb1c43VlX9rc_lT6NKQw|QIIbdZOBfyM|original|2025-11-22|755139|MIR
-UCOyYb1c43VlX9rc_lT6NKQw|mQxHUn9E-Ec|cover|2025-03-03|1039232|動画を見る ›
-UCOyYb1c43VlX9rc_lT6NKQw|0Y5rxlA0dc8|cover|2024-06-30|743090|動画を見る ›
-UCOyYb1c43VlX9rc_lT6NKQw|Vps1LeMLjiw|cover|2024-01-31|296140|動画を見る ›
+UCOyYb1c43VlX9rc_lT6NKQw|mQxHUn9E-Ec|cover|2025-03-03|1039232|革命デュアリズム
+UCOyYb1c43VlX9rc_lT6NKQw|0Y5rxlA0dc8|cover|2024-06-30|743090|DECO*27
+UCOyYb1c43VlX9rc_lT6NKQw|Vps1LeMLjiw|cover|2024-01-31|296140|Neo Aspect
 UCP0BspO_AMEe3aQqqpo89Dg|1i60xZoQ_JY|original|2026-09-14|378675|Night Train to Nowhere
-UCP0BspO_AMEe3aQqqpo89Dg|m99cL0-y2JY|cover|2026-04-07|41910|動画を見る ›
+UCP0BspO_AMEe3aQqqpo89Dg|m99cL0-y2JY|cover|2026-04-07|41910|Sympathy
 UCP0BspO_AMEe3aQqqpo89Dg|m-EWIsKurhg|original|2026-02-15|2983845|Distortion
 UCP0BspO_AMEe3aQqqpo89Dg|RFuk-X26VyI|karaoke|2025-12-26||【MoonUtau】Chill for karaoke【Archive】
-UCP0BspO_AMEe3aQqqpo89Dg|_Q-Kq7YvGoA|cover|2025-11-30|233159|動画を見る ›
-UCP0BspO_AMEe3aQqqpo89Dg|pf3yVkpDEU4|cover|2025-08-15|59394|動画を見る ›
+UCP0BspO_AMEe3aQqqpo89Dg|_Q-Kq7YvGoA|cover|2025-11-30|233159|Your Idol
+UCP0BspO_AMEe3aQqqpo89Dg|pf3yVkpDEU4|cover|2025-08-15|59394|Alien Stage
 UCP0BspO_AMEe3aQqqpo89Dg|8frQPxeiIbY|karaoke|2025-07-25||【#ホロナツ歌枠リレー】Summer singing time!🏝️【Moona Hoshinova】
 UCP0BspO_AMEe3aQqqpo89Dg|HN3AqJRtMxA|original|2025-04-11|703158|Lasting Freedom
 UCAoy6rzhSf4ydcYjJw3WoVg|HoKQmoJExkE|karaoke|2026-10-18||Karaoke or Stand Up Comedy?
@@ -651,14 +651,14 @@ UCAoy6rzhSf4ydcYjJw3WoVg|TsMJI8XUQOM|karaoke|2026-09-07||September Karaoke!
 UCAoy6rzhSf4ydcYjJw3WoVg|nN7c7EgLbhg|original|2026-08-16|146756|Lucu Juga
 UCAoy6rzhSf4ydcYjJw3WoVg|7-5kZyZw60o|cover|2026-01-12|75358|If I Can Stop One Heart from Breaking
 UCAoy6rzhSf4ydcYjJw3WoVg|POBs09IFbF8|original|2025-09-15|77196|Here I am Indonesian ver
-UCAoy6rzhSf4ydcYjJw3WoVg|pf3yVkpDEU4|cover|2025-08-15|59394|動画を見る ›
+UCAoy6rzhSf4ydcYjJw3WoVg|pf3yVkpDEU4|cover|2025-08-15|59394|Alien Stage
 UCAoy6rzhSf4ydcYjJw3WoVg|EVKGLK4NPXU|original|2024-07-15|432406|Here I am
 UCFKOVgVbGmX65RxO3EtH3iw|WUgMWQvCzig|original|2026-11-15|390688|Braver
 UCFKOVgVbGmX65RxO3EtH3iw|Cl3LkvJkQzQ|original|2026-10-31|314274|推したら引けない恋でした
 UCFKOVgVbGmX65RxO3EtH3iw|hXctctIKfrA|original|2026-08-12|269496|Snowlight Stories
-UCFKOVgVbGmX65RxO3EtH3iw|6XmGrb-MYVw|cover|2025-12-27|796957|動画を見る ›
-UCFKOVgVbGmX65RxO3EtH3iw|WGbSPVkAzDo|cover|2025-10-29|2395421|動画を見る ›
-UCFKOVgVbGmX65RxO3EtH3iw|Mz2csaOL8Ho|cover|2025-08-03|2285023|動画を見る ›
+UCFKOVgVbGmX65RxO3EtH3iw|6XmGrb-MYVw|cover|2025-12-27|796957|BestFriend
+UCFKOVgVbGmX65RxO3EtH3iw|WGbSPVkAzDo|cover|2025-10-29|2395421|みむかｩわナイストライ
+UCFKOVgVbGmX65RxO3EtH3iw|Mz2csaOL8Ho|cover|2025-08-03|2285023|愛♡スクリ～ム！
 UCAWSyEs_Io8MtpY3m-zqILA|noDa7fV9yew|karaoke|2026-12-29||【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
 UCAWSyEs_Io8MtpY3m-zqILA|aDeYH_Wp5wk|karaoke|2026-12-24||【 #ホロクリスマス歌枠リレー 】６時が好きな女のクリスマス歌枠リレー！【 桃鈴ねね / hololive 】
 UCAWSyEs_Io8MtpY3m-zqILA|4BuB6fcFHLw|original|2026-08-09|328125|Hyper Jumpin’
@@ -669,11 +669,11 @@ UCAWSyEs_Io8MtpY3m-zqILA|XQmJiGGIZ6s|cover|2025-12-01|203691|スクランブル�
 UCAWSyEs_Io8MtpY3m-zqILA|pj_TXxk-ECs|cover|2025-09-27|273293|アタシポンコツアンドロイド
 UCAWSyEs_Io8MtpY3m-zqILA|jzTlVD__UsA|unknown|2024-01-10|303531|ひろがるスカイ！プリキュア ～Hero Girls～-3Dlive Remix ver
 UCUKD-uaobj9jiqB-VXt71mA|sKj8QpaOuEw|original|2026-12-10|186170|Particle
-UCUKD-uaobj9jiqB-VXt71mA|dNI9zh3zq_Q|cover|2026-11-19|324607|動画を見る ›
+UCUKD-uaobj9jiqB-VXt71mA|dNI9zh3zq_Q|cover|2026-11-19|324607|アンノウン・マザーグース
 UCUKD-uaobj9jiqB-VXt71mA|BtpR74RBESc|original|2026-10-22|108843|アマリリス
 UCUKD-uaobj9jiqB-VXt71mA|b6H54qq6c0A|original|2026-09-19|281758|Stray&Stay
-UCUKD-uaobj9jiqB-VXt71mA|vunNj3JmmVI|cover|2026-04-02|871145|動画を見る ›
-UCUKD-uaobj9jiqB-VXt71mA|x9SvLcGDaS4|cover|2025-10-23|341020|動画を見る ›
+UCUKD-uaobj9jiqB-VXt71mA|vunNj3JmmVI|cover|2026-04-02|871145|Beyond the way
+UCUKD-uaobj9jiqB-VXt71mA|x9SvLcGDaS4|cover|2025-10-23|341020|ハレンチ
 UCUKD-uaobj9jiqB-VXt71mA|7bZP4Xbf3ck|karaoke|2025-07-26||【#ホロナツ歌枠リレー】夏！ひさびさの歌枠だ～！HOLONATSU SUMMER KARAOKE【獅白ぼたん/ホロライブ】
 UCUKD-uaobj9jiqB-VXt71mA|p6tkE0ICVig|karaoke|2022-12-25||【#ホロクリスマス歌枠リレー】今年もこのリレーの季節がやってきた…！歌うぞ～！【獅白ぼたん/ホロライブ】
 UCK9V2B22uJYu3N7eR_BT9QA|Y1OdONXfcjo|cover|2026-12-28|126164|めにしゅき♡ラッシュっしゅ!
@@ -695,20 +695,20 @@ UCL_qhgtOy0dy1Agp8vkySQg|kuas99zAtNM|original|2026-08-18|197317|NIGHTBREAK
 UCL_qhgtOy0dy1Agp8vkySQg|xUTCQ0Ufiqg|unknown|2026-08-15|452602|ホロライブメドレー テロップ・歌詞なしVer
 UCL_qhgtOy0dy1Agp8vkySQg|38ce5A5f9Fo|karaoke|2026-02-18||【3D Karaoke】Singing For a Cause!!!!!! #calliolive #GOLIVEforLOVE
 UCHsx4Hqa-1ORjQTh9TYDhww|nifz9WhmamE|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】karaoke wawa is real!! HO HO HO
-UCHsx4Hqa-1ORjQTh9TYDhww|zpJYUtGliv0|cover|2026-11-24|735681|動画を見る ›
+UCHsx4Hqa-1ORjQTh9TYDhww|zpJYUtGliv0|cover|2026-11-24|735681|Blumenkranz
 UCHsx4Hqa-1ORjQTh9TYDhww|K75bu9iq5Ro|cover|2026-07-07|495730|CRASH THE PARTY
-UCHsx4Hqa-1ORjQTh9TYDhww|0bcMdh0XHhs|cover|2026-06-24|369486|動画を見る ›
+UCHsx4Hqa-1ORjQTh9TYDhww|0bcMdh0XHhs|cover|2026-06-24|369486|ダイダイダイダイダイキライ
 UCHsx4Hqa-1ORjQTh9TYDhww|M-ngccC_nXo|original|2026-03-31|470118|Blue & Gold
 UCHsx4Hqa-1ORjQTh9TYDhww|EfmWzqQykkU|original|2026-03-20|99027|Starlight Carnival
 UCHsx4Hqa-1ORjQTh9TYDhww|XX3toTL6ihs|karaoke|2026-03-06||【PRE STAGE 2】KARAOKE with maybe supportive jumpscares #kfp #キアライブ (archived)
 UCHsx4Hqa-1ORjQTh9TYDhww|wct-qvGX1ow|original|2026-02-08|1430140|EGO
-UCMwGHR0BTZuLsmjY_NT5Pwg|YzgPJtBuOAE|cover|2026-04-24|408835|動画を見る ›
+UCMwGHR0BTZuLsmjY_NT5Pwg|YzgPJtBuOAE|cover|2026-04-24|408835|GETCHA!
 UCMwGHR0BTZuLsmjY_NT5Pwg|OjkLlysRfd0|karaoke|2026-01-01||【KARAOKE】HNY!!!!
-UCMwGHR0BTZuLsmjY_NT5Pwg|g83ppe-AiVY|cover|2025-10-28|849659|動画を見る ›
+UCMwGHR0BTZuLsmjY_NT5Pwg|g83ppe-AiVY|cover|2025-10-28|849659|Deep in Abyss
 UCMwGHR0BTZuLsmjY_NT5Pwg|t7lNu-p_ANs|original|2025-08-04|542016|Kurukuru Cruise
 UCMwGHR0BTZuLsmjY_NT5Pwg|xg7WrkcJqNw|karaoke|2025-07-26||【#ホロナツ歌枠リレー ｜ Summer Relay Karaoke】Good Morning It's Summer!!!!
 UCMwGHR0BTZuLsmjY_NT5Pwg|LtTO1HMGjqA|original|2025-03-14|2060041|TEMARI
-UCMwGHR0BTZuLsmjY_NT5Pwg|B3kE_zxORik|cover|2024-10-08|1687272|動画を見る ›
+UCMwGHR0BTZuLsmjY_NT5Pwg|B3kE_zxORik|cover|2024-10-08|1687272|Bling-Bang-Bang-Born
 UCMwGHR0BTZuLsmjY_NT5Pwg|XzkNg89Cq9Y|original|2024-05-21|2120680|MECONOPSIS
 UCYz_5n-uDuChHtLo7My1HnQ|C5E3kxfmNjA|cover|2026-12-24|45163|Trancing Pulse
 UCYz_5n-uDuChHtLo7My1HnQ|spPdjFdOdDM|original|2026-08-22|255877|Oshi Mode ON
@@ -718,17 +718,17 @@ UCYz_5n-uDuChHtLo7My1HnQ|owRV0zwkgJE|karaoke|2026-06-15||【ARCHIVED KARAOKE】 
 UCYz_5n-uDuChHtLo7My1HnQ|BHAc9LOPvWE|cover|2026-05-16|393638|MINISKIRT
 UCYz_5n-uDuChHtLo7My1HnQ|g56qInpOaM8|original|2026-02-14|223971|Kureiji for you
 UCYz_5n-uDuChHtLo7My1HnQ|SbilUly9bSI|original|2025-10-31|56593|SO87
-UC727SQYUvx5pDDGQpTICNWg|C5E3kxfmNjA|cover|2026-12-24|45163|動画を見る ›
+UC727SQYUvx5pDDGQpTICNWg|C5E3kxfmNjA|cover|2026-12-24|45163|Trancing Pulse
 UC727SQYUvx5pDDGQpTICNWg|9DeHEdGWfAM|original|2026-12-05|211650|exordium.
 UC727SQYUvx5pDDGQpTICNWg|nxx0SVGp5yQ|original|2026-11-07|174300|オーガンジー (Organdy)
 UC727SQYUvx5pDDGQpTICNWg|xdtU2P4jzF0|original|2026-09-24|126559|64.
-UC727SQYUvx5pDDGQpTICNWg|0bcMdh0XHhs|cover|2026-06-24|369486|動画を見る ›
-UC727SQYUvx5pDDGQpTICNWg|m99cL0-y2JY|cover|2026-04-07|41910|動画を見る ›
+UC727SQYUvx5pDDGQpTICNWg|0bcMdh0XHhs|cover|2026-06-24|369486|ダイダイダイダイダイキライ
+UC727SQYUvx5pDDGQpTICNWg|m99cL0-y2JY|cover|2026-04-07|41910|Sympathy
 UC727SQYUvx5pDDGQpTICNWg|FuJpq7Jh1U0|karaoke|2024-03-12||【#2024AnyaDAY】BIRTHDAY PARTY! Karaoke, Reveals, Announcements, and more! お誕生日配信！！！！【holoID ｜ Anya】
 UC727SQYUvx5pDDGQpTICNWg|0sNHns_wDAc|karaoke|2023-12-06||【#3RDANNIFFISSA】3 YEARS ANNIVERSARY SPECIAL PARTY 3周年スペシャル歌枠！！！【hololive ID 2nd Gen ｜ Anya Melfissa】
 UChgTyjG-pdNvxxhdsXfHQ5Q|xRfDW3Cckrw|karaoke|2026-12-24||#ホロクリスマス歌枠リレー Xmas Karaoke Relay Time!!!【Pavolia Reine/hololive】
-UChgTyjG-pdNvxxhdsXfHQ5Q|C5E3kxfmNjA|cover|2026-12-24|45163|動画を見る ›
-UChgTyjG-pdNvxxhdsXfHQ5Q|K4XHAwlscd8|cover|2026-06-13|121584|動画を見る ›
+UChgTyjG-pdNvxxhdsXfHQ5Q|C5E3kxfmNjA|cover|2026-12-24|45163|Trancing Pulse
+UChgTyjG-pdNvxxhdsXfHQ5Q|K4XHAwlscd8|cover|2026-06-13|121584|LEVEL5 -judgelight
 UChgTyjG-pdNvxxhdsXfHQ5Q|e_xHJ884SI4|cover|2026-04-30|53147|Color Rise Harmony
 UChgTyjG-pdNvxxhdsXfHQ5Q|5a_uk81aCds|original|2026-03-05|0|ソワレ (Soiree) Acapella Ver.
 UChgTyjG-pdNvxxhdsXfHQ5Q|Yu00cR2SZdc|karaoke|2025-12-09||guerrilla karaoke stream
@@ -740,12 +740,12 @@ UC8rcEBzJSleTkf_-agPM20g|pIJX76AVP5M|original|2026-10-06|1040358|My car is in da
 UC8rcEBzJSleTkf_-agPM20g|or6VC0FkOOw|original|2026-08-31|1721240|Here Comes the CHADCAST
 UC8rcEBzJSleTkf_-agPM20g|xF4BlRbwjB0|original|2026-07-11|625762|MUSE
 UC8rcEBzJSleTkf_-agPM20g|AFpOebIv5-E|cover|2026-03-28|20600|Diamond Girlfriend Feat.
-UC8rcEBzJSleTkf_-agPM20g|9qkkPOD85YE|cover|2025-10-28|1122636|動画を見る ›
+UC8rcEBzJSleTkf_-agPM20g|9qkkPOD85YE|cover|2025-10-28|1122636|ジェヘナ (Gehenna)
 UC8rcEBzJSleTkf_-agPM20g|u5ice9Ud8Rk|cover|2025-09-29|730207|Umapyoi Legend (English ver.)
 UCmbs8T6MWqUHP1tIQvSgKrg|LeaRWKy--xo|karaoke|2026-12-26||【Unarchived X-Mas Karaoke】THE SAME OLD SONGS AND THE SAME OLD DAY
 UCmbs8T6MWqUHP1tIQvSgKrg|Kr2lbQwHQeY|original|2026-05-28|2527182|Way 2 U
 UCmbs8T6MWqUHP1tIQvSgKrg|dvq8hb_lyCg|cover|2026-03-30|206558|Jewelry
-UCmbs8T6MWqUHP1tIQvSgKrg|vw9MkB-sNMA|cover|2026-01-16|3453204|動画を見る ›
+UCmbs8T6MWqUHP1tIQvSgKrg|vw9MkB-sNMA|cover|2026-01-16|3453204|Your Idol (feat. Mori Calliope, Ouro Kronii & FUWAMOCO)
 UCmbs8T6MWqUHP1tIQvSgKrg|HsNmKTG-VSc|cover|2025-11-12|1346429|Cover
 UCmbs8T6MWqUHP1tIQvSgKrg|lap1RP2TOd0|karaoke|2025-09-11||【3D Karaoke】Partayyy (With A Guest)
 UCmbs8T6MWqUHP1tIQvSgKrg|sTxcH54jhPk|original|2024-09-27|813222|蒼天に燃ゆ
@@ -787,22 +787,22 @@ UC6eWCld0KwmyHFbAqK3V-Rw|yIhiSbat2MU|cover|2026-03-15|215147|天才ロック
 UC6eWCld0KwmyHFbAqK3V-Rw|ZMpsiRdqXfE|cover|2025-08-28|890248|お返事まだカナ💦❓おじさん構文😁❗️
 UC_vMYWcDjmfdpH6r4TTn1MQ|nV0UCUyUQxU|karaoke|2026-12-25||【歌枠】めりーくりすまああああああああああああああああああああああああ🎤【風真いろは/ホロライブ】
 UC_vMYWcDjmfdpH6r4TTn1MQ|6ygunCcVtdw|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】燃え尽きる魂の歌枠メリークリスマス🎄【風真いろは/ホロライブ】
-UC_vMYWcDjmfdpH6r4TTn1MQ|vkTPo4gYHqc|cover|2026-12-12|492157|動画を見る ›
+UC_vMYWcDjmfdpH6r4TTn1MQ|vkTPo4gYHqc|cover|2026-12-12|492157|恋愛サーキュレーション
 UC_vMYWcDjmfdpH6r4TTn1MQ|6nBnZCicBLk|original|2026-11-21|109363|ドリームキャッチピュアいろは！
-UC_vMYWcDjmfdpH6r4TTn1MQ|NfZnchcKVw0|cover|2026-10-11|931137|動画を見る ›
+UC_vMYWcDjmfdpH6r4TTn1MQ|NfZnchcKVw0|cover|2026-10-11|931137|ノンブレス・オブリージュ
 UC_vMYWcDjmfdpH6r4TTn1MQ|31nx6HKpxhQ|original|2026-09-28|428434|ホントノワタシ
 UC_vMYWcDjmfdpH6r4TTn1MQ|RDobidAdBCA|original|2026-06-18|446113|風向きエントロピー
-UC_vMYWcDjmfdpH6r4TTn1MQ|3aiTwK2EHKo|cover|2026-05-29|1726006|動画を見る ›
-UCTvHWSfBZgtxE4sILOaurIQ|cQbWSAbnduc|cover|2026-10-31|114690|動画を見る ›
+UC_vMYWcDjmfdpH6r4TTn1MQ|3aiTwK2EHKo|cover|2026-05-29|1726006|爆裂愛してる
+UCTvHWSfBZgtxE4sILOaurIQ|cQbWSAbnduc|cover|2026-10-31|114690|Loveit?
 UCTvHWSfBZgtxE4sILOaurIQ|R-ChvjRIKdk|original|2026-10-28|205429|怪宴スペクタクル
-UCTvHWSfBZgtxE4sILOaurIQ|zb3l3favPXk|cover|2026-09-05|175277|動画を見る ›
+UCTvHWSfBZgtxE4sILOaurIQ|zb3l3favPXk|cover|2026-09-05|175277|Datte by ゆよゆっぺ feat.
 UCTvHWSfBZgtxE4sILOaurIQ|XdgzEDySUS8|original|2026-08-07|266212|'LOVE MISSION♡'
-UCTvHWSfBZgtxE4sILOaurIQ|m99cL0-y2JY|cover|2026-04-07|41910|動画を見る ›
+UCTvHWSfBZgtxE4sILOaurIQ|m99cL0-y2JY|cover|2026-04-07|41910|Sympathy
 UCTvHWSfBZgtxE4sILOaurIQ|oe4wxQmP6qc|original|2026-03-25|440007|CLOSE(R)
 UCZLZ8Jjx_RN2CXloOmgTHVg|8On-I5qQeLw|original|2026-10-20|115922|Forge My Soul
 UCZLZ8Jjx_RN2CXloOmgTHVg|HsNmKTG-VSc|cover|2025-11-12|1346429|Cover
 UCZLZ8Jjx_RN2CXloOmgTHVg|XG0WLXP1qLA|original|2025-08-31|984455|dahlah.
-UCZLZ8Jjx_RN2CXloOmgTHVg|9pnTh-e2AZk|cover|2024-02-14|377490|動画を見る ›
+UCZLZ8Jjx_RN2CXloOmgTHVg|9pnTh-e2AZk|cover|2024-02-14|377490|Stand by me, Stand by you.
 UCZLZ8Jjx_RN2CXloOmgTHVg|rMhYjCqYR6E|cover|2023-12-01|939312|Dekat di Hati
 UCZLZ8Jjx_RN2CXloOmgTHVg|q0Qr4top0dA|original|2023-10-20|469273|BACKSEAT
 UCjLEmnpCNeisMxy134KPwWw|oDUfIi2fxhI|karaoke|2026-12-24||【 #ホロクリスマス歌枠リレー 】聞いて！Suara merdu bagai di alam fantasy 🌨️❄️
@@ -810,96 +810,96 @@ UCjLEmnpCNeisMxy134KPwWw|yVyjAo6j43U|original|2026-11-12|593495|Switch It Up
 UCjLEmnpCNeisMxy134KPwWw|0-21K73BYWc|karaoke|2026-10-19||【 #歌うまスンギ歌枠リレー】HELLO!!! LET'S SING TOGETHER ~ !! 【こぼ・かなえる 様】
 UCjLEmnpCNeisMxy134KPwWw|wgxqf_qK_nI|cover|2026-08-13|550449|シャケナベイベー (Shake Na Baby)
 UCjLEmnpCNeisMxy134KPwWw|JTK8t76Us6o|cover|2026-05-21|567172|Knight of Firmament
-UCjLEmnpCNeisMxy134KPwWw|YdtxSWWs7bE|cover|2026-04-01|1130800|動画を見る ›
+UCjLEmnpCNeisMxy134KPwWw|YdtxSWWs7bE|cover|2026-04-01|1130800|Monitoring
 UCjLEmnpCNeisMxy134KPwWw|dGhY9i98hKI|original|2026-03-27|1482495|初恋
 UCjLEmnpCNeisMxy134KPwWw|F1PRA4IBP8c|original|2025-09-12|1737347|Fond Memories
-UCgnfPPb9JI3e9A4cXHnWbyg|IRC89HA9pz8|cover|2026-10-21|126552|動画を見る ›
+UCgnfPPb9JI3e9A4cXHnWbyg|IRC89HA9pz8|cover|2026-10-21|126552|Loveit?
 UCgnfPPb9JI3e9A4cXHnWbyg|yWIVS0s7i8c|original|2026-09-20|269989|Glitch Through
-UCgnfPPb9JI3e9A4cXHnWbyg|zb3l3favPXk|cover|2026-09-05|175277|動画を見る ›
+UCgnfPPb9JI3e9A4cXHnWbyg|zb3l3favPXk|cover|2026-09-05|175277|Datte by ゆよゆっぺ feat.
 UCgnfPPb9JI3e9A4cXHnWbyg|U48CBKV2fZA|cover|2026-08-20|219761|Retry Now (いますぐ輪廻) by NAKISO
 UCgnfPPb9JI3e9A4cXHnWbyg|kEoFVaHsy_U|original|2026-07-31|136443|Into The Void
 UCgnfPPb9JI3e9A4cXHnWbyg|NX1ZCKJ67dc|original|2026-02-16|1643654|Monsters and Men
-UC9p_lqQ0FEDz327Vgf5JwqA|htHnmN2gPY0|cover|2026-09-20|431359|動画を見る ›
-UC9p_lqQ0FEDz327Vgf5JwqA|TxBIA_ePWT0|cover|2025-12-26|499971|動画を見る ›
-UC9p_lqQ0FEDz327Vgf5JwqA|oNZRYi1ldZk|cover|2025-12-05|100890|動画を見る ›
+UC9p_lqQ0FEDz327Vgf5JwqA|htHnmN2gPY0|cover|2026-09-20|431359|スターマイン
+UC9p_lqQ0FEDz327Vgf5JwqA|TxBIA_ePWT0|cover|2025-12-26|499971|Gnarly (feat. Shiori Novella, Koseki Bijou & FUWAMOCO)
+UC9p_lqQ0FEDz327Vgf5JwqA|oNZRYi1ldZk|cover|2025-12-05|100890|Dark Breath
 UC9p_lqQ0FEDz327Vgf5JwqA|XSZ0iMP80QQ|original|2025-11-02|4486845|ROCK IN!
 UC9p_lqQ0FEDz327Vgf5JwqA|v32Ul8cUXxo|karaoke|2025-07-26||【KARAOKE ｜ holonatsu Paradise Song Relay】THAT'S NATSU! 【#ホロナツ歌枠リレー】
 UC9p_lqQ0FEDz327Vgf5JwqA|0k_KoWZL40o|karaoke|2024-10-07||【ARCHIVED KARAOKE + SONG RELEASE】Unlocking Prism Magic!
 UC9p_lqQ0FEDz327Vgf5JwqA|M3pjFfKBonI|original|2024-10-07|1139653|プリズムの魔法
 UC_sFNM0z0MWm9A6WlKPuMMg|a69cS4Y2I5Q|karaoke|2026-12-24||PUBLIC DOMAIN CHRISTMAS CAROLING ｜ ARCHIVED KARAOKE
 UC_sFNM0z0MWm9A6WlKPuMMg|R-ChvjRIKdk|original|2026-10-28|205429|怪宴スペクタクル
-UC_sFNM0z0MWm9A6WlKPuMMg|5ccqXCOshHc|cover|2026-08-28|1052003|動画を見る ›
+UC_sFNM0z0MWm9A6WlKPuMMg|5ccqXCOshHc|cover|2026-08-28|1052003|Magia
 UC_sFNM0z0MWm9A6WlKPuMMg|zcGdKK_cQbE|cover|2026-07-26|3585475|Bad Apple!! but it's hololive
-UC_sFNM0z0MWm9A6WlKPuMMg|EWh2FPu9FLg|cover|2026-03-28|73779|動画を見る ›
+UC_sFNM0z0MWm9A6WlKPuMMg|EWh2FPu9FLg|cover|2026-03-28|73779|Sweetest Scarlet
 UC_sFNM0z0MWm9A6WlKPuMMg|ywURoa_htrg|karaoke|2026-02-17||Singing KARAOKE for charity! ｜ GO LIVE for LOVE! #GOLIVEforLOVE
 UC_sFNM0z0MWm9A6WlKPuMMg|yFzN8ydNeH8|original|2026-01-24|2018411|お嫁♡HOLIC
 UC_sFNM0z0MWm9A6WlKPuMMg|dSvy_Qn8NWk|original|2026-01-23|65028|"Shape the Future" (English ver.) feat. Nerissa Ravencroft Live2D
-UCt9H_RpQzhxzlyBxFqrdHqA|DgJ_H93D5_U|cover|2026-07-31|420774|動画を見る ›
+UCt9H_RpQzhxzlyBxFqrdHqA|DgJ_H93D5_U|cover|2026-07-31|420774|沙耶の唄
 UCt9H_RpQzhxzlyBxFqrdHqA|vSwxof0K8lk|original|2026-04-02|1049800|自動販売機に生まれ変わった俺は迷宮を彷徨う3rd season
-UCt9H_RpQzhxzlyBxFqrdHqA|EZYl_GaegFk|cover|2026-03-15|308306|動画を見る ›
-UCt9H_RpQzhxzlyBxFqrdHqA|J-DlVoLizX0|cover|2025-12-06|1792973|動画を見る ›
+UCt9H_RpQzhxzlyBxFqrdHqA|EZYl_GaegFk|cover|2026-03-15|308306|あの森で待ってる
+UCt9H_RpQzhxzlyBxFqrdHqA|J-DlVoLizX0|cover|2025-12-06|1792973|雑魚
 UCt9H_RpQzhxzlyBxFqrdHqA|Nj17tbZP4oA|original|2025-07-31|1264739|Lifetime Showtime
 UCt9H_RpQzhxzlyBxFqrdHqA|aThUfmKQgaY|original|2024-08-01|3810057|Born to be "BAU"DOL☆★
 UCWQtYtq9EOB4-I5P-3fh8lA|P1mfvW3qnEA|karaoke|2026-12-24||【 #ホロクリスマス歌枠リレー 】22時から歌うよー！！メリークリスマス！！【音乃瀬奏】#ReGLOSS
 UCWQtYtq9EOB4-I5P-3fh8lA|YUnpx-WpTGA|karaoke|2026-10-30||【 歌枠 】ゆるくゆるく【音乃瀬奏】#ReGLOSS
 UCWQtYtq9EOB4-I5P-3fh8lA|LjuKylF4udw|original|2026-10-12|1261544|アイシカケ
-UCWQtYtq9EOB4-I5P-3fh8lA|o4SH9mJRIwU|cover|2026-09-19|2448567|動画を見る ›
+UCWQtYtq9EOB4-I5P-3fh8lA|o4SH9mJRIwU|cover|2026-09-19|2448567|Surges
 UCWQtYtq9EOB4-I5P-3fh8lA|PeitgWu6Yj8|original|2026-09-09|2377291|GREATEST
 UCWQtYtq9EOB4-I5P-3fh8lA|wWs-sl0zXqw|original|2026-08-28|771979|ReGLOSS 'iCONiC' (音乃瀬奏&一条莉々華)
-UCWQtYtq9EOB4-I5P-3fh8lA|r_RZPiXYIlk|cover|2026-04-16|1928322|動画を見る ›
-UCWQtYtq9EOB4-I5P-3fh8lA|JiuTyDdtedo|cover|2026-04-08|2559133|動画を見る ›
+UCWQtYtq9EOB4-I5P-3fh8lA|r_RZPiXYIlk|cover|2026-04-16|1928322|空奏列車
+UCWQtYtq9EOB4-I5P-3fh8lA|JiuTyDdtedo|cover|2026-04-08|2559133|アイネクライネ
 UCtyWhCj3AqKh2dXctLkDtng|sniwe2J1m7w|karaoke|2026-12-24||盛り上がってるかあああ～～！！【#ホロクリスマス歌枠リレー】 #一条莉々華
 UCtyWhCj3AqKh2dXctLkDtng|GI9CoV2liP0|cover|2026-12-16|364759|crossing field
 UCtyWhCj3AqKh2dXctLkDtng|TI_h0ka-EFU|karaoke|2026-12-06||【朝活歌枠】おはよ！ReGLOSS楽曲で一緒に盛り上がろう！！！！【一条莉々華/hololive ReGLOSS】
 UCtyWhCj3AqKh2dXctLkDtng|wWs-sl0zXqw|original|2026-08-28|771979|ReGLOSS 'iCONiC' (音乃瀬奏&一条莉々華)
-UCtyWhCj3AqKh2dXctLkDtng|gogcP73JeM8|cover|2026-08-06|659413|動画を見る ›
+UCtyWhCj3AqKh2dXctLkDtng|gogcP73JeM8|cover|2026-08-06|659413|酔いどれ知らず
 UCtyWhCj3AqKh2dXctLkDtng|371pthxt-_g|original|2026-05-12|263870|ガチマジ☆デスゲーム
-UCtyWhCj3AqKh2dXctLkDtng|_6KTWVLxkvE|cover|2025-12-06|310321|動画を見る ›
-UCdXAk5MpyLD8594lm_OvtGQ|Y1OdONXfcjo|cover|2026-12-28|126164|動画を見る ›
+UCtyWhCj3AqKh2dXctLkDtng|_6KTWVLxkvE|cover|2025-12-06|310321|青春おでん
+UCdXAk5MpyLD8594lm_OvtGQ|Y1OdONXfcjo|cover|2026-12-28|126164|めにしゅき♡ラッシュっしゅ!
 UCdXAk5MpyLD8594lm_OvtGQ|M2aw-gbleBY|karaoke|2026-12-25||【#ホロクリスマス歌枠リレー】ゴールまで駆け抜ける！【儒烏風亭らでん #ReGLOSS 】
-UCdXAk5MpyLD8594lm_OvtGQ|d0w4P8tfC1U|cover|2026-12-05|268456|動画を見る ›
+UCdXAk5MpyLD8594lm_OvtGQ|d0w4P8tfC1U|cover|2026-12-05|268456|Magic of Love
 UCdXAk5MpyLD8594lm_OvtGQ|R-ChvjRIKdk|original|2026-10-28|205429|怪宴スペクタクル
 UCdXAk5MpyLD8594lm_OvtGQ|E7cbFrX0xMY|karaoke|2026-09-10||【重大発表あり歌枠】デビュー3周年カウントダウン！でん同士に聞いた！らでんの歌ランキングベスト10を歌います！【儒烏風亭らでん #ReGLOSS 】
 UCdXAk5MpyLD8594lm_OvtGQ|-MTbZBYmn7o|original|2026-08-21|578618|ReGLOSS 'Worth it' (儒烏風亭らでん&轟はじめ)
-UCdXAk5MpyLD8594lm_OvtGQ|o5seggyi0lc|cover|2026-05-31|175873|動画を見る ›
+UCdXAk5MpyLD8594lm_OvtGQ|o5seggyi0lc|cover|2026-05-31|175873|光のすみか
 UCdXAk5MpyLD8594lm_OvtGQ|gmbXUFiiKYU|original|2026-05-17|309783|Miracle Palette
 UC1iA6_NT4mtAcIII6ygrvCw|r30u_G17rUY|karaoke|2026-12-25||【#ホロクリスマス歌枠リレー】クリスマスは今年もやってくる∼！【轟はじめ】
 UC1iA6_NT4mtAcIII6ygrvCw|nUZnaaIyZHI|original|2026-12-12|861576|かつおぱーてぃ
 UC1iA6_NT4mtAcIII6ygrvCw|NFDXQhkLXhM|karaoke|2026-12-08||【歌枠】たのしく歌っちゃおー！【轟はじめ/ホロライブReGLOSS】
 UC1iA6_NT4mtAcIII6ygrvCw|R-ChvjRIKdk|original|2026-10-28|205429|怪宴スペクタクル
 UC1iA6_NT4mtAcIII6ygrvCw|UIQU8WKBwZA|original|2026-09-10|3691277|Go Wild
-UC1iA6_NT4mtAcIII6ygrvCw|uqicEBJoUkA|cover|2026-04-19|242750|動画を見る ›
-UC1iA6_NT4mtAcIII6ygrvCw|vunNj3JmmVI|cover|2026-04-02|871145|動画を見る ›
-UC1iA6_NT4mtAcIII6ygrvCw|w_4OrqZLzCI|cover|2026-01-17|356561|動画を見る ›
+UC1iA6_NT4mtAcIII6ygrvCw|uqicEBJoUkA|cover|2026-04-19|242750|Suspect
+UC1iA6_NT4mtAcIII6ygrvCw|vunNj3JmmVI|cover|2026-04-02|871145|Beyond the way
+UC1iA6_NT4mtAcIII6ygrvCw|w_4OrqZLzCI|cover|2026-01-17|356561|マフィア(Mafia)
 UCW5uhrG1eCBYditmhL0Ykjw|Plm3VGKcgl4|karaoke|2026-12-25||🔴 LIVE ｜ 【CHRISTMAS KARAOKE RELAY】2026クリスマス歌枠リレー ｜ 💄
 UCW5uhrG1eCBYditmhL0Ykjw|EVnItjScKOk|cover|2026-09-28|120876|🎵
-UCW5uhrG1eCBYditmhL0Ykjw|7xYekUcLRs4|cover|2026-09-06|6993148|動画を見る ›
+UCW5uhrG1eCBYditmhL0Ykjw|7xYekUcLRs4|cover|2026-09-06|6993148|Libera Me From Hell
 UCW5uhrG1eCBYditmhL0Ykjw|qytDjWXyroE|cover|2026-04-19|90472|Elizabeth Rose Bloodflame × Ren Zotto
 UCW5uhrG1eCBYditmhL0Ykjw|aMojzTRVbJM|karaoke|2026-04-17||【ARCHIVED KARAOKE】Plus Announcement ~! 💄
 UCW5uhrG1eCBYditmhL0Ykjw|e9rY7slCeOw|original|2025-07-04|237562|Salt Born (TV Sized)
 UCDHABijvPBnJm7F-KlNME3w|3m15lUh0WP4|original|2026-06-26|753716|enough
 UCDHABijvPBnJm7F-KlNME3w|bTxEGwMOQQI|original|2026-05-17|1586505|CCGG MADNESS
-UCDHABijvPBnJm7F-KlNME3w|7BC4YoQfJ3U|cover|2026-02-24|219283|動画を見る ›
+UCDHABijvPBnJm7F-KlNME3w|7BC4YoQfJ3U|cover|2026-02-24|219283|あなたはかいぶつ (You Are My Monster)
 UCDHABijvPBnJm7F-KlNME3w|EvdDIJ2ojDM|original|2025-10-19|1828924|I'll still be here
-UCDHABijvPBnJm7F-KlNME3w|srcZjISq-k8|cover|2025-10-06|1046451|動画を見る ›
-UCDHABijvPBnJm7F-KlNME3w|YSz3aUW2_ZE|cover|2025-08-03|578792|動画を見る ›
-UCvN5h1ShZtc7nly3pezRayg|zpJYUtGliv0|cover|2026-11-24|735681|動画を見る ›
-UCvN5h1ShZtc7nly3pezRayg|5Fg6ldWqESI|cover|2026-11-07|458009|動画を見る ›
+UCDHABijvPBnJm7F-KlNME3w|srcZjISq-k8|cover|2025-10-06|1046451|Confessions of a Rotten Girl
+UCDHABijvPBnJm7F-KlNME3w|YSz3aUW2_ZE|cover|2025-08-03|578792|Monitoring
+UCvN5h1ShZtc7nly3pezRayg|zpJYUtGliv0|cover|2026-11-24|735681|Blumenkranz
+UCvN5h1ShZtc7nly3pezRayg|5Fg6ldWqESI|cover|2026-11-07|458009|エジソン
 UCvN5h1ShZtc7nly3pezRayg|0ry5cruKqsw|cover|2026-06-08|1887665|LAGTRAIN (Cecilia Immergreen)
 UCvN5h1ShZtc7nly3pezRayg|bTxEGwMOQQI|original|2026-05-17|1586505|CCGG MADNESS
 UCvN5h1ShZtc7nly3pezRayg|Kqh6-vjars8|original|2025-08-09|2004068|Wind-Up
 UCl69AEx4MdqMZH7Jtsm7Tig|uKYxf3wfwP4|original|2026-05-10|367422|Draw.
 UCl69AEx4MdqMZH7Jtsm7Tig|1BTd20qIfBI|original|2025-10-25|752897|Gacha×Gacha ADVENTURE!
-UCl69AEx4MdqMZH7Jtsm7Tig|ILpEFrK1F5I|cover|2024-11-03|762498|動画を見る ›
-UCl69AEx4MdqMZH7Jtsm7Tig|pqqhKj6Sh-E|cover|2024-09-09|1487798|動画を見る ›
+UCl69AEx4MdqMZH7Jtsm7Tig|ILpEFrK1F5I|cover|2024-11-03|762498|マトリョシカ (Matryoshka)
+UCl69AEx4MdqMZH7Jtsm7Tig|pqqhKj6Sh-E|cover|2024-09-09|1487798|ECHO
 UCl69AEx4MdqMZH7Jtsm7Tig|UwIhbV_wuKI|cover|2024-06-23|1423692|HIBANA
 UC9LSiN9hXI55svYEBrrK-tw|Mb5GhzAxK9o|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー 】いよいよスタートです🎄✨【響咲リオナ/ホロライブ】
 UC9LSiN9hXI55svYEBrrK-tw|VgpX22UmxOw|karaoke|2026-12-17||【企画発表】リオニコでクリスマスにとある企画やります歌枠🎤【響咲リオナ 虎金妃笑虎/ホロライブ】
 UC9LSiN9hXI55svYEBrrK-tw|YnvABKEizsE|original|2026-11-23|1342280|Reverberate
-UC9LSiN9hXI55svYEBrrK-tw|xMRwvFGy8Q4|cover|2026-09-29|498286|動画を見る ›
-UC9LSiN9hXI55svYEBrrK-tw|56IDp4g--jI|cover|2026-09-12|349368|動画を見る ›
+UC9LSiN9hXI55svYEBrrK-tw|xMRwvFGy8Q4|cover|2026-09-29|498286|逆様
+UC9LSiN9hXI55svYEBrrK-tw|56IDp4g--jI|cover|2026-09-12|349368|Dreamland
 UC9LSiN9hXI55svYEBrrK-tw|PxlEm_nUBho|original|2026-08-31|1818255|キラメキMODE！feat. 響咲リオナ
-UC9LSiN9hXI55svYEBrrK-tw|5fVEnCg6t2c|cover|2026-07-07|497005|動画を見る ›
+UC9LSiN9hXI55svYEBrrK-tw|5fVEnCg6t2c|cover|2026-07-07|497005|Reply
 UC9LSiN9hXI55svYEBrrK-tw|f8BtL7bxj9s|original|2026-05-29|1619071|Ring my name
 UCuI_opAVX6qbxZY-a-AxFuQ|Y1OdONXfcjo|cover|2026-12-28|126164|めにしゅき♡ラッシュっしゅ!
 UCuI_opAVX6qbxZY-a-AxFuQ|w8KPaCpLWQc|karaoke|2026-12-25||【 告知歌枠 】超嬉しい告知あり！乞うご期待！【虎金妃笑虎】
@@ -913,37 +913,37 @@ UCuI_opAVX6qbxZY-a-AxFuQ|-VtkEfYFNbA|original|2024-12-11|329805|FG ROADSTER（SO
 UCjk2nKmHzgH5Xy-C5qYRd5A|c9QLPNUfsyI|karaoke|2026-12-24||【 #ホロクリスマス歌枠リレー 】今年も歌うぞ〜🎄【水宮枢／ホロライブ】
 UCjk2nKmHzgH5Xy-C5qYRd5A|MrNlGFWm5e4|original|2026-12-15|361110|Observer
 UCjk2nKmHzgH5Xy-C5qYRd5A|Oo2gVVXafTk|karaoke|2026-11-21||【歌枠 KARAOKE】縦型歌雑談〜❕【水宮枢／ホロライブDEV_IS】
-UCjk2nKmHzgH5Xy-C5qYRd5A|_ypWJ0IitYA|cover|2026-10-30|232792|動画を見る ›
-UCjk2nKmHzgH5Xy-C5qYRd5A|sDTz7288GdM|cover|2026-08-14|1007758|動画を見る ›
-UCjk2nKmHzgH5Xy-C5qYRd5A|2FHbSERAiPk|cover|2026-07-05|151754|動画を見る ›
+UCjk2nKmHzgH5Xy-C5qYRd5A|_ypWJ0IitYA|cover|2026-10-30|232792|クリームで会いにいけますか
+UCjk2nKmHzgH5Xy-C5qYRd5A|sDTz7288GdM|cover|2026-08-14|1007758|未完成婚姻論
+UCjk2nKmHzgH5Xy-C5qYRd5A|2FHbSERAiPk|cover|2026-07-05|151754|アンチユー
 UCjk2nKmHzgH5Xy-C5qYRd5A|_tVZp3ufOOs|original|2026-06-16|374846|うみゃうにゃはっぴーらいふ
 UCjk2nKmHzgH5Xy-C5qYRd5A|KsvoDL8QT2c|original|2024-12-12|568286|FG ROADSTER（SOLO ver.）
 UCKMWFR6lAstLa7Vbf5dH7ig|u4Y1Uq0ytHY|karaoke|2026-12-26||【歌枠/KARAOKE】まだまだクリスマスだ～～～！！！【#輪堂千速 / #hololive #FLOWGLOW 】
 UCKMWFR6lAstLa7Vbf5dH7ig|LvZk1iT3mjI|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】今年もクリスマスはホロライブで！！🎄【#輪堂千速 / #hololive #FLOWGLOW 】
-UCKMWFR6lAstLa7Vbf5dH7ig|PimlbHi8EAE|cover|2026-11-18|1627921|動画を見る ›
+UCKMWFR6lAstLa7Vbf5dH7ig|PimlbHi8EAE|cover|2026-11-18|1627921|爆裂愛してる
 UCKMWFR6lAstLa7Vbf5dH7ig|CAuo9Nrfor4|original|2026-10-29|471223|果てない旅
-UCKMWFR6lAstLa7Vbf5dH7ig|_wFR042t70Q|cover|2026-10-16|1002167|動画を見る ›
-UCKMWFR6lAstLa7Vbf5dH7ig|htHnmN2gPY0|cover|2026-09-20|431359|動画を見る ›
+UCKMWFR6lAstLa7Vbf5dH7ig|_wFR042t70Q|cover|2026-10-16|1002167|モニタリング
+UCKMWFR6lAstLa7Vbf5dH7ig|htHnmN2gPY0|cover|2026-09-20|431359|スターマイン
 UCKMWFR6lAstLa7Vbf5dH7ig|fGjR_DSvAZw|original|2026-07-19|158178|Beat Yourself
 UCKMWFR6lAstLa7Vbf5dH7ig|YbCspLC7xD8|original|2026-07-18|187586|きらめき DRIVE
 UCGzTVXqMQHa4AgJVJIVvtDQ|9_SG-4u8Tzo|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】メリークリスマスイブ～🎄【#綺々羅々ヴィヴィ #hololive #FLOWGLOW】
 UCGzTVXqMQHa4AgJVJIVvtDQ|g1TUHdh-ov0|karaoke|2026-12-20||【 縦型歌枠 】777,777万人耐久！！【 #綺々羅々ヴィヴィ #hololive #FLOWGLOW】
-UCGzTVXqMQHa4AgJVJIVvtDQ|d0w4P8tfC1U|cover|2026-12-05|268456|動画を見る ›
+UCGzTVXqMQHa4AgJVJIVvtDQ|d0w4P8tfC1U|cover|2026-12-05|268456|Magic of Love
 UCGzTVXqMQHa4AgJVJIVvtDQ|wdpiw6KsLMU|original|2026-11-10|734328|ビビッドキュート
-UCGzTVXqMQHa4AgJVJIVvtDQ|_ypWJ0IitYA|cover|2026-10-30|232792|動画を見る ›
-UCGzTVXqMQHa4AgJVJIVvtDQ|2FHbSERAiPk|cover|2026-07-05|151754|動画を見る ›
+UCGzTVXqMQHa4AgJVJIVvtDQ|_ypWJ0IitYA|cover|2026-10-30|232792|クリームで会いにいけますか
+UCGzTVXqMQHa4AgJVJIVvtDQ|2FHbSERAiPk|cover|2026-07-05|151754|アンチユー
 UCGzTVXqMQHa4AgJVJIVvtDQ|qJwZrpGLnnY|original|2024-12-14|566554|FG ROADSTER（SOLO ver.）
 UC8eitCE9Z6EwUCs-VUi1blg|oH10Bd3oK7I|cover|2026-12-25|310971|アソビ★まわり隊！が吹っ切れた
 UC8eitCE9Z6EwUCs-VUi1blg|N6QPIKudFmM|karaoke|2026-11-30||楽曲オタクのボカロ＆アニソン歌枠なのじゃ！【ホロライブ/熱千めら】
 UC8eitCE9Z6EwUCs-VUi1blg|_NIc65kdfsI|karaoke|2026-11-19||楽曲オタクの歌枠なのじゃ！【ホロライブ/熱千めら】
-UC8eitCE9Z6EwUCs-VUi1blg|pm4Vck0LCqE|cover|2026-10-31|1978284|動画を見る ›
+UC8eitCE9Z6EwUCs-VUi1blg|pm4Vck0LCqE|cover|2026-10-31|1978284|UNDEAD
 UC8eitCE9Z6EwUCs-VUi1blg|IJUJV-5Im_M|cover|2026-09-26|2015700|私は、わたしの事が好き。
 UCROQtXcp2loQEmvpe5rhJzQ|uvDbq6opDdA|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】そぴらぶっ！〜天才宇宙飛行士と恋しませんか？〜【宙科そぴあ/ホロライブ/アソビ★まわり隊！】
 UCROQtXcp2loQEmvpe5rhJzQ|ZPknHAsm0js|karaoke|2026-12-09||深夜のチル歌枠【宙科そぴあ/ホロライブ/アソビ★まわり隊！】
-UCROQtXcp2loQEmvpe5rhJzQ|yP8OIadPmQc|cover|2026-09-26|789350|動画を見る ›
+UCROQtXcp2loQEmvpe5rhJzQ|yP8OIadPmQc|cover|2026-09-26|789350|惑星ループ
 UCy9mgxB8pn2C4aNK_MPthDQ|_vCt0SbC-EA|karaoke|2026-12-24||【#ホロクリスマス歌枠リレー】 お歌をお届け！！【鈴鳴つづり/ホロライブ/アソビ★まわり隊！】 #ホロライブ #アソビまわり隊 #つづり配達中
 UCy9mgxB8pn2C4aNK_MPthDQ|5yuGK3loTws|karaoke|2026-11-13||【歌枠】 かわいいもかっこいいもスマートに歌います!! 【鈴鳴つづり/ホロライブ/アソビ★まわり隊！】 #ホロライブ #アソビまわり隊 #つづり配達中
-UCy9mgxB8pn2C4aNK_MPthDQ|Go7vY-ZdJGA|cover|2026-10-31|1468618|動画を見る ›
-UCy9mgxB8pn2C4aNK_MPthDQ|Mv1_K4affJw|cover|2026-09-26|1239127|動画を見る ›
+UCy9mgxB8pn2C4aNK_MPthDQ|Go7vY-ZdJGA|cover|2026-10-31|1468618|唱
+UCy9mgxB8pn2C4aNK_MPthDQ|Mv1_K4affJw|cover|2026-09-26|1239127|小悪魔だってかまわない！
 """#
 }

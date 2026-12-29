@@ -93,8 +93,15 @@ enum PublicSongs {
         let links = Markup.captures(#"<a\b[^>]*href="/mv/([a-zA-Z0-9_-]{11})/"[^>]*>(.*?)</a>"#, block)
         guard let first = links.first else { throw SourceError.invalid }
         let id = first[1]
-        guard let title = links.filter({ $0[1] == id }).map({ Markup.plain($0[2]) }).first(where: { !$0.isEmpty }),
-              title.count <= 400 else { throw SourceError.invalid }
+        // Some cover rows link the thumbnail and a "watch video" button
+        // to /mv/, while the song's own name links to /covers/.
+        let linked = links.filter { $0[1] == id }.map { Markup.plain($0[2]) }
+        let caption = linked.first { !$0.isEmpty && !$0.hasPrefix("動画を見る") }
+        let cover = kind == .cover && caption == nil
+            ? Markup.captures(#"<a\b[^>]*href="/covers/[a-zA-Z0-9_-]+/"[^>]*>(.*?)</a>"#, block)
+                .map { Markup.plain($0[1]) }.first(where: { !$0.isEmpty && !$0.hasPrefix("動画を見る") })
+            : nil
+        guard let title = caption ?? cover, title.count <= 400 else { throw SourceError.invalid }
         return Song(id: id, title: title, kind: kind, day: date(block, today: today), views: counter[id])
     }
 

@@ -78,6 +78,8 @@ for a in roster:
         if kinds[kind] >= {"original": 3, "cover": 3, "karaoke": 2, "unknown": 1}.get(kind, 0):
             continue
         title = " ".join(song["title"].split()).replace("|", "｜")
+        if title.startswith("動画を見る"):
+            raise ValueError(f"Missing title for video {video}")
         if not title or len(title) > 200:
             continue
         day, views = song.get("date"), song.get("views")
