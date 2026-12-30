@@ -150,7 +150,55 @@ guest · - 256,83 艺人节目
 guest · - 347,213 Hyakuto Kyoko
 guest · * 660,762 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
 
+fresh32 · device and installed artifact
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+26
+KernelPageSize:        4 kB
+Physical size: 1152x540
+Physical density: 240
+Wed Dec 30 00:06:08 UTC 2026
+PASS dev.roy.vtuber absent from the fresh system
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS launch from fresh install x86_64
+Installed version
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=6 minSdk=26 targetSdk=35
+    versionName=0.3.2-preview
+    firstInstallTime=2026-12-30 00:06:54
+    lastUpdateTime=2026-12-30 00:06:54
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  base.apk
+Activity and event excerpts
+3031
+  mCurrentFocus=Window{e92ec2f u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-30 00:07:00.595  1529  1919 I am_proc_start: [0,3031,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+home · * 600,286 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 600,501 中文烤肉 查看全部
+music · * 600,280 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 600,488 歌回现场 查看全部
+karaoke · * 600,367 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 600,367 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+following · - 600,342 暂时没有关注动态
+following · * 600,456 浏览艺人
+saved · - 600,342 还没有收藏
+saved · * 600,456 去 Now 找节目
+return-now · * 600,286 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+Same timestamp appears twice on this short 0.3.2 home screen
+12/29 14:10 · 本地时间
+12/29 14:10 · 本地时间
+
 Unedited emulator screenshots · SHA-256
+a67e3b4c7eda8ebe262a3259b4ca9a4e730d00c6c6f1863dddf2c3c0245a55e9  fresh32-following.png
+cc46e448af3dc2c35068f84da01175b66423cd078afd546fcdceb85ac2a752e9  fresh32-home.png
+02305696bddfb7ca26387c76b04b5bc35aebc6e00328e5e26b882cea02d4d681  fresh32-karaoke.png
+facc1dc32167a9b6a46224dab93ad2a338e76c7b612d37ca938f72b6e755eca0  fresh32-music.png
+dd63f18dac7b58fc6406b4eefac6a5ced1732de83ff2b6a76b352ec5de604e1f  fresh32-return-now.png
+9966d18556a86e83721fb0639a9d7a687532cc666ef70bfcd47e44da05019c89  fresh32-saved.png
 30c3ddb7d84c7963d6bbff1ae33eeb27ea1714318bb2cb40ed2a9170f9ed23cf  tab32-all-four.png
 d5601e3ef1c4301a73af51bb335063f49eaa5886dc7d3755a0e5673d754701b5  tab32-following-two.png
 c8db841468db1e96cd8599f9652970cfc014b6ea51bd443c8c720a94ac4c791b  tab32-guest.png

@@ -29,3 +29,19 @@ Android 8.0，API 26，x86_64，1200 × 900 像素，240 dpi。用同一台设�
 | 关注动态里出现她的预告 | 嘉宾主页先打开节目 |
 |:--:|:--:|
 | [<img src="tab32-following-two.png" width="368" alt="关注动态里出现她的预告">](tab32-following-two.png) | [<img src="tab32-guest.png" width="368" alt="嘉宾主页先打开节目">](tab32-guest.png) |
+
+## 刚安装时的横屏
+
+另用一台 Android 8.0 x86_64 模拟器，1152 × 540 像素、240 dpi。安装前确认包名不存在，安装后从系统启动器进入。两张首屏都能看到完整的节目标题。Now 在顶部与节目下方显示了相同的快照时间，后续将单独检查这个问题。
+
+| Now 和烤肉入口 | 合作翻唱和歌回入口 |
+|:--:|:--:|
+| [<img src="fresh32-home.png" width="368" alt="Now 和烤肉入口">](fresh32-home.png) | [<img src="fresh32-music.png" width="368" alt="合作翻唱和歌回入口">](fresh32-music.png) |
+
+| 打开歌回分类 | 未关注任何成员 |
+|:--:|:--:|
+| [<img src="fresh32-karaoke.png" width="368" alt="打开歌回分类">](fresh32-karaoke.png) | [<img src="fresh32-following.png" width="368" alt="未关注任何成员">](fresh32-following.png) |
+
+| 空的稍后看 | 点「去 Now 找节目」回到首页 |
+|:--:|:--:|
+| [<img src="fresh32-saved.png" width="368" alt="空的稍后看">](fresh32-saved.png) | [<img src="fresh32-return-now.png" width="368" alt="点「去 Now 找节目」回到首页">](fresh32-return-now.png) |
