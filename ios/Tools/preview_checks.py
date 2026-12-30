@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone", "clips", "discover", "mini", "carry", "early", "typing") or mobile
+        self.use_touch = args.flow in ("touch", "phone", "clips", "shelves", "discover", "mini", "carry", "early", "typing") or mobile
         size = (390, 844) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
@@ -177,6 +177,33 @@ class Preview:
             raise AssertionError("Search did not clear")
         self.tap("关注")
         self.expect("我的关注")
+
+    def shelves(self):
+        """A short shelf must still lead to the complete, paginated section."""
+        for home, sections in [
+            ("首页", [("中文烤肉", "中文烤肉"), ("直播预告", "预告"), ("往期节目", "往期节目")]),
+            ("精选", [("歌回现场", "歌回"), ("原创曲", "原创 MV"), ("翻唱精选", "翻唱 MV"), ("音乐发行", "音乐发行")]),
+        ]:
+            if home == "精选":
+                self.tap("Music")
+            for title, label in sections:
+                self.expect(title)
+                self.tap("查看全部" + title)
+                self.expect(label)
+                cards = self.app.get_by_role("button", name=re.compile("^查看" + re.escape(label) + " "))
+                cards.nth(1).wait_for()
+                if self.button("查看全部" + title).count():
+                    raise AssertionError(f"{title} stayed on the shelf")
+                if label in ("中文烤肉", "歌回"):
+                    self.tap("下一页")
+                    self.expect("2 /")
+                    cards.nth(1).wait_for()
+                    self.tap("上一页")
+                    self.expect("1 /")
+                self.tap(home)
+                self.expect(title)
+                self.button("查看全部" + title).wait_for()
+                print("✓", title, "→", label, "→", home, flush=True)
 
     def clips(self):
         self.tap("烤肉")
@@ -827,7 +854,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, choices=[
-        "home", "early", "typing", "clips", "credits", "guests", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "typing", "clips", "shelves", "credits", "guests", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,

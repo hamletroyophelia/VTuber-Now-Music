@@ -134,8 +134,14 @@ private struct SleevePrint: View {
                         let h2 = h * CGFloat(1 + (i * i + i * 11 + 3) % 17) / 90
                         let bar = w / 111
                         let xx = w * 0.06 + CGFloat(i) * bar * 2.2
+                        #if os(iOS)
                         path.addRoundedRect(in: CGRect(x: xx, y: h * 0.76 - h2 / 2, width: bar, height: h2),
                                             cornerSize: CGSize(width: bar / 2, height: bar / 2))
+                        #else
+                        // Keep the same envelope with fewer path segments on the
+                        // WebAssembly renderer. Only this decoration changes.
+                        path.addRect(CGRect(x: xx, y: h * 0.76 - h2 / 2, width: bar, height: h2))
+                        #endif
                     }
                 }.fill(Color.white.opacity(0.6))
             }

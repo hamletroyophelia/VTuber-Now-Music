@@ -76,16 +76,13 @@ struct DiscoverView: View {
                     shelf(section, excluding: lead.id)
                 }
                 #else
-                // The lead needs to respond even while the rest of the guide
-                // is still being laid out by the single web worker.
-                PreviewSection(title: "正在载入节目…", height: 100, delay: 480) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(Array(sections.dropFirst())) { section in
-                            let index = sections.firstIndex(of: section) ?? 1
-                            PreviewSection(title: section.section, height: 130, delay: UInt64(index * 640 - 350)) {
-                                shelf(section, excluding: lead.id)
-                            }
-                        }
+                // Stagger just the three or four shelf rows. The first
+                // scheduled show and the first translated clip should both
+                // fit near the top, with a button for each full category.
+                ForEach(Array(sections.dropFirst())) { section in
+                    let index = sections.firstIndex(of: section) ?? 1
+                    PreviewSection(title: "正在载入节目…", height: 134, delay: UInt64(690 * index)) {
+                        shelf(section, excluding: lead.id)
                     }
                 }
                 #endif
@@ -96,7 +93,12 @@ struct DiscoverView: View {
     }
 
     private func shelf(_ section: Guide.Filter, excluding id: String) -> some View {
+        #if os(iOS)
         let limit = section == .clip || section == .karaoke ? 2 : 1
+        #else
+        // The Cloud renderer lays out off-screen rows on the UI worker.
+        let limit = 1
+        #endif
         let slice = Array(app.guide.items(section).lazy.filter { $0.id != id }.prefix(limit))
         return VStack(alignment: .leading, spacing: 6) {
             if !slice.isEmpty {
@@ -109,19 +111,7 @@ struct DiscoverView: View {
                     }.padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("查看全部" + section.section)
                 ForEach(slice) { item in
-                    #if os(iOS)
                     ProgramCard(item: item) { app.open(.program(item)) }
-                    #else
-                    // Allow the first clip or song to accept taps before
-                    // rendering the second card on the same preview worker.
-                    if item.id == slice.first?.id {
-                        ProgramCard(item: item) { app.open(.program(item)) }
-                    } else {
-                        PreviewSection(title: "正在载入节目…", height: 86, delay: 340) {
-                            ProgramCard(item: item) { app.open(.program(item)) }
-                        }
-                    }
-                    #endif
                 }
             }
         }
