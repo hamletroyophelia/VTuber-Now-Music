@@ -218,7 +218,7 @@ fun VTuberApp(ui: Ui, send: Send) {
             ) { inset ->
                 Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().imePadding()) {
-                        Header(ui, send, searching, artistState, back, ::openSources, short, rail) {
+                        Header(ui, send, searching, artistState, homeState, back, ::openSources, short, rail) {
                             searching = !searching
                             if (searching && ui.tab == "library") recent = false
                             send("pause")
@@ -278,7 +278,7 @@ private fun BrandMark() {
 
 @Composable
 private fun Header(
-    ui: Ui, send: Send, searching: Boolean, artistState: LazyListState,
+    ui: Ui, send: Send, searching: Boolean, artistState: LazyListState, guideState: LazyListState,
     back: () -> Unit, sources: () -> Unit, short: Boolean, rail: Boolean, search: () -> Unit
 ) {
     val d = ui.detail
@@ -298,7 +298,12 @@ private fun Header(
                     Text(if (shortRank) "排行" else if (ranking) "$name 排行" else if (showBrand) "VTuber $name" else name,
                         fontSize = (if (typeWidth < 69.dp) 18 else 21).sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.65).sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                    val snapshot = ui.guide?.takeIf { short && it.at > 0 && it.shelves.isNotEmpty() }
+                    // Pin the age of a snapshot when a short window cannot show
+                    // the update row. Do not announce the same timestamp twice.
+                    val stampInView by remember(guideState) {
+                        derivedStateOf { guideState.layoutInfo.visibleItemsInfo.any { it.key == GUIDE_UPDATE_ROW } }
+                    }
+                    val snapshot = ui.guide?.takeIf { short && it.at > 0 && it.shelves.isNotEmpty() && !stampInView }
                     val subtitle = if (snapshot != null) snapshot.caption(ui.tab)
                         else (if (shortRank) "$name · " else "") + ui.groups.getOrNull(ui.org).orEmpty()
                     Text(subtitle, color = muted, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

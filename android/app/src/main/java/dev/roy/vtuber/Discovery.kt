@@ -235,11 +235,13 @@ internal fun Guide.caption(area: String) = when {
     else -> "直播与预告"
 }
 
-private fun LazyListScope.guideStatus(ui: Ui, guide: Guide, send: Send, wide: Boolean) {
+internal const val GUIDE_UPDATE_ROW = "guide-timestamp"
+
+private fun LazyListScope.guideStatus(ui: Ui, guide: Guide, send: Send) {
     val issue = ui.warning || ui.message != null || ui.partial
     val showTime = ui.tab == "now" || ui.tab == "music"
-    val inline = wide && issue && showTime && (guide.shelves.isNotEmpty() || guide.items.isNotEmpty())
-    if (showTime) item(key = "timestamp") {
+    val inline = issue && showTime && (guide.shelves.isNotEmpty() || guide.items.isNotEmpty())
+    if (showTime) item(key = GUIDE_UPDATE_ROW) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(guide.caption(ui.tab), style = MaterialTheme.typography.bodySmall, color = muted)
@@ -264,7 +266,7 @@ private fun LazyListScope.guideStatus(ui: Ui, guide: Guide, send: Send, wide: Bo
 
 @Composable
 private fun GuideWarning(ui: Ui, modifier: Modifier = Modifier) {
-    Text(if (ui.warning) "部分本地内容无法保存" else "部分来源暂不可用，正在显示已有内容",
+    Text(if (ui.warning) "部分本地内容无法保存" else "部分内容暂未更新",
         color = muted, style = MaterialTheme.typography.bodySmall,
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
@@ -275,7 +277,9 @@ private fun ProgramList(
 ) {
     val context = LocalContext.current
     val sections = guide.shelves
-    val leadFirst = short && sections.isNotEmpty()
+    // A full-width 16:9 thumbnail and multi-line credits need the first fold
+    // on a phone. Keep one update row, with the warning and retry together.
+    val leadFirst = sections.isNotEmpty() && (short || coverWidth == null)
     val area = ui.tab
     val section = guide.section
     val key = area + "/" + section + "/" + guide.page
@@ -290,7 +294,7 @@ private fun ProgramList(
         contentPadding = PaddingValues(start = 15.dp, end = 15.dp, top = 4.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "filters") { ContentTabs(ui, guide, send) }
-        if (!leadFirst) guideStatus(ui, guide, send, coverWidth != null)
+        if (!leadFirst) guideStatus(ui, guide, send)
         sections.forEachIndexed { index, shelf ->
             if (index != 0) {
                 item(key = "all-" + shelf.section) {
@@ -306,7 +310,7 @@ private fun ProgramList(
                 }
             }
             items(shelf.items, key = { it.id }) { item -> ProgramCard(item, index == 0, send, coverWidth) }
-            if (leadFirst && index == 0) guideStatus(ui, guide, send, true)
+            if (leadFirst && index == 0) guideStatus(ui, guide, send)
         }
         items(guide.items, key = { it.id }) { item -> ProgramCard(item, false, send, coverWidth) }
         if (guide.items.isEmpty() && sections.isEmpty()) {

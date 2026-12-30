@@ -45,10 +45,16 @@ class ComposeTest {
     }
 
 
-    private fun firstScreen(tab: String, mini: Boolean = false, scale: Float = 1f) {
+    private fun firstScreen(tab: String, mini: Boolean = false, scale: Float = 1f, wrapped: Boolean = false) {
         val music = tab == "music"
-        val item = Program("abcdefghijk", if (music) "Evening cover" else "Tonight's show",
-            if (music) "cover" else "live", 1736899200, byline = "Test artist")
+        val headline = when {
+            wrapped && music -> "【合作翻唱】一起唱到最后的夏日音乐会 · 四人合唱特别篇"
+            wrapped -> "【歌回】今夜一起慢慢唱歌吧！周末点歌与聊天的直播特别节目"
+            music -> "Evening cover"
+            else -> "Tonight's show"
+        }
+        val credit = if (wrapped && music) "歌手一、歌手二、歌手三、歌手四" else "Test artist"
+        val item = Program("abcdefghijk", headline, if (music) "cover" else "live", 1736899200, byline = credit)
         val guide = Guide("home", if (music) listOf("home","mv","original","cover","karaoke","release")
             else listOf("home","live","planned","clip","archive"), 1736899300, false,
             shelves = listOf(Shelf(if (music) "mv" else "live", listOf(item))))
@@ -68,10 +74,18 @@ class ComposeTest {
             val bar = rule.onNodeWithTag("mini-player").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
             assertTrue("title behind mini player", visible.bottom <= bar.top)
         }
+        if (wrapped) {
+            // A sleeve can also print the name. Check the byline after the title.
+            val artist = rule.onAllNodesWithText(credit, useUnmergedTree = true).onLast().assertIsDisplayed().fetchSemanticsNode()
+            assertTrue("credit clipped at the fold", artist.boundsInRoot.height >= artist.size.height - 1)
+        }
         rule.onNodeWithTag("program-abcdefghijk").performClick()
         assertEquals("programOpen" to item.id, commands.single())
-        rule.onNodeWithText("重试").performScrollTo().performClick()
+        // On compact phones the lazy list has not composed the retry row yet.
+        rule.onNodeWithTag("program-list").performScrollToNode(hasText("重试"))
+        rule.onNodeWithText("重试").assertIsDisplayed().performClick()
         assertEquals("refresh" to null, commands.last())
+        rule.onAllNodesWithText(guide.caption(tab), useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Config(qualifiers = "w800dp-h600dp-large-land-hdpi")
@@ -91,6 +105,19 @@ class ComposeTest {
 
     @Test fun firstScreenPortrait() = firstScreen("now")
 
+    // Account for the smaller usable height after system bars on a 320 × 640 dp phone.
+    @Config(qualifiers = "w320dp-h568dp-normal-port-hdpi")
+    @Test fun firstScreenCompactLiveWithWrappedTitle() = firstScreen("now", wrapped = true)
+
+    @Config(qualifiers = "w320dp-h568dp-normal-port-hdpi")
+    @Test fun firstScreenCompactMusicWithMiniAndCredits() = firstScreen("music", mini = true, wrapped = true)
+
+    @Config(qualifiers = "w360dp-h640dp-normal-port-xxhdpi")
+    @Test fun firstScreenCompactLiveWithMiniAndCredits() = firstScreen("now", mini = true, wrapped = true)
+
+    @Config(qualifiers = "w393dp-h730dp-normal-port-xxhdpi")
+    @Test fun firstScreenCompactLargeText() = firstScreen("now", scale = 1.45f, wrapped = true)
+
     @Test fun emptyWatchLaterGoesToProgramsWithoutAChartOrAnAccount() {
         show(Ui(tab = "following", guide = Guide("saved", listOf("home", "saved"), 0, false)))
         rule.onNodeWithText("还没有收藏").assertIsDisplayed()
@@ -109,6 +136,49 @@ class ComposeTest {
         rule.onNodeWithTag("program-link").assertIsDisplayed()
         rule.onNodeWithTag("save-program").assertIsDisplayed().performClick()
         assertEquals("saveProgram" to null, commands.single())
+    }
+
+    private fun checkGuideLinks(tab: String, sections: List<String>) {
+        val shelves = sections.mapIndexed { index, section ->
+            val kind = if (section == "mv") "cover" else section
+            val item = Program("ABCDEFGHIJ$index", "Program $index", kind, 1736899200, byline = "Test artist")
+            Shelf(section, listOf(item))
+        }
+        val guide = Guide("home", listOf("home") + sections, 1736899300, false, shelves = shelves)
+        show(Ui(tab = tab, guide = guide, groups = listOf("Hololive")))
+        val list = rule.onNodeWithTag("program-list")
+        for (section in sections.drop(1)) {
+            list.performScrollToNode(hasTestTag("all-$section"))
+            rule.onNodeWithTag("all-$section").assertIsDisplayed().performClick()
+        }
+        assertEquals(sections.drop(1).map { "browse" to it }, commands)
+        rule.onNodeWithTag("rank-list").assertDoesNotExist()
+    }
+
+    @Config(qualifiers = "w320dp-h568dp-normal-port-hdpi")
+    @Test fun everyNowShelfOpensItsSection() =
+        checkGuideLinks("now", listOf("live", "clip", "planned", "archive"))
+
+    @Config(qualifiers = "w320dp-h568dp-normal-port-hdpi")
+    @Test fun everyMusicShelfOpensItsSection() =
+        checkGuideLinks("music", listOf("mv", "karaoke", "original", "cover", "release"))
+
+    @Config(qualifiers = "w768dp-h360dp-normal-land-hdpi")
+    @Test fun shortGuideKeepsOneTimestampAfterScrolling() {
+        val live = Program("abcdefghijk", "Live", "live", 1736899200, byline = "Test artist")
+        val clips = (0..1).map { live.copy(key = "ABCDEFGHIJ$it", title = "Clip $it", kind = "clip") }
+        val last = live.copy(key = "ABCDEFGHIJ3", title = "Archive", kind = "archive")
+        val guide = Guide("home", listOf("home", "live", "clip", "archive"), 1736899300, false,
+            shelves = listOf(Shelf("live", listOf(live)), Shelf("clip", clips), Shelf("archive", listOf(last))))
+        show(Ui(guide = guide, groups = listOf("Hololive")))
+        val list = rule.onNodeWithTag("program-list")
+        list.performScrollToNode(hasTestTag("today-schedule"))
+        rule.onNodeWithText(guide.caption("now")).assertIsDisplayed()
+        list.performScrollToNode(hasTestTag("program-" + last.id))
+        rule.onNodeWithTag("today-schedule").assertIsNotDisplayed()
+        rule.onNodeWithText(guide.caption("now")).assertIsDisplayed()
+        list.performScrollToIndex(0)
+        rule.onNodeWithText(guide.caption("now")).assertIsDisplayed()
     }
 
     @Test fun contentEntryAndCategoryActions() {
