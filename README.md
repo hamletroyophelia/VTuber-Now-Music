@@ -1,6 +1,6 @@
 # VTuber Now & Music
 
-[English](README.en.md) · [iPhone 与 iPad](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/ios/native-app/ios/README.md) · [Android 0.3](android/README.md) · [Scripting 安装](#install) · [历史 APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
+[English](README.en.md) · [iPhone 与 iPad](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/ios/native-app/ios/README.md) · [Android 0.3](android/README.md) · [Scripting 安装](#install) · [对照官方脚本](android/docs/ScriptingRegistry.md) · [历史 APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
 
 在 **Now** 找直播、预告、中文烤肉和往期节目。去 **Music** 看 MV、原创、翻唱、歌回和新发行。可以关注喜欢的艺人，也可以把单场节目存进「稍后看」。想看排行和个人趋势时，点右上角的「排行」。
 
