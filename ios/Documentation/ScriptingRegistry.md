@@ -1,6 +1,8 @@
 # Scripting 版的节目入口与版本核对
 
-2026 年 12 月 31 日核对了 [Scripting Registry 第 88 版](https://github.com/ScriptingApp/scripts/blob/23423ac3ffd58ecfec9bfc06b1cedd15974a4d34/registry.json)（生成于 09:59:17 UTC）。[官方脚本库](https://github.com/ScriptingApp/scripts/blob/ad7321e2535d83098e98a2f789f281de43c0ec55/Script%20Library/registry.ts)读取这份索引。同名条目有两组，安装时可以按来源和版本区分。
+2026 年 12 月 31 日复核了 [Scripting Registry 第 89 版](https://github.com/ScriptingApp/scripts/blob/e677d0b294cd245c17b3d3e3ade37edd14d33a0f/registry.json)，索引生成于 17:51:40 UTC，官方目录更新时间为 09:59:17 UTC。[官方脚本库](https://github.com/ScriptingApp/scripts/blob/ad7321e2535d83098e98a2f789f281de43c0ec55/Script%20Library/registry.ts)读取这份索引。在 189 个条目中，VTuber Now 和 Music 各有两种安装来源。
+
+与[第 88 版](https://github.com/ScriptingApp/scripts/blob/23423ac3ffd58ecfec9bfc06b1cedd15974a4d34/registry.json)逐字段比较，两个官方条目仅下载统计变化，两个本仓库条目仅仓库最近推送时间变化。四个版本号、安装路径和许可标识都未变。按第 89 版再次验证两份官方安装包的长度、SHA-256 和归档完整性，结果与上次相同。
 
 | 脚本 | 官方目录与安装包 | 本仓库的安装目录 | 清单差异 |
 |---|---|---|---|
@@ -11,7 +13,7 @@
 
 ## Version summary
 
-Registry 88 lists four entries. Its two official release packages contain Now 2.1.0 and Music 3.1.0. Their size, SHA-256 and ZIP integrity checks passed. The two directory installs point to this repository’s Now 2.0.0 and Music 3.0.0. The directories have additional desktop, typography and notification work. Both native branches preserve those files and lead with streams, translated clips and music. Playback goes to the official services. The Cloud SwiftUI preview shows the destination address.
+Registry 89 lists four VTuber Now and Music entries among 189 scripts. Compared with Registry 88, only download counters and repository push times changed for these four entries. Its two official release packages contain Now 2.1.0 and Music 3.1.0. Their size, SHA-256 and ZIP integrity checks passed. The two directory installs point to this repository’s Now 2.0.0 and Music 3.0.0. The directories have additional desktop, typography and notification work. Both native branches preserve those files and lead with streams, translated clips and music. Playback goes to the official services. The Cloud SwiftUI preview shows the destination address.
 
 ## 从节目出发
 
