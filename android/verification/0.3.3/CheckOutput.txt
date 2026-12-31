@@ -671,6 +671,227 @@ mboard · * 122,555 只看关注 入榜 73 / 77
 mboard · * 360,819 第1名，星街すいせい，每月听众976,173，已关注，30天变化+159,630
 mtrend · - 360,1008 每月听众趋势图，共11条记录
 
+v35a33 · device and installed artifact
+sdk_gphone16k_x86_64-userdebug 15 AE3A.240806.043 12960925 dev-keys
+x86_64,arm64-v8a
+libndk_translation.so
+35
+16384
+KernelPageSize:        4 kB
+Physical size: 720x1560
+Physical density: 300
+Thu Dec 31 19:36:01 UTC 2026
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  from-0.3.0.apk
+Prior package
+appId=10207
+    primaryCpuAbi=arm64-v8a
+    versionCode=4 minSdk=26 targetSdk=35
+    versionName=0.3.0-preview
+    lastUpdateTime=2026-12-29 19:40:29
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+      firstInstallTime=2026-12-26 03:36:58
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS v35a33 arm64-v8a
+Installed version
+appId=10207
+    primaryCpuAbi=arm64-v8a
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    lastUpdateTime=2026-12-31 19:37:07
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+      firstInstallTime=2026-12-26 03:36:58
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+1590
+  mCurrentFocus=Window{78c61bc u0 Application Not Responding: com.android.systemui}
+12-31 20:23:56.319   536   570 I am_proc_start: [0,1590,10207,dev.roy.vtuber,next-top-activity,{dev.roy.vtuber/dev.roy.vtuber.MainActivity}]
+
+Android 15 · ARM64 translation, cold launch after update
+zipalign -c -P 16 4 passed
+Upgrade identity verified for dev.roy.vtuber, versionCode 4 -> 7
+lib/arm64-v8a/libandroidx.graphics.path.so offset 1376256 ELF LOAD [16384, 16384, 16384]
+lib/arm64-v8a/libvtuber.so offset 1392640 ELF LOAD [16384, 16384, 16384, 16384]
+lib/x86_64/libandroidx.graphics.path.so offset 7323648 ELF LOAD [16384, 16384, 16384]
+lib/x86_64/libvtuber.so offset 7340032 ELF LOAD [16384, 16384, 16384, 16384]
+Status: ok
+LaunchState: COLD
+Activity: dev.roy.vtuber/.MainActivity
+12-31 19:37:25.110  2258  2296 D nativeloader: Load base.apk!/lib/arm64-v8a/libvtuber.so using ns clns-7 from class loader (caller=base.apk): ok
+System interruptions on first AVD boot, qemu icount shift=1
+12-31 19:36:02.752   538  1319 I am_anr  : [0,788,com.android.systemui,550026765,executing service com.android.systemui/.SystemUIService, waited 20001ms]
+12-31 19:37:11.726   538  2012 I am_anr  : [0,788,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5001ms for MotionEvent(deviceId=12, eventTime=188838349000, source=TOUCHSCREEN | STYLUS, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000080, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=45.5, yPrecision=21.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (243.0, 851.9)]), policyFlags=0x62000000).]
+12-31 19:37:45.297   538  2370 I am_anr  : [0,788,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5003ms for MotionEvent(deviceId=12, eventTime=220252702000, source=TOUCHSCREEN | STYLUS, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000080, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=45.5, yPrecision=21.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (247.0, 872.9)]), policyFlags=0x62000000).]
+12-31 20:01:41.743   538  3427 I am_anr  : [0,788,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5012ms for MotionEvent(deviceId=12, eventTime=319180012000, source=TOUCHSCREEN | STYLUS, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000080, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=45.5, yPrecision=21.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (267.0, 1439.9)]), policyFlags=0x62000000).]
+12-31 20:01:48.399   538   859 I am_proc_died: [0,788,com.android.systemui,-800,0]
+12-31 20:01:55.687   538  2153 I am_proc_died: [0,3514,com.android.systemui,-800,0]
+12-31 19:37:41.666  2468  2468 F DEBUG   : pid: 2386, tid: 2386, name: grep  >>> grep <<<
+AssertionError App is not foreground
+AssertionError App is not foreground
+SAVED v35a33-home.png 412433
+PASS v35a33 home
+Selecting music Music 267 1440
+SAVED v35a33-music.png 448447
+Selecting cover 翻唱 416 218
+RuntimeError: b'ERROR: null root node returned by UiTestAutomationBridge.\n'
+RuntimeError: b'ERROR: null root node returned by UiTestAutomationBridge.\n'
+App process at end of first AVD boot
+2258
+  mCurrentFocus=null
+12-31 19:37:20.787   538   584 I am_proc_start: [0,2258,10207,dev.roy.vtuber,next-top-activity,{dev.roy.vtuber/dev.roy.vtuber.MainActivity}]
+Host emulator exits after adb emu kill · first 139, second 139. First-match dumpsys window pipe closed after mCurrentFocus on second shutdown.
+home · * 360,577 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 360,1042 中文烤肉 查看全部
+home · * 360,1200 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+music · * 360,572 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 360,572 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 360,1031 歌回现场 查看全部
+music · * 360,1189 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+
+Same AVD · second boot, qemu icount shift=0, no data wipe
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+appId=10207
+    primaryCpuAbi=arm64-v8a
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    lastUpdateTime=2026-12-31 19:37:07
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+      firstInstallTime=2026-12-26 03:36:58
+16384
+Night mode: yes
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: dev.roy.vtuber/.MainActivity
+PASS ARM64 restart second
+PID 1590
+12-31 20:23:58.584  1590  1661 D nativeloader: Load base.apk!/lib/arm64-v8a/libvtuber.so using ns clns-7 from class loader (caller=base.apk): ok
+Second boot · interaction with System UI and the app
+12-31 20:15:00.708   536   570 I am_proc_start: [0,767,10181,com.android.systemui,service,{com.android.systemui/com.android.systemui.wallpapers.ImageWallpaper}]
+12-31 20:23:56.319   536   570 I am_proc_start: [0,1590,10207,dev.roy.vtuber,next-top-activity,{dev.roy.vtuber/dev.roy.vtuber.MainActivity}]
+12-31 20:24:00.793   536  1720 I am_anr  : [0,767,com.android.systemui,550026765,executing service com.android.systemui/.keyguard.KeyguardService, waited 20001ms]
+Looking for dark [] 1 正在读取本地记录
+Looking for dark ['Now', '首页'] 48 VTuber Now Hololive 打开Now排行 排行 打开Now排行 排行 搜索内容 搜索内容 组织与数据源 组织与数据源 首页 直播 直播 预
+SAVED v35a33-dark.png 424428
+PASS v35a33 dark
+Selecting nightmusic Music 267 1440
+AssertionError: App is not foreground
+Selected Wait for System UI and tapped Music again. During the appearance of the status bar the tabs moved from y=173 to y=218. Retapped cover at (416,218).
+SAVED v35a33-nightmusic.png 441103
+Selecting cover 翻唱 416 173
+SAVED v35a33-cover.png 396379
+Selecting karaoke 歌回 528 218
+SAVED v35a33-karaoke.png 411481
+Tap 歌回 2026-12-29 360 481
+SAVED v35a33-song.png 386118
+Tap 选作当前曲目 425 1350
+SAVED v35a33-mini.png 396947
+Tap Now 84 1485
+SAVED v35a33-now-mini.png 298033
+Tap 寝かしつけ 189 1305
+dark · * 360,532 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+dark · * 360,532 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+dark · * 360,997 中文烤肉 查看全部
+dark · * 360,1155 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+nightmusic · * 360,527 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+nightmusic · * 360,527 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+nightmusic · * 360,986 歌回现场 查看全部
+nightmusic · * 360,1144 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+cover · * 360,474 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+cover · * 360,671 翻唱 MV 2026-12-27 僕らは今のなかで 戌神ころね
+cover · * 360,671 翻唱 MV 2026-12-27 僕らは今のなかで 戌神ころね
+karaoke · * 360,481 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 360,481 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 360,481 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+First return to Now was obscured by System UI, saved separately as v35a33-now-interrupted.png
+AssertionError: App is not foreground
+Chose Wait, resumed on Now, then opened and dismissed playback options
+SAVED v35a33-now-mini.png 408146
+Tap 寝かしつけ 189 1305
+AssertionError: App is not foreground
+Waited again with the options sheet open
+SAVED v35a33-options.png 300655
+Tap 收起播放选项 634 369
+AssertionError: App is not foreground
+Waited after dismissing sheet, tapped Close at (654,1305)
+SAVED v35a33-clear.png 409251
+PASS v35a33 clear
+song · - 360,1007 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+song · * 425,1350 选作当前曲目
+song · * 162,1350 收藏到稍后看
+song · * 315,1467 桃鈴ねね Momosuzu Nene
+mini · * 360,481 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+mini · * 360,1350 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+mini · * 360,1350 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 360,1305 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 477,103 打开Now排行 排行
+now-mini · * 360,577 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+now-mini · * 360,1173 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+now-mini · * 360,1305 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+options · - 360,873 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+options · * 360,1113 在 YouTube 播放
+options · * 360,1232 在 YouTube Music 打开
+options · - 360,1333 播放由官方应用或浏览器控制。曲目可用性、起播位置和地区限制以所选平台为准。
+clear · * 477,103 打开Now排行 排行
+clear · * 360,577 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+clear · * 360,1200 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+dark · selected Now 首页
+nightmusic · selected Music 精选
+cover · selected Music 翻唱
+karaoke · selected Music 歌回
+mini · selected Music 歌回
+now-mini · selected Now 首页
+clear · selected Now 首页
+Dark clips · Wait during list and detail checks
+AssertionError: App is not foreground
+SAVED v35a33-nightclips.png 386504
+Tap 索菲婭把香 360 481
+AssertionError: App is not foreground
+SAVED v35a33-clip-info.png 412877
+Swipe on sheet 720 1425
+SAVED v35a33-clip-guests.png 359710
+PASS v35a33 sources
+nightclips · * 360,481 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+nightclips · * 360,481 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+clip-info · - 360,681 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+clip-info · - 284,932 翻译剪辑 · 宵夜烤肉鋪 Hololive中文
+clip-info · * 360,1072 在 YouTube 看烤肉
+clip-info · * 162,1184 收藏到稍后看
+clip-info · * 390,1184 查看原直播
+clip-info · * 570,1184 烤肉出处
+clip-guests · - 360,418 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+clip-guests · - 360,583 宙科そぴあ、熱千めら、百灯キョーコ、鈴鳴つづり
+clip-guests · * 315,1294 百 百灯キョーコ Hyakuto Kyoko
+clip-guests · * 315,1422 鈴鳴つづり Suzuna Tsuzuri
+UI Automator · 300 dpi, 48 dp = 90 px, enabled clip-detail actions after scroll
+宙科そぴあ Sorashina Sopia (38, 984, 592, 1093) · 关注宙科そぴあ (592, 994, 682, 1084)
+熱千めら Achichi Mela (38, 1112, 592, 1221) · 关注熱千めら (592, 1122, 682, 1212)
+百灯キョーコ Hyakuto Kyoko (38, 1240, 592, 1349) · 关注百灯キョーコ (592, 1250, 682, 1340)
+鈴鳴つづり Suzuna Tsuzuri (38, 1368, 592, 1477) · 关注鈴鳴つづり (592, 1378, 682, 1468)
+在 YouTube 看烤肉 (38, 762, 682, 856)
+收藏到稍后看 (38, 876, 286, 966)
+查看原直播 (301, 876, 479, 966)
+烤肉出处 (494, 876, 646, 966)
+Light mode restored · same translated clip and matching accessibility labels and positions
+Night mode: no
+Night mode: no
+1590
+ mWaitForDeviceInactive=false mComputedNightMode=false customStart=22:00 customEnd06:00 mCarModeEnableFlags=0 mEnableCarDockLaunch=false
+  mCurUiMode=0x11 mUiModeLocked=false mSetUiMode=0x11
+  mCurrentFocus=Window{5f96fc9 u0 Application Not Responding: com.android.systemui}
+SAVED v35a33-restored-clip.png 367527
+PASS v35a33 restored
+34 text, described or clickable nodes matched across themes in order
+No am_anr or am_crash events for dev.roy.vtuber in the sampled logs. System events on the same AVD included
+12-31 20:24:00.793   536  1720 I am_anr  : [0,767,com.android.systemui,550026765,executing service com.android.systemui/.keyguard.KeyguardService, waited 20001ms]
+12-31 20:24:31.871   536  2454 I am_anr  : [0,767,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5003ms for MotionEvent(deviceId=12, eventTime=101134524000, source=TOUCHSCREEN | STYLUS, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000080, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=45.5, yPrecision=21.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (228.0, 849.9)]), policyFlags=0x62000000).]
+12-31 20:25:05.507   536  3272 I am_anr  : [0,767,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (server) is not responding. Waited 5002ms for MotionEvent(deviceId=12, eventTime=134811017000, source=TOUCHSCREEN | STYLUS, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000080, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=45.5, yPrecision=21.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (425.0, 1350.0)]), policyFlags=0x62000000).]
+12-31 20:25:40.944  3720  3890 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 3720
+ERROR        | Failed to find ColorBuffer: 117
+ERROR        | Failed to bind to texture: invalid color buffer.
+
 Unedited emulator screenshots · SHA-256
 71bb2966020683642257dd6c9a2e8434cf7fa4a6cecd7951ad07e2e606ee76bc  clean33-cover.png
 0247e2837dce5c207f5eaecafd0e5acffe5901642690087fbbc6f019865589c1  clean33-following.png
@@ -729,3 +950,19 @@ f75177e94bd43104da5eac08247e128ce5725ab521686609f540f360b7631d3e  v28p33-ntrend.
 a7f8c68803c2048cd64fdc2dfec82e1bdf0b29c47d1f403bbc63f74f982961e8  v28p33-original.png
 481fbeb549be0b7c4b5be0869d669758f48af5eb42ec51a3bb8a37e7e6215c05  v28p33-release.png
 980239bfc3b6ab0dcd2d63b57ef30facd441cab1c78fd44aadf00b215cc2cca4  v28p33-song.png
+a42a46e24a03fff60808ab3398efafe9eadc1a6c9502aee71b9936c0d66e42a3  v35a33-clear.png
+2d5039b3c715bab30d16bbd7e8cf9d2d550784e496b0bf586e23d7598ba38e13  v35a33-clip-guests.png
+e5b30ab24102cdd5ed6538d4fe474bdc973deaa7c58475b4d06ffb1109628409  v35a33-clip-info.png
+35b934711ce3712d7c91efb7ad1e4353ec63431f71c7a8a857d43c8a9cd831b7  v35a33-cover.png
+4fdc2dab16269adc6a2bc37e8540b795816bb088542857dd881a71fea348ff52  v35a33-dark.png
+386855361f6d29a06629df9a4defa45e18ad4932dfedc9d49b306b1d7582bb10  v35a33-home.png
+5718f25ec5e4b7cb382c343b774c8a6af85ce70ee7c283de74296255835911f5  v35a33-karaoke.png
+3299196cf022517e4ebe73caba12f0e08242b6fd1dc45d722073df77bbec2a8c  v35a33-mini.png
+7bb2b21a605b43150ae14f3ccb75232d31cb84dfc463aad28b0201478cbecb63  v35a33-music.png
+0ed0349f3f6625536e42184c8df5cf20340bcb528ab3978a1586ab12fec02be7  v35a33-nightclips.png
+fca1d72ddffa776aa6e39d0a60d29068470d86d9072d583ac1eb4f399411bc5b  v35a33-nightmusic.png
+66d4ef3dfc9f15020ba6d3ac61486d2ef8712b304347f04677aeb6a87fbd0250  v35a33-now-interrupted.png
+3b07e1d2dee967694fdbaf7dcbdf2dccde940ab992502e8dc6ebd6f19f8a3f8a  v35a33-now-mini.png
+31ccdcb994c7c007b8fc08f7ad109584af5536715acb76c6e046b215cfab30cc  v35a33-options.png
+f230d675f804e1cc7d4efff539652cbd4f0d562c814d6b80487837fdf869f663  v35a33-restored-clip.png
+787f580b1269a7b89e7ab201d03c3016848a521f0a740d5ae3b7d1c67dc18ea0  v35a33-song.png

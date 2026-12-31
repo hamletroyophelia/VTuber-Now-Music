@@ -126,3 +126,57 @@ API 28，720 × 1560 像素，300 dpi，x86_64。此设备保留了[0.3.0 的节
 |---|---|---:|---:|---:|---|
 | Now 视频播放 | 2026-12-23 | 1,875,872,680 | 7 天增加 10,197,584 | 28 | [排行](../0.3.0/app28-nviewsfull.png) · [趋势](../0.3.0/app28-ntrend.png) |
 | Music 每月听众 | 2026-12-24 | 976,173 | 30 天增加 159,630 | 11 | [排行](../0.3.0/app28-mboard.png) · [趋势](../0.3.0/app28-mtrend.png) |
+
+## Android 15 的 ARM64 转译测试
+
+官方 Google APIs 16 KB 模拟器，API 35，720 × 1560，300 dpi。使用 Android 15 系统的 libndk_translation.so 在 x86_64 上执行 arm64-v8a。应用环境报告 16,384 字节，内核仍报告 4 KB。两个 ABI 的 APK 对齐和 14 个 ELF LOAD 段另做了静态检查。尚未测试实体 ARM64 或真实 16 KB 页内核。
+
+在装有 0.3.0 的设备上覆盖安装 0.3.3。安装前后回读的 APK 各自与交付文件相同。原生加载日志确认 ARM64 Rust 库已载入。首次启动时系统界面已出现超时。应用从 Now 成功切换到 Music。等待期间系统界面多次无响应，曾通过提示重启 System UI。应用进程仍为 2258，UI Automator 取不到根节点，首次翻唱检查未完成。
+
+| 首次启动后打开的直播与烤肉 | 点 Music 打开精选与歌回 |
+|:--:|:--:|
+| [<img src="v35a33-home.png" width="294" alt="首次启动后打开的直播与烤肉">](v35a33-home.png) | [<img src="v35a33-music.png" width="294" alt="点 Music 打开精选与歌回">](v35a33-music.png) |
+
+### 重新开机后浏览深色节目单
+
+同一台模拟器保留安装和数据重启，再次回读 APK、核对包信息，并从桌面入口冷启动。系统记录确认本次使用 ARM64 库。首次从深色首页切到 Music 时，系统界面的等待提示挡住了应用。选择等待并再点一次 Music 后继续。此时系统状态栏还在恢复，翻唱按钮随之下移，按实际位置重新点了一次。
+
+| 深色首页 | Music 精选 | 翻唱 MV | 歌回列表 |
+|:--:|:--:|:--:|:--:|
+| [<img src="v35a33-dark.png" width="188" alt="深色首页">](v35a33-dark.png) | [<img src="v35a33-nightmusic.png" width="188" alt="Music 精选">](v35a33-nightmusic.png) | [<img src="v35a33-cover.png" width="188" alt="翻唱 MV">](v35a33-cover.png) | [<img src="v35a33-karaoke.png" width="188" alt="歌回列表">](v35a33-karaoke.png) |
+
+### 把一场歌回带回 Now
+
+点桃鈴ねね的歌回，选择「选作当前曲目」，再点 Now。返回 Now、查看与收起播放选项时都遇到了系统界面的等待提示。选「等待」后继续。歌名与详情一致，可以跳转到 YouTube 或 YouTube Music。这里只核对入口，不在模拟器上播放。收起面板再清除选曲，原来的直播、烤肉和「首页」选中状态仍在。
+
+| 桃鈴ねね歌回详情 | Music 迷你栏 | 切回 Now 后的同场歌回 |
+|:--:|:--:|:--:|
+| [<img src="v35a33-song.png" width="243" alt="桃鈴ねね歌回详情">](v35a33-song.png) | [<img src="v35a33-mini.png" width="243" alt="Music 迷你栏">](v35a33-mini.png) | [<img src="v35a33-now-mini.png" width="243" alt="切回 Now 后的同场歌回">](v35a33-now-mini.png) |
+
+| 官方播放入口 | 清空迷你栏后回到节目单 |
+|:--:|:--:|
+| [<img src="v35a33-options.png" width="276" alt="官方播放入口">](v35a33-options.png) | [<img src="v35a33-clear.png" width="276" alt="清空迷你栏后回到节目单">](v35a33-clear.png) |
+
+### 异常记录
+
+下图是首次回到 Now 时系统界面的提示，只用来说明为什么中断。上面的正常画面是在同一次应用启动中继续操作得到的。
+
+| 系统界面无响应，选等待后继续 |
+|:--:|
+| [<img src="v35a33-now-interrupted.png" width="233" alt="系统界面无响应，选等待后继续">](v35a33-now-interrupted.png) |
+
+### 打开带四位嘉宾的中文烤肉
+
+在 Now 点「烤肉」，进入宵夜烤肉鋪的切片。面板提供译制视频、原直播和烤肉出处。向上滑动可以看到四个独立的艺人入口与关注按钮。逐项检查了系统返回的操作名称和触控区域。此流程也有系统界面提示，选择等待后继续。
+
+| 按时间找烤肉 | 字幕组与原直播入口 | 四位嘉宾各自的关注按钮 |
+|:--:|:--:|:--:|
+| [<img src="v35a33-nightclips.png" width="243" alt="按时间找烤肉">](v35a33-nightclips.png) | [<img src="v35a33-clip-info.png" width="243" alt="字幕组与原直播入口">](v35a33-clip-info.png) | [<img src="v35a33-clip-guests.png" width="243" alt="四位嘉宾各自的关注按钮">](v35a33-clip-guests.png) |
+
+### 恢复原来的浅色设置
+
+仍在同一条切片的同一滚动位置。切回浅色时遇到系统界面提示，选择等待后继续。对比深色与浅色两份无障碍树，应用中带文字、带说明或可点击的 34 个节点，其文字、说明、坐标、可点击与选中等状态全部相同。四个关注按钮的名称各自带有艺人名。
+
+| 恢复浅色后的嘉宾和关注按钮 |
+|:--:|
+| [<img src="v35a33-restored-clip.png" width="252" alt="恢复浅色后的嘉宾和关注按钮">](v35a33-restored-clip.png) |

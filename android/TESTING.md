@@ -41,6 +41,15 @@
 - **浏览节目、切换频道**。通过界面依次打开首页、直播、预告、烤肉、往期、精选、MV、原创、翻唱、发行和歌回。[选中节目](verification/0.3.3/v28p33-song.png)再[切回 Now](verification/0.3.3/v28p33-now-mini.png)，仍然选中「往期」。展开官方入口、收起、清除并检查迷你栏消失。
 - **原有关注与历史**。升级时没有重新导入历史。进入 [Now 视频播放](verification/0.3.3/v28p33-nviewsfull.png)与 [Music 月听众](verification/0.3.3/v28p33-mboard.png)，分别展开星街すいせい的个人趋势。用两轮采集的系统可访问性节点比较完整排名行、关注标记、日期、总量和记录数，12 个对应值相同。Now 的 2026-12-23 保留 28 条视频播放记录，Music 的 2026-12-24 保留 11 条月听众记录。目录新增一位频道成员后，前者仍只有 76 人具备记录，后者为 73 人。
 
+### Android 15 在 ARM64 转译下的升级和深色界面
+
+- 使用 Android SDK 的 Google APIs 16 KB 系统镜像，API 35，720 × 1560，300 dpi。先回读设备上的 APK，确认与留存的 0.3.0 相同。用 `adb install -r --abi arm64-v8a` 覆盖安装本次 0.3.3。系统分配的 UID 10207 和首次安装时间 2026-12-26 03:36:58 保持不变。安装后及模拟器重启后分别从设备取回 APK，均与交付文件按字节相同。两次从 MAIN / LAUNCHER 入口冷启动，系统日志均确认 `lib/arm64-v8a/libvtuber.so` 载入成功。
+- 第一次从 [Now](verification/0.3.3/v35a33-home.png) 切到 [Music 精选](verification/0.3.3/v35a33-music.png) 后，先前出现的系统界面超时再次发生。通过系统提示关闭了 System UI。其后窗口失去焦点，UI Automator 无法读取页面，没能确认翻唱分类。程序本身的进程仍为 2258。诊断时模拟器里的 `grep` 进程 2386 另有一次 SIGSEGV。
+- 保留应用和数据重启同一台模拟器，从系统设置切换至深色。中途仍有 [System UI 提示](verification/0.3.3/v35a33-now-interrupted.png)，选等待后从原页面继续。通过屏幕和可访问性节点复核[翻唱](verification/0.3.3/v35a33-cover.png)、[歌回](verification/0.3.3/v35a33-karaoke.png)、[选曲](verification/0.3.3/v35a33-mini.png)和[切回 Now](verification/0.3.3/v35a33-now-mini.png)的标题。展开[官方播放入口](verification/0.3.3/v35a33-options.png)再收起，[清除选曲](verification/0.3.3/v35a33-clear.png)后首页仍有同一场直播和同一条烤肉。
+- 打开[中文烤肉](verification/0.3.3/v35a33-nightclips.png)，分别检查[字幕组署名和出处](verification/0.3.3/v35a33-clip-info.png)及[四位参与者](verification/0.3.3/v35a33-clip-guests.png)。滚动后 12 个可用操作的触控区域均至少为 90 × 90 像素（48 × 48 dp）。四个关注按钮带有不同的艺人名，各自与左侧主页入口分开。头像缺失时，设备无障碍树另列一个首字节点。尚未测试 TalkBack 的实际朗读效果。恢复[浅色设置](verification/0.3.3/v35a33-restored-clip.png)后，面板仍然停留在相同位置。
+- 未启用 KVM。重启前后分别以 QEMU `-icount shift=1` 和 `-icount shift=0` 运行。模拟器日志有图形缓冲区错误、系统界面和 Google 服务超时，另有 Google 搜索进程崩溃。两次应用启动的事件记录均未见 `dev.roy.vtuber` 的 ANR 或崩溃。两次请求关闭模拟器后，模拟器进程都以 139 退出。这里记录分段恢复后的功能，耗时不适合衡量设备性能。
+- 在 x86_64 宿主上通过 `libndk_translation.so` 执行 ARM64 指令。`getconf PAGE_SIZE` 返回 16384，内核 `KernelPageSize` 仍是 4 KB。APK 及 ELF 对齐另有检查。真实 16 KB 内核和实体 ARM64 设备仍需验证。
+
 ### 元数据和历史核对
 
 - 主机在 2026-12-30 00:23 UTC 运行公开元数据测试。读取 97 条日程，按视频 ID 匹配到 39 个标题。20 条中文烤肉中有 10 条能核实单一原片。另有 12 支新作 MV、24 场歌回与 5 条官方发行。
