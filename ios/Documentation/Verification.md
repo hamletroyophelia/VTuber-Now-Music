@@ -164,6 +164,23 @@ python3 ios/Tools/prepare_public.py /path/to/2026-12-29-extracts "$work/PublicCh
 
 在预览器里，另一次测试在首张直播卡出现时立即点击，未等待后续分区。收藏后切换到「关注 → 稍后看」核对节目，再回到 Now 等待烤肉、预告和往期列表。
 
+<a id="从直播到歌回"></a>
+### 从直播到歌回
+
+在同一个手机预览里连续操作，全程不重载，也不需要打开排行。以下两组原图出自 Linux WebKit 26.5 的 SwiftUI 云端预览，使用带采集日期的节目单。选择 Full window 后，查看器的工具栏占用 66 像素。表内的尺寸指应用实际可用的区域。
+
+| 应用区域 | 打开 Now | 选歌回后回到烤肉 | 同时保存三条节目 | 移除烤肉并清空迷你栏 |
+|:--|:--:|:--:|:--:|:--:|
+| 375 × 601 深色 | [<img src="Images/small-journey-home.png" width="157" alt="小屏直播卡片和艺人">](Images/small-journey-home.png) | [<img src="Images/small-journey-clips.png" width="157" alt="烤肉列表下方保留已选歌回">](Images/small-journey-clips.png) | [<img src="Images/small-journey-saved.png" width="157" alt="三条收藏和选曲栏">](Images/small-journey-saved.png) | [<img src="Images/small-journey-cleared.png" width="157" alt="剩余歌回与直播">](Images/small-journey-cleared.png) |
+| 390 × 778 浅色 | [<img src="Images/journey-home.png" width="157" alt="首页直播、中文烤肉和预告">](Images/journey-home.png) | [<img src="Images/journey-clips.png" width="157" alt="切换到烤肉后保留选曲">](Images/journey-clips.png) | [<img src="Images/journey-saved.png" width="157" alt="直播、烤肉、歌回同在稍后看">](Images/journey-saved.png) | [<img src="Images/journey-cleared.png" width="157" alt="移除单条收藏并清空迷你栏后">](Images/journey-cleared.png) |
+
+1. 收藏ときのそら的直播。从首页「中文烤肉」点「查看全部」，核对译制视频、原片和字幕组出处。收藏切片，关注百灯キョーコ，在关注动态找到两条烤肉和预告。
+2. 切到 Music，浏览 MV、原创和翻唱，核对四人合作曲中不知火フレア与儒烏風亭らでん的署名。收藏桃鈴ねね的歌回并收至迷你栏。返回 Now，仍在烤肉分类。
+3. 在「关注 → 稍后看」逐类核对三条收藏。取消切片收藏，从迷你栏打开同一场歌回并检查「已收藏」。清空迷你栏，歌回和直播仍然各有一张卡片。
+4. 回到关注动态。刚移出的烤肉仍在这位嘉宾的动态中，详情里显示可重新收藏，嘉宾仍已关注。再进 Music，仍然选中歌回。
+
+这项补测与下方 22 项分开统计。先在两个引擎上各跑一次流程，再加上控件位置检查。2026-12-31 UTC，Chromium 156 和 Linux WebKit 26.5 在 375 × 667 深色、390 × 844 浅色两种触控视口各完整通过一次。小屏深色下，第三张卡片与选曲栏之间有 29 像素（Chromium）和 25 像素（WebKit）。这两次选曲栏底部与导航按钮之间均有 15 像素。见[原始输出](CheckOutput.txt)中的 `Continuous watch-later journey`，包含节目 ID、卡片计数和控件边界。
+
 ### 查看完整栏目
 
 Cloud 预览在头条下面先显示每栏的一条节目。点「查看全部」，可以依次进入中文烤肉、直播预告、往期节目、歌回现场、原创曲、翻唱精选和音乐发行。`shelves` 通过触屏操作逐个打开栏目并检查多条内容，对烤肉和歌回再检查前后翻页和返回。原生工程保留完整的延迟加载列表，首页可显示两条烤肉，精选可显示两场歌回。
@@ -274,6 +291,8 @@ WebKit 曾在开始读取节目之前、导航出现之后或切片出现之后�
 ```sh
 (cd ios/VTuber && sha256sum -c ../Documentation/SwiftUI.sha256)
 python3 ios/Tools/preview_checks.py --port 3127 --flow typing --webkit
+python3 ios/Tools/preview_checks.py --port 3127 --flow journey --webkit --phone-size 375x667 --scheme dark
+python3 ios/Tools/preview_checks.py --port 3127 --flow journey --chromium /usr/bin/chromium --phone-size 390x844
 python3 ios/Tools/preview_checks.py --port 3127 --flow early --chromium /usr/bin/chromium
 python3 ios/Tools/preview_checks.py --port 3127 --flow home --chromium /usr/bin/chromium --output /tmp/ios-home
 python3 ios/Tools/preview_checks.py --port 3127 --flow mini --webkit --output /tmp/ios-mini

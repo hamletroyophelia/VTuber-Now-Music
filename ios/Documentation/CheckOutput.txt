@@ -988,6 +988,201 @@ Failed start
 Cold starts 7 / 10
 Recovered after reload 3 / 3
 
+Continuous watch-later journey · Cloud viewer on loopback, full-window touch controls, 2026-12-31 UTC
+Earlier check of saves and navigation, no geometry assertions
+
+check-journey-wk-1 · 390x844 browser viewport
+webkit 26.5 light headless
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+
+check-journey-cr-1 · 390x844 browser viewport
+chromium 156.0.8078.79 light headless
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+
+Current journey with control bounds and saved-card counts
+
+check-journey-small-wk-1 · 375x667 browser viewport
+webkit 26.5 dark headless
+Visible programs at 6.0s
+Visible navigation at 7.1s
+Visible lead at 8.5s
+Visible clips at 10.0s
+Visible full page at 12.3s
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 查看采集时在播 vertical bounds 133 416
+✓ Now vertical bounds 543 591
+✓ CK6R7mxtX7w ときのそら
+✓ 已收藏
+✓ yCXDwSNGUjU WzIIgU45u-M archives/727135
+✓ 关注动态 索菲婭 響子太愛 レベル上げ禁止
+✓ 歌回现场 翻唱精选
+✓ めにしゅき
+✓ 原创 MV
+✓ Y1OdONXfcjo 不知火フレア 儒烏風亭らでん
+✓ noDa7fV9yew 桃鈴ねね
+✓ 宵夜烤肉鋪 角落烤肉 寝かしつけ
+✓ 查看中文烤肉 vertical bounds 133 240
+✓ 打开已选作品 vertical bounds 476 528
+✓ Now vertical bounds 543 591
+✓ 寝かしつけ 索菲婭 夜にまったり
+✓ saved cards 采集时在播 中文烤肉 歌回
+✓ 查看歌回 vertical bounds 116 222
+✓ 查看中文烤肉 vertical bounds 230 337
+✓ 查看采集时在播 vertical bounds 345 451
+✓ 打开已选作品 vertical bounds 476 528
+✓ Now vertical bounds 543 591
+✓ 已收藏 yCXDwSNGUjU
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ noDa7fV9yew 已收藏
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ 索菲婭 響子太愛 レベル上げ禁止
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+check-journey-small-wk-1 / journey / journey-home.png → Images/small-journey-home.png
+check-journey-small-wk-1 / journey / journey-clips.png → Images/small-journey-clips.png
+check-journey-small-wk-1 / journey / journey-saved.png → Images/small-journey-saved.png
+check-journey-small-wk-1 / journey / journey-cleared.png → Images/small-journey-cleared.png
+
+check-journey-small-cr-1 · 375x667 browser viewport
+chromium 156.0.8078.79 dark headless
+Visible programs at 3.4s
+Visible navigation at 4.4s
+Visible lead at 5.4s
+Visible clips at 6.6s
+Visible full page at 8.0s
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 查看采集时在播 vertical bounds 133 414
+✓ Now vertical bounds 543 591
+✓ CK6R7mxtX7w ときのそら
+✓ 已收藏
+✓ yCXDwSNGUjU WzIIgU45u-M archives/727135
+✓ 关注动态 索菲婭 響子太愛 レベル上げ禁止
+✓ 歌回现场 翻唱精选
+✓ めにしゅき
+✓ 原创 MV
+✓ Y1OdONXfcjo 不知火フレア 儒烏風亭らでん
+✓ noDa7fV9yew 桃鈴ねね
+✓ 宵夜烤肉鋪 角落烤肉 寝かしつけ
+✓ 查看中文烤肉 vertical bounds 133 238
+✓ 打开已选作品 vertical bounds 476 528
+✓ Now vertical bounds 543 591
+✓ 寝かしつけ 索菲婭 夜にまったり
+✓ saved cards 采集时在播 中文烤肉 歌回
+✓ 查看歌回 vertical bounds 116 221
+✓ 查看中文烤肉 vertical bounds 229 334
+✓ 查看采集时在播 vertical bounds 342 447
+✓ 打开已选作品 vertical bounds 476 528
+✓ Now vertical bounds 543 591
+✓ 已收藏 yCXDwSNGUjU
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ noDa7fV9yew 已收藏
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ 索菲婭 響子太愛 レベル上げ禁止
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+
+check-journey-wk-2 · 390x844 browser viewport
+webkit 26.5 light headless
+Visible programs at 4.8s
+Visible navigation at 6.2s
+Visible lead at 7.3s
+Visible clips at 8.9s
+Visible full page at 11.9s
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 查看采集时在播 vertical bounds 133 419
+✓ Now vertical bounds 720 768
+✓ CK6R7mxtX7w ときのそら
+✓ 已收藏
+✓ yCXDwSNGUjU WzIIgU45u-M archives/727135
+✓ 关注动态 索菲婭 響子太愛 レベル上げ禁止
+✓ 歌回现场 翻唱精选
+✓ めにしゅき
+✓ 原创 MV
+✓ Y1OdONXfcjo 不知火フレア 儒烏風亭らでん
+✓ noDa7fV9yew 桃鈴ねね
+✓ 宵夜烤肉鋪 角落烤肉 寝かしつけ
+✓ 查看中文烤肉 vertical bounds 133 240
+✓ 打开已选作品 vertical bounds 653 705
+✓ Now vertical bounds 720 768
+✓ 寝かしつけ 索菲婭 夜にまったり
+✓ saved cards 采集时在播 中文烤肉 歌回
+✓ 查看歌回 vertical bounds 116 222
+✓ 查看中文烤肉 vertical bounds 230 337
+✓ 查看采集时在播 vertical bounds 345 451
+✓ 打开已选作品 vertical bounds 653 705
+✓ Now vertical bounds 720 768
+✓ 已收藏 yCXDwSNGUjU
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ noDa7fV9yew 已收藏
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ 索菲婭 響子太愛 レベル上げ禁止
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+check-journey-wk-2 / journey / journey-home.png → Images/journey-home.png
+check-journey-wk-2 / journey / journey-clips.png → Images/journey-clips.png
+check-journey-wk-2 / journey / journey-saved.png → Images/journey-saved.png
+check-journey-wk-2 / journey / journey-cleared.png → Images/journey-cleared.png
+
+check-journey-cr-2 · 390x844 browser viewport
+chromium 156.0.8078.79 light headless
+Visible programs at 3.1s
+Visible navigation at 3.9s
+Visible lead at 4.5s
+Visible clips at 5.7s
+Visible full page at 7.2s
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 查看采集时在播 vertical bounds 133 417
+✓ Now vertical bounds 720 768
+✓ CK6R7mxtX7w ときのそら
+✓ 已收藏
+✓ yCXDwSNGUjU WzIIgU45u-M archives/727135
+✓ 关注动态 索菲婭 響子太愛 レベル上げ禁止
+✓ 歌回现场 翻唱精选
+✓ めにしゅき
+✓ 原创 MV
+✓ Y1OdONXfcjo 不知火フレア 儒烏風亭らでん
+✓ noDa7fV9yew 桃鈴ねね
+✓ 宵夜烤肉鋪 角落烤肉 寝かしつけ
+✓ 查看中文烤肉 vertical bounds 133 238
+✓ 打开已选作品 vertical bounds 653 705
+✓ Now vertical bounds 720 768
+✓ 寝かしつけ 索菲婭 夜にまったり
+✓ saved cards 采集时在播 中文烤肉 歌回
+✓ 查看歌回 vertical bounds 116 221
+✓ 查看中文烤肉 vertical bounds 229 334
+✓ 查看采集时在播 vertical bounds 342 447
+✓ 打开已选作品 vertical bounds 653 705
+✓ Now vertical bounds 720 768
+✓ 已收藏 yCXDwSNGUjU
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ noDa7fV9yew 已收藏
+✓ 寝かしつけ 夜にまったり
+✓ saved cards 采集时在播 歌回
+✓ 索菲婭 響子太愛 レベル上げ禁止
+✓ yCXDwSNGUjU 收藏到稍后看
+✓ 寝かしつけ 桃鈴ねね
+✓ guest still followed, karaoke category retained
+PASS journey
+
 Unedited captures · SHA-256
 565cfa43a07f9b72c0d99ba89db114f7a4ec168b2b52320d00e755815baefa47  Images/artist-originals.png
 ef55dd7f58db5e7b83538ca56e5f23889b4416f453b0d1d04117babd6546afe8  Images/artist.png
@@ -1012,6 +1207,10 @@ c0ba119a7b7eddbf2c3de13b0d431edd19853eb396391239f9d17e25a3b1a371  Images/guest-f
 4651afe8b573cebb1cd79c35525e1d3b26c03c289cc0aa51f2922a56d2fbe009  Images/guest-shows.png
 7027e0e9874dfb764127d070038ad9b91af5c117a9cf4d45aee54bd37f1c2f9a  Images/home-dark.png
 63c289c520f7e8741bcdc6f24f695be82cff7cc5deb480ad60bbf787017296c8  Images/home.png
+90b3766accfddcfc5fb744c72f11b1a545b48e59725aa67b57de22f5c0906a5d  Images/journey-cleared.png
+adde3f9e22cbd9aa0880ce3e929b2a92f92c713cf23426117ec452fcb14f6fc0  Images/journey-clips.png
+68915bfee4bcc71378d68d3526458c12134d3d43c36d4f479f18d8c89d4fea1a  Images/journey-home.png
+2b6025cfd96972124213d4bd9066e18a6c299858238fda0663eb033c7e42bc11  Images/journey-saved.png
 6289a4059a171550eb522c7286c9771cdc5d9a7bedca8571d0889563b5807b9c  Images/karaoke.png
 d45fd9b9ec6745dc12932352feaadd39dbc3776d0ba0fce8cd99a71eb8df1997  Images/lead-800.png
 9d6df642584d6ed6bdaa0809e290c859d1a78d9cbe2a297a6b3128fa16ebf327  Images/lead-812.png
@@ -1037,6 +1236,10 @@ c4ee848057c3868fd8a33cbf65c050c3f68c88f57cc448153bdb66f8910f4d14  Images/public-
 059dafa05472e9268fe3cee70bcada47cfd20a417679860bcd148c888188a901  Images/singing-detail.png
 4bb8ac3a0703688db351fde9e33e58038fd8d7fcdaf72bc8793e459ebc6bbc62  Images/singing.png
 dbd3ae7060c842bf2e54b92b07a7c6658123a04d20e76ff2657b1d57962c9f19  Images/single-series.png
+22852665d368a6f7e0bc8b2dd4eae2ff1d7fba94e6197f332215d9c790ce0ce8  Images/small-journey-cleared.png
+a7dbe799a2c022c229ff0a6bfc3d6856a2207d6c857d037e19572eecc413b453  Images/small-journey-clips.png
+fa7d65dbb8663dfe805ec8a775a0da0e7bce1005c15cd4c34ede8ea3548e8cca  Images/small-journey-home.png
+831dbfb6f49e2e9330e9c6acd955fdfb3f4cfa714e7e944ec7b7a9f57224fcaa  Images/small-journey-saved.png
 60c296d9a7f05348b713d61c0ae83b0d029717eb6a4481bbb1b02512e943ac4e  Images/sources.png
 fcf7870a5d1a2634ce69372271ab7bfa2315008dfa26371443e0f10c18f5cefe  Images/typed-search.png
 074fdbf8eb0bb04665bfd6224e819e81fa5ce2cfeaba5ce0e4dfa1acabeb1dfa  Images/upcoming.png

@@ -17,8 +17,10 @@ from playwright.sync_api import sync_playwright, Error as BrowserError
 class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
-        self.use_touch = args.flow in ("touch", "phone", "clips", "shelves", "discover", "mini", "carry", "early", "typing") or mobile
-        size = (390, 844) if self.use_touch else (770, 1000)
+        self.use_touch = mobile or args.flow in (
+            "touch", "phone", "clips", "shelves", "discover", "mini", "carry", "early", "typing", "journey"
+        )
+        size = tuple(map(int, args.phone_size.split("x"))) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
                                      color_scheme=args.scheme)
@@ -361,6 +363,108 @@ class Preview:
         self.tap("关注")
         self.tap("稍后看")
         self.expect("寝かしつけ")
+
+    def journey(self):
+        """Keep the same phone session from the first show through three independent saves."""
+        self.viewer.locator("select").first.select_option(label="Full window")
+        self.wait(950)
+
+        def check_stack(*labels):
+            viewport = self.app.frame_element().bounding_box()
+            if not viewport:
+                raise AssertionError("Missing preview viewport")
+            lower_bound = viewport["y"]
+            for name in labels:
+                bounds = self.button(name, name == "Now").bounding_box()
+                if not bounds:
+                    raise AssertionError(f"Missing control: {name}")
+                top = bounds["y"]
+                bottom = top + bounds["height"]
+                if (top < lower_bound - 1 or bottom > viewport["y"] + viewport["height"] + 1 or
+                        bounds["x"] < viewport["x"] - 1 or
+                        bounds["x"] + bounds["width"] > viewport["x"] + viewport["width"] + 1):
+                    raise AssertionError(f"Clipped or overlapping control: {name} {bounds}")
+                print("✓", name, "vertical bounds", round(top), round(bottom), flush=True)
+                lower_bound = bottom
+
+        check_stack("查看采集时在播", "Now")
+        self.capture("journey-home")
+        self.tap("查看采集时在播", False)
+        self.expect("CK6R7mxtX7w", "ときのそら")
+        self.tap("收藏到稍后看")
+        self.expect("已收藏")
+        self.tap("关闭")
+        self.tap("查看全部中文烤肉")
+        self.tap("查看中文烤肉", False)
+        self.expect("yCXDwSNGUjU", "WzIIgU45u-M", "archives/727135")
+        self.tap("收藏到稍后看")
+        self.tap("关注百灯キョーコ")
+        self.button("取消关注百灯キョーコ").wait_for()
+        self.tap("关闭")
+        self.tap("关注")
+        self.expect("关注动态", "索菲婭", "響子太愛", "レベル上げ禁止")
+        self.tap("Music")
+        self.expect("歌回现场", "翻唱精选")
+        self.tap("MV")
+        self.expect("めにしゅき")
+        self.tap("原创")
+        self.expect("原创 MV")
+        self.tap("翻唱")
+        self.tap("查看翻唱 MV", False)
+        self.expect("Y1OdONXfcjo", "不知火フレア", "儒烏風亭らでん")
+        self.tap("关闭")
+        self.tap("歌回")
+        self.tap("查看歌回", False)
+        self.expect("noDa7fV9yew", "桃鈴ねね")
+        self.tap("收藏到稍后看")
+        self.tap("收至迷你栏")
+        self.tap("Now")
+        self.expect("宵夜烤肉鋪", "角落烤肉", "寝かしつけ")
+        check_stack("查看中文烤肉", "打开已选作品", "Now")
+        self.capture("journey-clips")
+        self.tap("关注")
+        self.tap("稍后看")
+        self.expect("寝かしつけ", "索菲婭", "夜にまったり")
+
+        # A pinned work also appears in the bar. Count only cards, never the bar.
+        def saved_kinds(*expected):
+            cards = self.app.get_by_role("button", name=re.compile("^查看(采集时在播|中文烤肉|歌回) "))
+            count = cards.count()
+            if count != len(expected):
+                raise AssertionError(f"Expected {len(expected)} saved cards, found {count}")
+            for kind in expected:
+                self.button("查看" + kind + " ", False).wait_for()
+            print("✓ saved cards", *expected, flush=True)
+
+        saved_kinds("采集时在播", "中文烤肉", "歌回")
+        check_stack("查看歌回", "查看中文烤肉", "查看采集时在播", "打开已选作品", "Now")
+        self.capture("journey-saved")
+        self.tap("查看中文烤肉", False)
+        self.expect("已收藏", "yCXDwSNGUjU")
+        self.tap("取消收藏")
+        self.tap("关闭")
+        self.expect("寝かしつけ", "夜にまったり")
+        saved_kinds("采集时在播", "歌回")
+        self.tap("打开已选作品", False)
+        self.expect("noDa7fV9yew", "已收藏")
+        self.tap("关闭")
+        self.tap("清除迷你栏")
+        self.button("打开已选作品", False).wait_for(state="detached")
+        self.expect("寝かしつけ", "夜にまったり")
+        saved_kinds("采集时在播", "歌回")
+        self.capture("journey-cleared")
+        self.tap("关注动态")
+        self.expect("索菲婭", "響子太愛", "レベル上げ禁止")
+        self.tap("查看中文烤肉 索菲婭", False)
+        self.expect("yCXDwSNGUjU", "收藏到稍后看")
+        self.button("取消关注百灯キョーコ").wait_for()
+        self.tap("关闭")
+        self.tap("Music")
+        self.expect("寝かしつけ", "桃鈴ねね")
+        self.button("查看歌回", False).wait_for()
+        if "入榜" in self.text():
+            raise AssertionError("Unexpected chart during a content-only session")
+        print("✓ guest still followed, karaoke category retained", flush=True)
 
     def carry(self):
         """Loading optional observations must not discard the user's program or place."""
@@ -880,7 +984,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, action="append", choices=[
-        "home", "early", "typing", "clips", "shelves", "credits", "guests", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
+        "home", "early", "typing", "clips", "shelves", "credits", "guests", "discover", "mini", "carry", "journey", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,
@@ -893,6 +997,8 @@ def main():
                          help="Use Playwright WebKit, optionally at a specified executable path")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--scheme", choices=["light", "dark"], default="light")
+    parser.add_argument("--phone-size", choices=["390x844", "375x667"], default="390x844",
+                        help="Browser viewport for touch flows, including the viewer controls")
     args = parser.parse_args()
     if len(set(args.flow)) != len(args.flow):
         parser.error("Use distinct --flow names to avoid overwriting screenshots")

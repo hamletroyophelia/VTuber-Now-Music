@@ -16,6 +16,7 @@
 - **Music** 的 MV 合并同一视频的艺人署名。点[合作作品](Documentation/Images/collaboration.png)可以进入每位艺人的主页，再看相关节目、作品和个人趋势。歌回提供整场节目的入口，发行条目指向[发行方页面](Documentation/Images/releases.png)。
 - **[迷你栏](Documentation/Images/mini.png)** 在底部保留一条已选作品。在 MV、翻唱或[歌回详情](Documentation/Images/singing-detail.png)点「收至迷你栏」，切到 Now 后仍可点回作品页。点叉号只清除这一次选曲，稍后看不受影响。迷你栏不显示外部播放器的进度。
 - **关注** 包含关注动态、稍后看和已关注成员。心形关注艺人，书签保存单条节目。两处频道共用这两份名单。
+- **[在小屏上连着试一遍](Documentation/Verification.md#从直播到歌回)**。把直播、烤肉和歌回都存入「稍后看」，再从烤肉详情关注一位嘉宾。以后即使把这条烤肉移出收藏，也能在关注动态里找到这位嘉宾的节目。
 - **搜索** 支持节目、歌名、艺人、别名和字幕组。试试输入 [`sora`](Documentation/Images/typed-search.png) 找ときのそら的节目。返回后会保留搜索词。另有艺人目录和按类别检索的作品列表。
 - **用手机试预览**时，用创建预览的账号打开会话中的私密链接。选 Full window 可铺满可用区域。预览只显示目的地址，关注、收藏和选曲随 Reload app 重置。若首次打开提示响应超时，可点 Reload app 重试。[冷启动和完整流程记录](Documentation/Verification.md#云端预览复测)保留了中断和复测结果。预览服务依赖本次云端环境，仓库不保存私人地址。云端预览使用 WebAssembly 支持的 SwiftUI 子集，不提供可安装的 IPA。
 
