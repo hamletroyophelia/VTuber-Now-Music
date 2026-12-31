@@ -4,13 +4,13 @@
 
 在 **Now** 找直播、预告、中文烤肉和往期节目。去 **Music** 看 MV、原创、翻唱、歌回和新发行。可以关注喜欢的艺人，也可以把单场节目存进「稍后看」。想看排行和个人趋势时，点右上角的「排行」。
 
-**Android · 0.3.0-preview**　[使用和构建](android/README.md#preview-030) · [模拟器截图](android/verification/0.3.0/README.md) · [验包与测试](android/TESTING.md#preview-030)
+**Android · 0.3.3-preview**　[使用和构建](android/README.md#preview-033) · [模拟器截图](android/verification/0.3.3/README.md) · [验包与测试](android/TESTING.md#preview-033)
 
-本分支用 Rust 和 Jetpack Compose 开发安卓版。下图来自模拟器运行的新节目首页和音乐分类。下方历史下载仍指向已发布的 0.1.1。
+在烤肉详情里点嘉宾旁边的爱心，就能在「关注」里看到这位艺人的直播和预告。Music 里选好一场歌回，切回 Now 仍能从迷你栏找回来。下图是 Android 8.0 小屏模拟器中的实际界面，页面使用带采集日期的公开节目单。0.3.3 的 APK 单独交付，下方历史下载仍是 0.1.1。
 
-| 直播与预告 | 中文烤肉 | 音乐精选 | 歌回与迷你栏 |
+| 直播首页 | 中文烤肉 | 音乐精选 | 歌回与迷你栏 |
 |:---:|:---:|:---:|:---:|
-| [<img src="android/verification/0.3.0/app28-home.png" width="170" alt="直播与预告">](android/verification/0.3.0/app28-home.png) | [<img src="android/verification/0.3.0/app28-clips.png" width="170" alt="中文烤肉">](android/verification/0.3.0/app28-clips.png) | [<img src="android/verification/0.3.0/app28-music.png" width="170" alt="音乐精选">](android/verification/0.3.0/app28-music.png) | [<img src="android/verification/0.3.0/app28-mini.png" width="170" alt="歌回与迷你栏">](android/verification/0.3.0/app28-mini.png) |
+| [<img src="android/verification/0.3.3/phone33-home.png" width="170" alt="直播首页">](android/verification/0.3.3/phone33-home.png) | [<img src="android/verification/0.3.3/phone33-clips.png" width="170" alt="中文烤肉">](android/verification/0.3.3/phone33-clips.png) | [<img src="android/verification/0.3.3/phone33-music.png" width="170" alt="音乐精选">](android/verification/0.3.3/phone33-music.png) | [<img src="android/verification/0.3.3/phone33-mini.png" width="170" alt="歌回与迷你栏">](android/verification/0.3.3/phone33-mini.png) |
 
 ## Scripting 与已发布的 Android 版
 

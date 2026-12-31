@@ -4,13 +4,13 @@
 
 Find live streams, upcoming shows, Chinese fan translations and past broadcasts in **Now**. Open **Music** for MVs, originals, covers, karaoke streams and official releases. Follow an artist or bookmark a show for later. Rankings and trends are available from the chart button.
 
-**Android · 0.3.0-preview**　[Build and test](android/README.md#preview-030) · [Emulator screenshots](android/verification/0.3.0/README.md) · [APK checks](android/TESTING.md#preview-030)
+**Android · 0.3.3-preview**　[Build and test](android/README.md#preview-033) · [Emulator screenshots](android/verification/0.3.3/README.md) · [APK checks](android/TESTING.md#preview-033)
 
-This branch contains the Android preview built with Rust and Jetpack Compose. The screenshots show the new guide on the Android emulator. The earlier public download below still points to 0.1.1.
+Follow a guest from a translated clip to find their next show. Pick a karaoke stream in Music and reopen it from Now. The screenshots show the native Android app on a 320 dp Android 8.0 emulator with a dated public guide. The 0.3.3 test APK is supplied separately. The public download below is still 0.1.1.
 
 | Live guide | Translated clips | New music | Karaoke and selection bar |
 |:---:|:---:|:---:|:---:|
-| [<img src="android/verification/0.3.0/app28-home.png" width="170" alt="Live guide">](android/verification/0.3.0/app28-home.png) | [<img src="android/verification/0.3.0/app28-clips.png" width="170" alt="Translated clips">](android/verification/0.3.0/app28-clips.png) | [<img src="android/verification/0.3.0/app28-music.png" width="170" alt="New music">](android/verification/0.3.0/app28-music.png) | [<img src="android/verification/0.3.0/app28-mini.png" width="170" alt="Karaoke and selection bar">](android/verification/0.3.0/app28-mini.png) |
+| [<img src="android/verification/0.3.3/phone33-home.png" width="170" alt="Live guide">](android/verification/0.3.3/phone33-home.png) | [<img src="android/verification/0.3.3/phone33-clips.png" width="170" alt="Translated clips">](android/verification/0.3.3/phone33-clips.png) | [<img src="android/verification/0.3.3/phone33-music.png" width="170" alt="New music">](android/verification/0.3.3/phone33-music.png) | [<img src="android/verification/0.3.3/phone33-mini.png" width="170" alt="Karaoke and selection bar">](android/verification/0.3.3/phone33-mini.png) |
 
 ## Scripting and the published Android build
 

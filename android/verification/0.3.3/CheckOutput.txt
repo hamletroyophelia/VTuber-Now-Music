@@ -1,0 +1,506 @@
+VTuber Now & Music · Android 0.3.3-preview
+Source 8f8521405f89d042396392baad667f77fe86de9c
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  VTuber-Now-Music-0.3.3-preview.apk
+14114362 bytes
+
+Signing, upgrade compatibility and ELF verification
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: C=US, O=Android, CN=Android Debug
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+zipalign -c -P 16 4 passed
+package: name='dev.roy.vtuber' versionCode='7' versionName='0.3.3-preview' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='dev.roy.vtuber.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'VTuber Now & Music'
+native-code: 'arm64-v8a' 'x86_64'
+Upgrade identity verified for dev.roy.vtuber, versionCode 6 -> 7
+lib/arm64-v8a/libandroidx.graphics.path.so offset 1376256 ELF LOAD [16384, 16384, 16384]
+lib/arm64-v8a/libvtuber.so offset 1392640 ELF LOAD [16384, 16384, 16384, 16384]
+lib/x86_64/libandroidx.graphics.path.so offset 7323648 ELF LOAD [16384, 16384, 16384]
+lib/x86_64/libvtuber.so offset 7340032 ELF LOAD [16384, 16384, 16384, 16384]
+
+Build and JNI comparisons
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+BUILD SUCCESSFUL in 7m 2s
+127 actionable tasks: 49 executed, 78 up-to-date
+940c6718e652ec0f2b92e6938fbfc0cd65dc206de0e743f79c84848bc2bb9048  app/build/outputs/apk/debug/app-debug.apk
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  app/build/outputs/apk/preview/app-preview.apk
+9710663e139c222841835d327297b0f835bf1e514f64ad11b9a1663ab1c15a27  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+OK debug JNI arm64-v8a
+OK preview JNI arm64-v8a
+OK debug JNI x86_64
+OK preview JNI x86_64
+dev.roy.vtuber.BridgeTest 3
+dev.roy.vtuber.ComposeTest 49
+No issues found.
+PASS preflight
+
+Compact layout and lazy list checks · Compose with synthetic programs
+before · 5/10
+firstScreenCompactLiveWithMiniAndCredits · java.lang.AssertionError: title is clipped: Rect.fromLTRB(93.0, 1360.0, 987.0, 1467.0) of 894 x 152
+firstScreenShortLiveWithSelection · java.lang.AssertionError: Failed to assert count of nodes.
+firstScreenShortMusic · java.lang.AssertionError: Failed to assert count of nodes.
+firstScreenCompactLiveWithWrappedTitle · java.lang.AssertionError: title is clipped: Rect.fromLTRB(47.0, 646.0, 433.0, 732.0) of 386 x 112
+firstScreenCompactMusicWithMiniAndCredits · java.lang.AssertionError: Assert failed: The component is not displayed!
+fit1 · 9/10
+firstScreenCompactMusicWithMiniAndCredits · java.lang.AssertionError: Action performScrollTo() failed.
+fit2 · 10/10
+dev.roy.vtuber.BridgeTest · 3 passed
+dev.roy.vtuber.ComposeTest · 49 passed
+PASS firstScreenCompactLiveWithMiniAndCredits
+PASS firstScreenCompactLargeText
+PASS firstScreenShortLiveWithSelection
+PASS firstScreenShortMusic
+PASS firstScreenWideLargeText
+PASS firstScreenTabletMusicWithSelection
+PASS firstScreenTabletLive
+PASS firstScreenCompactLiveWithWrappedTitle
+PASS everyNowShelfOpensItsSection
+PASS everyMusicShelfOpensItsSection
+PASS firstScreenCompactMusicWithMiniAndCredits
+PASS shortGuideKeepsOneTimestampAfterScrolling
+PASS firstScreenPortrait
+
+Tokyo · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Los_Angeles · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Kiritimati · Rust targets and script parity
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Original Scripting checks
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Public HTTP metadata on the host and replay of recorded inputs
+2026-12-30 00:23:15 UTC
+test fetch_nine_sources ... Live: 97 items, 39 titles, 0 verified source links
+Clip: 20 items, 20 titles, 10 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 12 items, 12 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+test replay_nine_sources ... Mv matched 14 cards
+Karaoke matched 24 cards
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.87s
+
+Follow-up · 525b678c97ab77639a80df497e79f0ae4aaa9d08 · tests only, no application change
+Tokyo · final check
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test partial_titles_keep_the_show_and_only_reuse_exact_video_matches ... ok
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+Los_Angeles · final check
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test partial_titles_keep_the_show_and_only_reuse_exact_video_matches ... ok
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+Kiritimati · final check
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test partial_titles_keep_the_show_and_only_reuse_exact_video_matches ... ok
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+Original scripts · final check
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+Public source availability and archived replay · metadata-resumed
+Thu Dec 31 17:13:25 UTC 2026
+test fetch_nine_sources ... Live: 102 items, 7 titles, 0 verified source links
+Clip: 20 items, 20 titles, 11 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 10 items, 10 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+test replay_nine_sources ... Mv matched 14 cards
+Karaoke matched 24 cards
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.93s
+
+Public source availability and archived replay · coverage33
+Thu Dec 31 17:17:52 UTC 2026
+test fetch_nine_sources ... Live: 101 items, 41 titles, 0 verified source links
+Titles Live: 7 / 8
+Titles Planned: 33 / 33
+Titles Archive: 1 / 60
+Clip: 20 items, 20 titles, 11 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 10 items, 10 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+Metadata responses: 9 / 9
+test replay_nine_sources ... Titles Live: 7 / 7
+Titles Planned: 16 / 16
+Titles Archive: 17 / 105
+Mv matched 14 cards
+Karaoke matched 24 cards
+Metadata responses: 9 / 9
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.38s
+
+Public source availability and archived replay · post/metadata
+2026-12-31 17:26:46 UTC
+test fetch_nine_sources ... Live: 102 items, 42 titles, 0 verified source links
+Titles Live: 6 / 7
+Titles Planned: 33 / 33
+Titles Archive: 3 / 62
+Clip: 20 items, 20 titles, 11 verified source links
+Release: 5 items, 5 titles, 0 verified source links
+Mv: 10 items, 10 titles, 0 verified source links
+Karaoke: 24 items, 24 titles, 0 verified source links
+Metadata responses: 9 / 9
+test replay_nine_sources ... Titles Live: 7 / 7
+Titles Planned: 16 / 16
+Titles Archive: 17 / 105
+Mv matched 14 cards
+Karaoke matched 24 cards
+Metadata responses: 9 / 9
+Parsed 65 programs, 65 in the distributed snapshot, 0 mismatches
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 14.70s
+
+Rechecked in order · 0.3.2, 0.3.3 and base.apk from Android 8 narrow device
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+Verification succesful
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+Verification succesful
+Verified using v2 scheme (APK Signature Scheme v2): true
+Signer #1 certificate SHA-256 digest: 89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239
+Verification succesful
+
+Automation correction · terminal probe for long title expected VTuber Now on 320 dp.
+Narrow header uses Now. Check selected tab, the Now-specific action and current work instead.
+PASS phone33 resume
+PASS phone33 clip
+
+SDK instrumentation · separate debug build
+device-cold
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 212.203
+OK (1 test)
+INSTRUMENTATION_CODE: -1
+device-all
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=recreateWhileSwitchingMetrics
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=navigateAcrossNativeScreens
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=cachedRankTrendsAndCategories
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=contentHomeAndOfficialHandoff
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=followFilterAndCompareTwoArtists
+INSTRUMENTATION_STATUS: class=dev.roy.vtuber.AppEntryTest
+INSTRUMENTATION_STATUS_CODE: 0
+Time: 973.24
+OK (5 tests)
+INSTRUMENTATION_CODE: -1
+
+phone33 · device and installed artifact
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 480x960
+Physical density: 240
+Thu Dec 31 17:02:56 UTC 2026
+Earlier preview
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=4 minSdk=26 targetSdk=35
+    versionName=0.3.0-preview
+    firstInstallTime=2026-12-26 04:46:18
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  from-0.3.0.apk
+Prior package
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3
+    firstInstallTime=2026-12-26 04:46:18
+    lastUpdateTime=2026-12-30 00:55:56
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS phone33 x86_64
+Installed version
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    firstInstallTime=2026-12-26 04:46:18
+    lastUpdateTime=2026-12-31 17:03:19
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+2704
+  mCurrentFocus=Window{a525572 u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-31 17:03:21.917  1491  2147 I am_proc_start: [0,2704,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+Instrumented build before preview
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3
+    firstInstallTime=2026-12-26 04:46:18
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+home · * 240,450 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 240,450 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 240,450 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 318,727 完整日程
+clips · * 240,384 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+clips · * 240,384 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+music · * 240,428 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 240,428 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+karaoke · * 240,384 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+song · - 240,468 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+song · * 340,758 选作当前曲目
+mini · * 240,384 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+mini · * 240,720 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 286,83 打开Now排行 排行
+now-mini · * 240,720 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 240,384 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+options · * 240,777 在 YouTube Music 打开
+options · - 240,474 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+clear · * 286,83 打开Now排行 排行
+clear · * 240,384 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+
+clean33 · clean installation
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+26
+KernelPageSize:        4 kB
+Physical size: 480x852
+Physical density: 240
+Thu Dec 31 17:16:31 UTC 2026
+PASS dev.roy.vtuber absent from the fresh system
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS launch from fresh install x86_64
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    firstInstallTime=2026-12-31 17:17:15
+    lastUpdateTime=2026-12-31 17:17:15
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+2974
+  mCurrentFocus=Window{b223f0b u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-31 17:17:22.220  1527  2937 I am_proc_start: [0,2974,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+
+Prior guide · same user, previous version
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+26
+x86_64,x86
+Physical size: 480x852
+Physical density: 240
+Thu Dec 31 17:16:22 UTC 2026
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=6 minSdk=26 targetSdk=35
+    versionName=0.3.2-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 23:28:05
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS preupgrade narrow content x86_64
+home · * 240,525 采集时在播 12/29 14:01
+saved · * 240,300 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+following · * 240,336 直播预告 12/30 04:30 #13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】 百灯キョーコ
+
+tab33 · device and installed artifact
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 480x852
+Physical density: 240
+Thu Dec 31 17:17:46 UTC 2026
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  from-0.3.2.apk
+Prior package
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=6 minSdk=26 targetSdk=35
+    versionName=0.3.2-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-29 23:28:05
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS tab33 x86_64
+Installed version
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    firstInstallTime=2026-12-29 22:45:52
+    lastUpdateTime=2026-12-31 17:18:08
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+2811
+  mCurrentFocus=Window{a8bde7a u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-31 17:16:33.140  1491  1750 I am_proc_start: [0,2576,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+12-31 17:18:10.928  1491  1858 I am_proc_start: [0,2811,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+home · * 240,441 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+saved · * 240,300 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+following · * 240,384 直播预告 12/30 04:30 #13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】 百灯キョーコ
+clip-info · - 240,507 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+clip-info · - 230,725 翻译剪辑 · 宵夜烤肉鋪 Hololive中文
+clip-guests · * 129,342 从稍后看移除
+clip-guests · * 312,342 查看原直播
+clip-guests · * 90,414 烤肉出处
+clip-guests · - 240,91 宙科そぴあ、熱千めら、百灯キョーコ、鈴鳴つづり
+clip-guests · * 204,610 熱千めら Achichi Mela
+clip-guests · * 204,712 百 百灯キョーコ Hyakuto Kyoko
+clip-guests · * 204,814 鈴鳴つづり Suzuna Tsuzuri
+home · * 240,441 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 240,441 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 240,441 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+music · * 240,428 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 240,428 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+cover · +- 275,174 翻唱
+karaoke · * 240,384 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 240,384 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+saved · - 240,360 还没有收藏
+saved · * 240,504 去 Now 找节目
+return-now · * 240,441 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+
+UI Automator bounds · [left,top][right,bottom] in Android display pixels
+prior32 · unscrolled program list [0,132][480,660]
+Title and artist absent from visible text nodes
+clean33 · unscrolled program list [0,132][480,660]
+Title [47,513][433,621] 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】
+Artist [47,629][158,656] ときのそら
+tab33 · unscrolled program list [0,132][480,660]
+Title [47,513][433,621] 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】
+Artist [47,629][158,656] ときのそら
+phone33 · unscrolled program list [0,132][480,768]
+Title [47,513][433,621] 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】
+Artist [47,629][158,656] ときのそら
+Matched title before and after upgrade: 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+Matched title before and after upgrade: #13 レベル上げ禁止！死んだら最初から！の縛りでダークソウル！！※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】
+clip-info · - 240,507 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】
+clip-info · - 230,725 翻译剪辑 · 宵夜烤肉鋪 Hololive中文
+clip-guests · * 129,389 从稍后看移除
+clip-guests · * 312,389 查看原直播
+clip-guests · * 90,461 烤肉出处
+clip-guests · * 414,556 取消关注宙科そぴあ
+clip-guests · * 414,752 取消关注百灯キョーコ
+clip-credit · * 414,401 取消关注宙科そぴあ
+clip-credit · * 414,605 取消关注百灯キョーコ
+clip-credit · * 414,707 关注鈴鳴つづり
+clip-credit · * 414,503 关注熱千めら
+
+Unedited emulator screenshots · SHA-256
+71bb2966020683642257dd6c9a2e8434cf7fa4a6cecd7951ad07e2e606ee76bc  clean33-cover.png
+0247e2837dce5c207f5eaecafd0e5acffe5901642690087fbbc6f019865589c1  clean33-following.png
+27ae4d02fe59c2abb3bc7bfbf08075649bf397ffc02165c1eda4eb55964a5c4a  clean33-home.png
+da17bf444e95daa12ed83adf06352cc9323ea97d6375b82758f1a67ae8ae8dff  clean33-karaoke.png
+605cce4448eff1edfece4b3fca646075bf5e57f04124c53a4ae2c04e989b0b11  clean33-music.png
+310e20765802f435df1c01137d341b2e9c403faa560f1dec5ee951d7677ce0f7  clean33-return-now.png
+e86470b94cba3b70c2a46ac957398b90b52d90219c9fc662143e961ac4ed51a8  clean33-saved.png
+36a30502fdbc5ef286f993df72ace5101befb8e3ba8514ead57d55dba9701f20  phone33-clear.png
+4a072d1606ab82f827171ee3250a4476e2b3ca6da39a9b6717d387771d2746ab  phone33-clip-guests.png
+b883919cc134c6cc79bdc56c8b39f951f95dec62a81fd65361d66f6d58cddef7  phone33-clip-info.png
+839335ba36936a5e4644d6a1251cb734514061d111553be64332041fc84b95e4  phone33-clips.png
+f3afd77c02b5a65a00a991b9144b3f24ba079c5cad2308e26da89395b855fb04  phone33-home.png
+609385be6d4ec895f530cd40600d33fabb069cd222351bd89c8efa27decb87b4  phone33-karaoke.png
+17b948674fcf65c57cf54a89ac10c4faaac3a5fb5e3ea81a56824cc7cfbb971b  phone33-mini.png
+91df6c4eea84b8de47382e44cca9fc33f8ffbbe3850d92a26cbc4b9f013a5ed2  phone33-music.png
+cc3e875127de269addafd5965f2d3d023c17df60ecbf8e4c9c89e7f0d393ea13  phone33-now-mini.png
+a7cb902181f25a876a8d8fbdc4596a80c5496f0058d7e9a9ac34d6a527b4417a  phone33-options.png
+b0c07478cb9c19cc8802d44aadeff5a4a9f1008c327f1c27e089e0c527dc205f  phone33-song.png
+a25ec0ef85a6be046f94e37705bfe512866f96571d85b2523ec59015ff6df7e8  prior32-following.png
+65d297a4d6f086b44939b8d092267676699e8cb1317afe0f9a1c1a8ad8e09bc6  prior32-home.png
+b4a3f1ec416d6294946582e8f45e03044d80e9fa6521894b4cbba4a82f97aaa2  prior32-saved.png
+4adb5d5e3a4afa1dc8fde44736f6963a6e041caa6bd1719507d0b86916b1ddf7  tab33-clip-credit.png
+de1c3b5a641c25da47427503eee85a50bc31bbfc84a8605127dae9e3571cbc57  tab33-clip-guests.png
+0eec47f5c118102d7d648519158b128882e835f2a5c7d5e631b8994c12b41abd  tab33-clip-info.png
+0755c12e671d943af140b62edf419b09c37c59fbb975db7246770a9bc5182cc5  tab33-following.png
+0df01dd13aac35c4fadccbff7dd4b35b928a58ab4bf03cfb896a3968faf8f1a6  tab33-home.png
+e576278244e8a0357de7b898f6e0b7a7370abd602d9bfb8e624ff22f1c69bd83  tab33-saved.png

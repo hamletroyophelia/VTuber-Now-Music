@@ -2,7 +2,31 @@
 
 [中文总览](../README.md) · [English and installation](../README.en.md#android) · [实际测试](TESTING.md) · [界面研究与组件](REFERENCES.md) · [隐私 / Privacy](PRIVACY.md)
 
-打开 **Now** 找直播、预告、中文烤肉和往期节目。**Music** 里有 MV、原创、翻唱、歌回和官方发行。用 **关注** 追新节目、收藏稍后看，用 **艺人** 找人、看作品或回到最近选曲。频道和音乐排行榜分别在 Now 和 Music 右上角。窗口宽度达到 700 dp 时，底栏切换为侧栏。
+打开 **Now** 找直播、预告、中文烤肉和往期节目。**Music** 里有 MV、原创、翻唱、歌回和官方发行。用 **关注** 追新节目、收藏稍后看，用 **艺人** 找人、看作品或回到最近选曲。频道和音乐排行榜分别在 Now 和 Music 右上角。窗口宽度达到 700 dp，或宽度至少 520 dp 且高度不足 480 dp 时，底栏切换为可滚动的侧栏。
+
+<a id="preview-033"></a>
+## 0.3.3-preview · 从切片追到直播
+
+在 Now 点「烤肉」，打开索菲婭和朋友们的切片。可以直接跳到译制视频、看字幕组的文章，或沿「查看原直播」找到出处。向下滑到百灯キョーコ，点爱心。回到「关注」，同一位成员的两条烤肉和一场预告会出现在一起。搜索「百灯响子」「百燈響子」或「Hyakuto Kyoko」都能找到她的节目。
+
+到 Music 看 MV、原创、翻唱、整场歌回和官方发行。点作品可以找合作艺人。「选作当前曲目」会把作品放到迷你栏。切回 Now 再点它，可在 YouTube 或 YouTube Music 打开。应用只保留选曲和官方入口，实际播放由平台负责。
+
+[安装试用包](#安装与操作) · [新版运行画面](verification/0.3.3/README.md) · [核对测试和签名](TESTING.md#preview-033) · [频道依据](core/data/README.md#从烤肉找到参与者)
+
+- 竖屏先看节目卡，更新状态和重试放在它下方。矮横屏把标题和艺人放到封面旁。向下浏览时，快照时间离开列表可见区域后会出现在顶部。
+- 「查看全部」分别打开中文烤肉、预告、往期或对应的音乐分类。切换类别不需要先打开排行。
+- [0.3.2 全新安装与合作成员](verification/0.3.2/README.md)和[0.3.1 横屏升级](verification/0.3.1/README.md)留有前两版的运行记录。
+- 打开「稍后看」或尚未关注成员的「关注动态」时，直接读取本机内容。关注成员后会继续按有效期检查节目源。
+- 本版沿用应用 ID `dev.roy.vtuber`，版本代码为 `7`。预览 APK 单独交付，可按[源代码构建步骤](#构建)在本地编译。下方 0.1.1 是历史公开版本。
+
+### English
+
+Start in Now → 烤肉 to find a translated clip. Open its translator's article, visit the original stream when the source is known, or follow a guest to see their other appearances. Search for “Hyakuto Kyoko” to find the two clips and upcoming show in this snapshot. Music groups MVs, originals, covers, karaoke streams and official releases. A compact bar keeps your pick when you switch tabs. Playback opens on the official platform.
+
+The phone guide puts the program before the update status. In landscape the title and credits sit beside the cover. Watch Later and an empty Following list work locally. [View the new screenshots](verification/0.3.3/README.md), [install the preview](#安装与操作) or [build it](#构建). This Chinese-language branch uses Rust and native Jetpack Compose for Android 8+. The preview APK is signed with the existing Android Debug certificate.
+
+<details>
+<summary>0.3.0 的节目入口、画面与操作</summary>
 
 <a id="preview-030"></a>
 ## 0.3.0-preview · 节目与音乐
@@ -33,6 +57,8 @@
 
 On `android/content-home`, Now opens on a live guide with upcoming broadcasts, translated clips and past shows. Music groups MVs, original songs, covers, karaoke streams and official releases. Follow creators or bookmark individual programs. The compact bar keeps your selection across tabs and hands off playback to an official app or website. Find previous picks under 艺人 → 最近选择. Charts and trends remain available from the 排行 action. The interface is in Simplified Chinese. This Android 8+ evaluation build uses the existing Android Debug certificate. The device gallery includes a [fresh installation with no imported cache](verification/0.3.0/README.md#wide) on an 800 × 600 dp display and a dark mode walkthrough on Android 15. See [build steps](#构建), [privacy](PRIVACY.md#english) and [device evidence](verification/0.3.0/README.md).
 
+</details>
+
 <a id="preview-020"></a>
 <details>
 <summary>0.2.0-preview 保留的排行、回放和艺人对比功能</summary>
@@ -53,11 +79,11 @@ Music 的每月听众和关注者数据已[迁到 GitHub Pages](https://kunesj.g
 
 ## 安装与操作
 
-**本分支**支持 Android 8.0 及以上的 `arm64-v8a` 和 `x86_64` 设备。试用包沿用 Android Debug 证书。先核对 [APK 的 SHA-256 和证书](TESTING.md#preview-030)，再用系统安装器打开文件。签名不一致时请保留原应用和数据。也可通过 ADB 安装到自己的测试设备。
+**本分支**支持 Android 8.0 及以上的 `arm64-v8a` 和 `x86_64` 设备。试用包沿用 Android Debug 证书。先核对 [APK 的 SHA-256 和证书](TESTING.md#preview-033)，再用系统安装器打开文件。签名不一致时请保留原应用和数据。也可通过 ADB 安装到自己的测试设备。
 
 ```bash
-sha256sum -c VTuber-Now-Music-0.3.0-preview.apk.sha256
-adb install -r VTuber-Now-Music-0.3.0-preview.apk
+sha256sum -c VTuber-Now-Music-0.3.3-preview.apk.sha256
+adb install -r VTuber-Now-Music-0.3.3-preview.apk
 ```
 
 <details>

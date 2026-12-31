@@ -1,4 +1,94 @@
-# Android · 0.3.2-preview
+# Android · 0.3.3-preview
+
+<a id="preview-033"></a>
+## 先读节目标题与署名
+
+[本次提交](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/8f8521405f89d042396392baad667f77fe86de9c) · [模拟器实拍](verification/0.3.3/README.md) · [运行记录与每张图的校验值](verification/0.3.3/CheckOutput.txt) · [安装与构建](README.md#preview-033) · [上一次全新安装](verification/0.3.2/README.md#刚安装时的横屏)
+
+打开 Now 或 Music 后，手机竖屏先展示直播或作品。首次加载、没有节目和刷新失败是三种不同情况。已有节目时保留原来的卡片，更新时间和重试紧挨着显示。直播标记以节目单采集时刻为准。
+
+### 小屏和横屏
+
+在 [0.3.2 的横屏原图](verification/0.3.2/fresh32-home.png)里，同一快照时间出现两次。在窄屏上，如果来源暂不可用或底部有已选作品，标题和署名可能被挤到下一屏。为此补充了 [Compose 布局测试](app/src/test/java/dev/roy/vtuber/ComposeTest.kt)。这些测试用的是明确构造的长标题和多人署名，截图集用的都是公开节目。
+
+| 操作 | 发现和复测 |
+|---|---|
+| 打开小屏手机的直播或合作 MV | 对照 320 × 568 dp、360 × 640 dp、较大字号和保留迷你栏的场景。修正前有 3 组长标题只露出一部分或完全在屏外。调整后，先测量标题和署名的可见高度，再进行任何滑动 |
+| 旋转并浏览短横屏 | 修正前有 2 组出现重复的时间节点。更新行移出视野后，顶部才显示时间。测试还会滑到往期节目再返回 |
+| 网络失败后重试 | 使用可滚动列表定位「重试」。小屏有选曲时此行可能尚未创建。等它进入屏幕再点按并确认发送刷新操作 |
+| 打开每栏的「查看全部」 | 分别检查烤肉、预告、往期、歌回、原创、翻唱、发行的分类参数。切换时不会打开排行 |
+
+首轮 10 项有 6 项未通过，包含一处测试选择器同时选中两行同名艺人。修正为检查标题下的署名后，修正前 5/10，第一轮布局修正后 9/10，改为滚动到按钮后 10/10。最终构建还覆盖七个栏目入口与滚动后的时间显示。
+
+### 在 320 dp 宽的手机上安装
+
+所有设备都是无账号的 Android SDK 模拟器。直接覆盖前、覆盖后分别通过 `pm path` 获取已安装的 APK，从设备回读文件，用 `cmp` 与对应的试用 APK 比较。更新时没有清数据，前后核对同一个包的系统用户 ID 和首次安装时间。所有截图保留原始像素。图集中的日期按设备时区显示。
+
+| 设备 | 安装流程 | 实测结果 |
+|---|---|---|
+| Android 8.0，x86_64，480 × 852，240 dpi | 全新安装 0.3.3 | 安装前检查包列表，确认应用尚未安装，首次安装和启动成功。直播标题与署名都可见。浏览合作 MV、翻唱和歌回分类。从空的「稍后看」返回 Now |
+| 同尺寸，另一个 AVD | 0.3.2 → 0.3.3，版本代码 6 → 7 | 先回读 0.3.2 并检查原有的关注和稍后看。覆盖前后首条预告和已收藏切片的标题逐字一致。进入烤肉详情后，「从稍后看移除」、原片入口与两位已关注的嘉宾仍在 |
+| Android 8.0，x86_64，480 × 960，240 dpi | 0.3.0 → 0.3.3 调试包 → 0.3.3 试用包 | 单项冷启动通过，设备套件 5/5 通过。随后覆盖安装试用包并实拍。选中桃鈴ねね的歌回，切回 Now 的烤肉，重新展开两个官方入口，再收起和清除选曲 |
+
+- **看图对照**　[升级前](verification/0.3.3/prior32-home.png) · [同机升级后](verification/0.3.3/tab33-home.png) · [全新安装](verification/0.3.3/clean33-home.png) · [升级后仍关注的两位嘉宾](verification/0.3.3/tab33-clip-credit.png)
+- **记录边界**　设备测试在调试包执行。单项测试已包含在 5 项套件内，测试中的外部链接用 Android Intent 拦截检查。试用 APK 用系统主入口直接启动，在应用内核对真实可访问性节点和截图。没有启动受保护媒体或模拟播放进度。第一次跨频道截图检查误把宽屏的「VTuber Now」当成固定文案，已用窄屏选中的「Now」、专属控件和歌曲名复核。
+- **联网边界**　模拟器连接部分内容源时遇到 TLS 错误，未修改信任设置。图集使用 12 月 29 日随包的公开节目、已有本地缓存和备用封面。实时刷新及远程封面仍需在网络可用的 Android 设备上复核。
+
+### 元数据和历史核对
+
+- 主机在 2026-12-30 00:23 UTC 运行公开元数据测试。读取 97 条日程，按视频 ID 匹配到 39 个标题。20 条中文烤肉中有 10 条能核实单一原片。另有 12 支新作 MV、24 场歌回与 5 条官方发行。
+- 随包节目单采集于 2026-12-29 14:10 UTC。将当时保存的原始响应交给 Rust 重新解析，65 条日程、烤肉和发行逐项一致。另匹配 14 支 MV 和 24 场歌回。实际请求与历史回放分开运行。详见[数据说明](core/data/README.md)。
+- 这批用来复核历史的公开缓存覆盖 76 个频道。当前目录有 77 个频道。缺少历史的成员仍可在节目中显示和关注，不凭空生成订阅、播放或听众数。
+- 东京、洛杉矶和基里蒂马蒂三个时区下，分别通过 25 项数据、16 项节目与作品（含新增的标题缺失用例）、23 项会话测试和 104 项 TypeScript 对照。原 Scripting 测试 112 项通过。不同来源的日期边界、并列、缺失观测和过期缓存仍分别校验。
+
+### 有多少节目能读到标题
+
+首屏需要真实的节目名。官方日程能提供频道、视频 ID、时间和开播标记，标题另从公开列表按**同一视频 ID** 匹配。2026-12-31 17:13 UTC 的主机请求中，102 条日程仅匹配 7 个标题。因此在[独立的 Rust 测试](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/525b678c97ab77639a80df497e79f0ae4aaa9d08)中加了逐类核对和来源计数。这次只改了测试文件。
+
+| 输入 | 读取到响应的来源 | 有标题的直播 | 有标题的预告 | 有标题的往期 |
+|---|---:|---:|---:|---:|
+| 12 月 31 日 17:17 UTC，主机联网 | 9/9 | 7/8 | 33/33 | 1/60 |
+| 12 月 31 日 17:26 UTC，回归检查 | 9/9 | 6/7 | 33/33 | 3/62 |
+| 12 月 29 日 14:10 UTC，原始响应回放 | 9/9 | 7/7 | 16/16 | 17/105 |
+
+每次联网的节目范围和可用标题会随时间变化。上表按匹配结果统计，未加入已有缓存。当天榜无法覆盖全部往期节目。应用保留能按视频 ID 找回的旧标题，不用同一艺人的其他节目名填空。没有标题也没有缓存的往期节目不加入往期列表。第二次联网另读到 20 条中文烤肉，其中 11 条有单一可核实原片，以及 10 支 MV、24 场歌回、5 条发行。主机上的请求未替换 APK 内的历史选录，也不代表 Android 设备端能联网。
+
+另用明确构造的三个同艺人节目，模拟直播标题页可用、预告标题页断网。先核对直播、预告与往期各自缺失的标题，再核对缓存只补全同一视频，先前的往期条目仍在。三个时区分别执行一次，结果均通过。这个用例和公开元数据检查分开记录，没有用于截图。
+
+### 构建与安装包
+
+| 检查 | 本次结果 |
+|---|---|
+| Android | 49 项 Compose、3 项 JVM/JNI 测试通过，Android Lint 输出 `No issues found`。构建时工具提示 SDK XML 版本较新，三份 APK 都成功生成 |
+| Rust | `cargo fmt`、Clippy 全目标检查通过。使用 NDK r28c 分架构编译并去除符号，两个 ABI 的 `libvtuber.so` 与 debug 和 preview 两份 APK 内的库逐字节一致 |
+| 安装包 | `dev.roy.vtuber`，版本代码 7，最低 API 26，目标 API 35。文件大小 14,114,362 字节。SHA-256 为 `35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390` |
+| 签名 | `apksigner` 验证 v2 通过。沿用 Android Debug 证书，SHA-256 为 `89c34c1cea13717675ee2352ad02373f3d8876b7c1c92eaf1109925c93be2239`。试用包启用 R8，关闭应用调试。未创建新签名身份 |
+| 兼容性 | `zipalign -c -P 16 4` 通过。`arm64-v8a` 和 `x86_64` 中共四个原生库，14 个 ELF LOAD 段的对齐值均为 16384。仍需在原生 16 KB 页的 ARM 设备验证 |
+| 包内容 | ZIP CRC、第三方声明和库文件检查通过。未发现音视频文件或签名密钥。播放器操作交给官方平台 |
+
+### 复现 0.3.3
+
+先按[构建说明](README.md#构建)准备环境，按[设备测试说明](#在专用模拟器上运行)获取公开缓存并设置 `NODE_PATH`。从仓库根目录开始。下面用到的 `VTUBER_PUBLIC_CACHE` 是包含 `v1/org-0` 的缓存根目录。省略该变量时只运行固定输入的对照。可选的 `GUIDE_SOURCES` 目录需要自行保存对应日期的原始响应，仓库没有附上外站完整页面。
+
+```bash
+node --test --test-concurrency=1 tests/*.cjs
+export VTUBER_PUBLIC_CACHE=/path/to/public-cache
+for zone in Asia/Tokyo America/Los_Angeles Pacific/Kiritimati
+do
+  (cd android/core && TZ="$zone" cargo test --locked --all-targets)
+  TZ="$zone" node --test android/tools/parity.cjs
+done
+cd android
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug :app:assemblePreview
+bash tools/verify-apk.sh app/build/outputs/apk/preview/app-preview.apk
+cd core
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --test program_sources fetch_nine_sources -- --ignored --nocapture
+GUIDE_SOURCES=/path/to/recorded-inputs cargo test --locked --test program_sources replay_nine_sources -- --ignored --nocapture
+```
+
+## Android · 0.3.2-preview（历史）
 
 <a id="preview-032"></a>
 ## 从烤肉追到艺人的节目

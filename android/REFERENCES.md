@@ -85,3 +85,11 @@
 在同一台模拟器对比 [0.3.0](verification/0.3.0/README.md#wide)、[0.3.1](verification/0.3.1/README.md) 和 [0.3.2](verification/0.3.2/README.md) 时，检查首张卡片在滚动前是否能看清时间、标题和艺人。横屏时让封面与说明并排。迷你栏占用的高度会影响节目列表的实际空间，窄矮窗口会将更新状态移到首张卡片之后。沿用 Material 3 的导航、底部弹层和系统主题。
 
 复查切片详情时，还要核对每位嘉宾能否从署名进入相关节目。参与者身份来自明确的频道资料和节目字段，无法确认或没上榜时仍保留署名。模拟器离线时的实际封面和错误提示均保留在截图中。
+
+## 0.3.3 的首屏检查
+
+[原版 Now 和 Music](docs/ScriptingRegistry.md)用节目与新作带用户进入详情。在手机上，完整标题和署名决定这一场值不值得点开。我们用 [0.3.2 的首屏](verification/0.3.3/prior32-home.png)和[同机升级后的首屏](verification/0.3.3/tab33-home.png)核对这两项。320 × 568 dp 下，刷新失败时原来的提示把第一场节目的标题和艺人挤到了屏外。
+
+[Discovery.kt](app/src/main/java/dev/roy/vtuber/Discovery.kt) 在有节目时先呈现首卡，再显示更新提示。矮横屏把封面和署名并排。[MainActivity.kt](app/src/main/java/dev/roy/vtuber/MainActivity.kt) 在快照时间已经滚出可见区域后才把时间放到标题栏。窄屏上会将「VTuber Now」缩成「Now」，仍可通过有明确名称的按钮进入排行。
+
+从[歌回](verification/0.3.3/phone33-song.png)选定作品，回到[正在读的烤肉列表](verification/0.3.3/phone33-now-mini.png)，再点迷你栏展开[官方入口](verification/0.3.3/phone33-options.png)。清除选曲会保留浏览位置和稍后看。核对范围见[设备记录](TESTING.md#preview-033)。
