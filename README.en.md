@@ -1,6 +1,6 @@
 # VTuber Now & Music
 
-[中文](README.md) · [iPhone & iPad](ios/README.en.md) · [Android 0.3](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md) · [Install Scripting editions](#install) · [Earlier APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [Credits](#credits)
+[中文](README.md) · [iPhone & iPad](ios/README.en.md) · [Android 0.3](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md) · [Install Scripting editions](#install) · [Script versions and differences (中文)](ios/Documentation/ScriptingRegistry.md) · [Earlier APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [Credits](#credits)
 
 Find live streams, upcoming shows, Chinese fan translations and past broadcasts in **Now**. Open **Music** for MVs, originals, covers, karaoke streams and official releases. Follow an artist or bookmark a show for later. Rankings and trends are available from the chart button.
 
