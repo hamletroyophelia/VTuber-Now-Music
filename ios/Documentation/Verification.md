@@ -33,9 +33,15 @@ python3 ios/Tools/prepare_guide.py /path/to/2026-12-29-responses "$work/GuideChe
 
 本次实测从空节目缓存开始，9 个来源均按预期调用，5 个分区更新成功。65 条节目、烤肉和发行逐条核对，差异为 0。另识别 14 支 MV 和 24 场歌回，并通过缓存编解码回读。回放帮助找到了日文全角空格、连续空格和 RSS 数字字符引用造成的标题差异。代码保留了相应回归用例。原始页面随时间变化，未将第三方响应文件加入仓库。
 
+### 标题源中断时的节目单
+
+[Checks.swift](../Tests/Checks.swift) 里的 `scheduleContinuity` 用合成日程增加了十项检查。它模拟直播日程仍能更新、三个标题页面同时不可用，再恢复其中一个页面的过程。重复视频 ID 仅保留一项，已有标题只用于同一条视频。相同频道的新预告暂时显示频道名和「直播日程」。没有标题的往期节目不添加空卡片。直播结束后，节目转入往期，旧直播标记消失。新取到的标题会替换旧标题，正式日程移除这场节目后仍能保留已核实的往期节目。编码和读取缓存后再检查这批内容及切片的原时间戳。这组输入没有加入预览和原生应用。
+
 ### 对照 Android 的首屏内容
 
-与同一仓库 [Android 的节目版本](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/7afa76da832da5cdb6d491d92bd95eec73f4f067/android/core/data)逐字节核对，44 行别名、首行采集时间加 65 行节目元数据、503 行艺人作品均一致。作品按视频 ID 合并后共 451 个，其中 38 个有多位艺人，标题、日期、分类一致。与 65 个节目的标识符没有重叠。Android 使用设备时区，iOS 标注北京时间。
+检查「烤肉 → 节目详情」时，译制视频 `yCXDwSNGUjU` 有四位署名参与者，原先只显示三位可关注的艺人。根据[官方艺人页](https://hololive.hololivepro.com/en/talents/hyakuto-kyoko/)、[官方日程](https://schedule.hololive.tv/lives/hololive)和 [VSTATS 频道资料](https://www.vstats.jp/channels/1:UCSjQDxud2HkAO2DVD3lwxmw/overall)中的同一场节目 `vzaTGNEhTAU`，核实了百灯キョーコ的频道。她有两条烤肉、一条直播预告，当前快照没有个人趋势观测。节目归属和关注均不要求有历史数据。缓存恢复只用明确的署名补齐身份，已有原片链接、采集时间和用户收藏保持不变。
+
+与同一仓库 [Android 的节目版本](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/d909a96e3fde1ace816dbca3cf9a19d0090f8a61/android/core/data)核对了 77 个频道身份。再逐字节核对，46 行别名、首行采集时间加 65 行节目元数据、503 行艺人作品均一致。作品按视频 ID 合并后共 451 个，其中 38 个有多位艺人，标题、日期、分类一致。与 65 个节目的标识符没有重叠。Android 使用设备时区，iOS 标注北京时间。
 
 在包含上述提交的完整克隆中，切到 iOS 分支后可直接运行[内容核对工具](../Tools/check_content.py)。命令只读 Git 对象并写入新建的临时目录。也可直接将另一个工作区的 `android/core/data` 目录传给脚本。
 
@@ -43,7 +49,8 @@ python3 ios/Tools/prepare_guide.py /path/to/2026-12-29-responses "$work/GuideChe
 (
   set -eu
   data=$(mktemp -d)
-  revision=7afa76da832da5cdb6d491d92bd95eec73f4f067
+  revision=d909a96e3fde1ace816dbca3cf9a19d0090f8a61
+  git show "$revision:android/core/data/hololive.tsv" > "$data/hololive.tsv"
   for name in aliases programs works
   do
     git show "$revision:android/core/data/home-$name.psv" > "$data/home-$name.psv"
@@ -97,10 +104,11 @@ node --test --test-concurrency=1 tests/*.cjs
 
 12 月 24 至 27 日，DigitalCreators 依次记录了 1,875,872,680、1,450,327,216、1,450,946,668 和 1,879,650,441 次频道播放。此处出现明显回落。应用不推断原因，不平滑，不补零。图表上方的数字随游标展示所选日的真实观测。
 
-[快照生成器](../Tools/embed.py)从经过核对的公开统计缓存中提取频道记录、公开指标与作品选录。使用同一份公开缓存重新生成，已逐字节核对 `Snapshot.swift`。命令需要本地缓存路径，历史时点的原始响应不会随应用分发。新采集的数值可能改变。
+[快照生成器](../Tools/embed.py)从经过核对的公开统计缓存中提取频道记录、公开指标与作品选录。使用同一份公开缓存重新生成，已逐字节核对 `Snapshot.swift`。命令需要本地缓存路径和同一版本的 Android 频道目录。原 iOS 分支保留旧版 Android 代码，若缺少节目中的频道，工具会中止并提示传入匹配的目录。历史时点的原始响应不会随应用分发。新采集的数值可能改变。
 
 ```sh
 python3 ios/Tools/embed.py /path/to/cache/v1/org-0 \
+  --roster /path/to/android-branch/android/core/data/hololive.tsv \
   --through 2026-12-29 --output /tmp/Snapshot.swift
 cmp /tmp/Snapshot.swift ios/VTuber/Core/Snapshot.swift
 ```
@@ -130,7 +138,7 @@ python3 ios/Tools/prepare_public.py /path/to/2026-12-29-extracts "$work/PublicCh
 
 ## 运行证据
 
-[对应应用提交](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/8cecfd6b802363b47537a395b0d5fbc609e4875a) · [运行输出及截图校验值](CheckOutput.txt) · [SwiftUI 输入清单](SwiftUI.sha256)
+[对应应用提交](https://github.com/hamletroyophelia/VTuber-Now-Music/commit/cb80c9955d290d9d4a837d63bc49188424699560) · [运行输出及截图校验值](CheckOutput.txt) · [SwiftUI 输入清单](SwiftUI.sha256)
 
 ### 找节目、选作品与返回
 
@@ -156,7 +164,27 @@ python3 ios/Tools/prepare_public.py /path/to/2026-12-29-extracts "$work/PublicCh
 
 在预览器里，另一次测试在首张直播卡出现时立即点击，未等待后续分区。收藏后切换到「关注 → 稍后看」核对节目，再回到 Now 等待烤肉、预告和往期列表。
 
+### 查看完整栏目
+
+Cloud 预览在头条下面先显示每栏的一条节目。点「查看全部」，可以依次进入中文烤肉、直播预告、往期节目、歌回现场、原创曲、翻唱精选和音乐发行。`shelves` 通过触屏操作逐个打开栏目并检查多条内容，对烤肉和歌回再检查前后翻页和返回。原生工程保留完整的延迟加载列表，首页可显示两条烤肉，精选可显示两场歌回。
+
+### 从中文切片里的嘉宾追到下一场直播
+
+| 四位参与者 | 成员的相关节目 | 关注后 | 简体中文搜索 |
+|:--:|:--:|:--:|:--:|
+| [<img src="Images/clip-guests.png" width="180" alt="烤肉节目中四人的关注按钮">](Images/clip-guests.png) | [<img src="Images/guest-shows.png" width="180" alt="百灯キョーコ的节目页">](Images/guest-shows.png) | [<img src="Images/guest-followed.png" width="180" alt="同一人的两条烤肉和直播预告">](Images/guest-followed.png) | [<img src="Images/guest-search.png" width="180" alt="搜索百灯响子">](Images/guest-search.png) |
+
+点按第三位嘉宾的爱心，打开她的主页，再去「关注」。两个页面都能找到两条烤肉和一条直播预告。在搜索里输入「百灯响子」能找到同三项内容。「百燈響子」、日文原名和英文名也纳入 Swift 检查。
+
 ### 浏览和旋转
+
+横屏时让封面、标题、成员署名并排。低矮的横屏把时间移入标题行，迷你栏和底部导航也可以并排。「wide」流程在切换窗口尺寸前后读取实际控件边界，确认打开详情前不需要先滚动页面才能看清首张卡片的节目名和署名。
+
+| 横屏直播与烤肉 | 选曲后回到 Now |
+|:--:|:--:|
+| [<img src="Images/lead-812.png" width="356" alt="横屏歌回标题和直播时间">](Images/lead-812.png) | [<img src="Images/wide-mini.png" width="356" alt="歌回迷你栏与底部导航并排">](Images/wide-mini.png) |
+
+[平板首页](Images/lead-800.png) · [音乐精选](Images/wide-music.png) · [合作曲页面](Images/wide-collaboration.png) · [歌回](Images/wide-karaoke.png) · [直播详情](Images/wide-program.png)
 
 从「烤肉」进入预览器的 [Foldable 竖屏](Images/content-foldable.png)，选择 View → Rotate 变成[横屏](Images/content-rotated.png)。再点开第一条烤肉，核对出处 727135。关闭详情后切至 [Tablet](Images/content-tablet.png)，再切到 Phone 和[窄屏全窗口](Images/content-narrow.png)。每次都能看到索菲婭的标题和宵夜烤肉鋪署名。下方是同一浏览过程中的 340 × 680 预览区域。
 
@@ -183,27 +211,63 @@ python3 ios/Tools/prepare_public.py /path/to/2026-12-29-extracts "$work/PublicCh
 | 核验对象 | 本次结果 |
 |---|---|
 | 节目源回放 [Chromium](Images/program-checks.png) 和 [WebKit](Images/webkit-program-checks.png) | 9 个来源、5 个分区、65 条内容一致，另有 14 支 MV 和 24 场歌回 |
-| [Chromium 核心检查](Images/core-checks.png) 和 [WebKit 核心检查](Images/webkit-checks.png) | 两个引擎分别通过 201 项检查，另有 28 组脚本边界对照、14 组公开日期对照和 20 个游标落点 |
+| [Chromium 核心检查](Images/core-checks.png) 和 [WebKit 核心检查](Images/webkit-checks.png) | 两个引擎分别通过 220 项检查，另有 28 组脚本边界对照、14 组公开日期对照和 20 个游标落点 |
 | 公开指标回放 [Chromium](Images/public-checks.png) 和 [WebKit](Images/webkit-public-checks.png) | 两页作品去重后 156 条，46 条原创。5 种独立指标通过缓存读回，30 秒后再次刷新没有重复请求。保留 11,164 个历史观测 |
 | 工程结构 | 31 个应用 Swift 文件、2 项资源和 1 个 UI 测试文件的路径与工程引用相符。已检查方案 XML、隐私清单、图标和资源目录。应用、工具、测试及 Package 清单共 40 个 Swift 文件通过语法树检查 |
 | Xcode 源码包 | ZIP 回读与 Git 中的工程、Swift 源代码、资源和 UI 测试逐字节一致。31 个应用文件与编译前记录的清单逐字节一致 |
 
-应用的 WebAssembly 二进制 SHA-256 为 `ac1ea0228638dadd6a39db8463a5939bf6137c70cf0b90443d92128f50f259ff`，独立检查程序为 `ff06e10c857d17138db48d3ad6bc21003c10f35fa71a1ba070373d16ec30025f`，Xcode 项目源码 ZIP 为 `dcb3a953212e015e8bda63b7d578baa866cfc18510eafdbc6aa1c5aaf1e6331a`。相同源码在不同系统编译的产物可能有不同的哈希。
+独立 Swift 检查程序在 WebKit 首次启动时查看器停止响应。后续三次完整运行都显示 220 项检查通过。此项与下文的 22 条应用操作分开计数。
 
+应用的 WebAssembly 二进制 SHA-256 为 `d4f09b4507712ca2cee88dac7dcffb40ff359a0ae26c30b1f52b619cdfcf796f`，独立检查程序为 `7c4e42b881a78c0240af47313d38b91c95df4c42c2bd2bad53fe41371e72a67f`，Xcode 项目源码 ZIP 为 `8e9278c2d56ed25f4558b68dbc947e78a76e89e1f9fd704b1340e8d0e8e6f64b`。相同源码在不同系统编译的产物可能有不同的哈希。
+
+<a id="云端预览复测"></a>
 ### 云端预览复测
 
-两种浏览器各完成一次 10 次冷启动检查，轮换鼠标和触屏视口，每次都打开首场直播并等待「收藏到稍后看」出现。这组测试中 Chromium 156 和 Linux WebKit 26.5 均为 10/10。冷启动与下方逐项新开的页面分别统计。
+2026-12-31 UTC，Cloud 再次编译了同一应用的全部 31 个 Swift 文件。试跑、分支构建和这次重新编译三次的 WebAssembly SHA-256 一致。先从本机测试打开直播、加入稍后看、关注成员、重载后再打开直播。启用账号专用预览后复核 `/simulator` 和 `/licenses.txt` 的内容校验值，两项与本机测试服务一致。下表的测试访问了账号专用服务的本机端口，未使用个人账户登录外网，也没有验证手机上的身份认证。
 
-| 检查 | Chromium 156 | Linux WebKit 26.5 |
+每项从独立浏览器上下文开始，使用界面上的按钮、手势和文本输入。Chromium 156 首轮通过 21/22，Linux WebKit 26.5 首轮通过 16/22。表中「复测通过」表示首轮中断后从头重跑了整项，原结果保留在 [CheckOutput.txt](CheckOutput.txt)。表格单列这次服务上的测试，更早的运行不能补齐本轮结果。
+
+| 测试名 | 检查的入口和操作 | Chromium | WebKit |
+|---|---|---|---|
+| `home` | 直播详情、关注、稍后看和重新载入 | 通过 | 通过 |
+| `early` | 首条节目出现后立即进详情、收藏 | 通过 | 复测通过 |
+| `typing` | 连续输入、跨页搜索、空态和清空 | 通过 | 通过 |
+| `clips` | 烤肉、原片、字幕组、预告与往期 | 通过 | 通过 |
+| `shelves` | 七个「查看全部」及翻页 | 通过 | 通过 |
+| `credits` | 四人烤肉、嘉宾关注与节目搜索 | 通过 | 通过 |
+| `guests` | 烤肉中四位嘉宾的主页与频道地址 | 通过 | 复测通过 |
+| `discover` | MV、翻唱、原创、歌回和发行 | 通过 | 复测通过 |
+| `mini` | 选曲与跨频道返回 | 通过 | 通过 |
+| `carry` | 排行页保留选曲 | 通过 | 通过 |
+| `resize` | 折叠屏、旋转、平板、窄屏 | 通过 | 通过 |
+| `wide` | 矮横屏节目、歌回和详情 | 通过 | 复测通过 |
+| `core` | 两组排行和个人趋势、重载 | 复测通过 | 通过 |
+| `replay` | 日期、回放和时间范围 | 通过 | 通过 |
+| `music` | 音乐指标、作品筛选、缺失项 | 通过 | 通过 |
+| `search` | 艺人、作品、官方地址与对比 | 通过 | 通过 |
+| `sizes` | 排行页的尺寸切换 | 通过 | 复测通过 |
+| `touch` | 全窗口触控艺人页 | 通过 | 通过 |
+| `phone` | 手机默认视口中的详情 | 通过 | 通过 |
+| `cursor` | 图表游标与来源 | 通过 | 通过 |
+| `gaps` | 缺失历史和单项指标 | 通过 | 通过 |
+| `navigation` | 日期手势与导航 | 通过 | 复测通过 |
+
+Chromium 有一次在 `core` 启动时停止响应。WebKit 的 `early`、`guests`、`discover`、`wide` 各重跑一次。`sizes` 和 `navigation` 首次因预览框架中断而退出，第二次未能通过首屏，第三次从头运行完成。Chromium 共记录 23 次执行，WebKit 共 30 次。
+
+**冷启动另计。** 判定通过需要看到节目首页、打开首场直播、核对视频 ID 和「收藏到稍后看」。以下统计在回环端口完成。一次重载可以恢复时，第一次启动仍然记为失败。
+
+| 条件 | 首次成功 | 失败后一次 Reload app 恢复 |
 |---|---|---|
-| 找节目、立即打开首卡、烤肉、Music、迷你栏、选曲跨页、逐键搜索及基础排行，共 8 组 | 8/8 | 8/8 |
-| 窗口变化、回放、音乐记录、作品查找、窄屏、触控、手机预设、游标、缺项和导航，共 10 组 | 10/10 | 初次 8/10，原样重跑中断的两组后均通过 |
-| 深色显示 | 首页、音乐精选及两类排行，3/3 | 未列入这组 |
-| 私密服务替换后复测 | 首页含 Reload app、选曲和逐键搜索，3/3 | 首页含 Reload app 和逐键搜索，2/2 |
+| Chromium 早期连续启动 | 7/10 | 1/3 |
+| Chromium 单独运行 | 10/10 | 无需重载 |
+| WebKit 早期同一份 Swift 代码 | 10/10 | 无需重载 |
+| WebKit 单独运行，交替触控与鼠标 | 7/10 | 3/3 |
+| WebKit 打开后先等 12 秒再读取页面 | 6/10 | 3/4 |
+| WebKit 每次重启浏览器进程，使用鼠标 | 9/10 | 1/1 |
 
-- 两处需要修正的搜索问题来自前一个候选版本。在第 2 页输入 `sora`，回到第 1 页时输入框跟随结果重建，曾只留下 `s` 或 `so`。另一次 WebKit 触屏搜索后，输入焦点未释放，点「关注」仍停在搜索。现在只更新结果区域，用 SwiftUI 的 `FocusState` 管理输入焦点。`typing` 测试连续逐键输入，检查完整值，直接点节目、返回、清空再切页。`clips` 还会提交一次空结果搜索后前往已收藏的烤肉。两组在最终版本的两个引擎中均完成。
-- 最终版本的 WebKit 扩展走查中，`touch` 在全窗口等待第一名时预览框断开，`gaps` 在进入首页前中断。两张失败画面都显示查看器停止响应。重新打开相同版本，在相同设备设置下单独重跑两组通过，没有更换数据，也没有把初次中断记为通过。早期候选版本也出现过间歇性启动失败，[记录](CheckOutput.txt)保留了这些尝试。若查看器停止响应，可选 **Reload app** 重新进入，当前预览会话内的收藏和选曲会随之清空。
-- 服务更新后核对了实际载入的应用资源与本地验证版本，并用查看器的 **Reload app** 重新打开同一节目。原生工程的本地保存和系统跳转需在 Apple 设备上另测。
+WebKit 曾在开始读取节目之前、导航出现之后或切片出现之后提示应用失去响应。冷启动表现有波动。在手机上遇到停顿可以点 **Reload app** 重新进入，预览会话的关注、选曲和收藏也会被重置。单独试过在 Music、关注、搜索、排行或艺人页首次需要时再整理作品目录，此实验在 WebKit 首次通过 7/10、重载恢复 3/3，未解决超时，未采用。该实验与上表的交付版本分开记录。
+
+更早的同版本回环测试中，Chromium 首轮完成 20/22，WebKit 首轮完成 15/22。重新执行中断的场景后，两个引擎分别覆盖全部 22 项。重启环境后另外出现过一次 Chromium 首页中断和一次 WebKit 搜索启动中断，单独再测均通过。单次成功不代表每次冷启动都能完成。
 
 [预览检查脚本](../Tools/preview_checks.py)使用 Playwright 操作官方 Cloud 查看器。应用和测试程序分别编译。完成源文件哈希检查后，在 Cloud 中选择 `ios/VTuber` 运行，另选测试目标时使用本页各段的独立目录。示例中的端口替换为本地测试服务实际使用的端口。运行时从浏览器交互，测试不读取应用内部变量。
 
@@ -213,10 +277,13 @@ python3 ios/Tools/preview_checks.py --port 3127 --flow typing --webkit
 python3 ios/Tools/preview_checks.py --port 3127 --flow early --chromium /usr/bin/chromium
 python3 ios/Tools/preview_checks.py --port 3127 --flow home --chromium /usr/bin/chromium --output /tmp/ios-home
 python3 ios/Tools/preview_checks.py --port 3127 --flow mini --webkit --output /tmp/ios-mini
+python3 ios/Tools/preview_checks.py --port 3127 --flow shelves --chromium /usr/bin/chromium
+python3 ios/Tools/preview_checks.py --port 3127 --flow credits --chromium /usr/bin/chromium
+python3 ios/Tools/preview_checks.py --port 3127 --flow wide --chromium /usr/bin/chromium
 python3 ios/Tools/preview_checks.py --port 3127 --flow startup --starts 10 --chromium /usr/bin/chromium
 python3 ios/Tools/package_source.py /tmp/VTuber-Xcode.zip --inputs ios/Documentation/SwiftUI.sha256
 ```
 
 ### 尚需 Apple 平台验证
 
-Linux 的 WebKit 与 Chromium 都运行 Cloud 提供的 SwiftUI 子集，移动视口和触摸事件不能验证 iPhone 的实际速度和 Safari。当前环境无 Apple SDK、Xcode 和独立 SwiftPM。未执行 `swift test`、`xcodebuild`、10 个 [XCUITest](../UITests/VTuberUITests.swift) 场景、签名及 IPA 安装。真机还需验证远程图片与网络更新、跨启动持久化、系统外链、文件导入导出、大字体、VoiceOver、减少动态效果和旋转。预览与原生工程的差异详见[平台表](../README.md)。
+Linux 的 WebKit 与 Chromium 都运行 Cloud 提供的 SwiftUI 子集，移动视口和触摸事件不能验证 iPhone 的实际速度和 Safari。当前环境无 Apple SDK、Xcode 和独立 SwiftPM。未执行 `swift test`、`xcodebuild`、12 个 [XCUITest](../UITests/VTuberUITests.swift) 场景、签名及 IPA 安装。真机还需验证远程图片与网络更新、跨启动持久化、系统外链、文件导入导出、大字体、VoiceOver、减少动态效果和旋转。预览与原生工程的差异详见[平台表](../README.md)。

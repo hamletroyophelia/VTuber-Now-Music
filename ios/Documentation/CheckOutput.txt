@@ -1,14 +1,15 @@
 VTuber Now & Music · iOS public verification excerpts
 SwiftUI target SHA-256 (WebAssembly binary, not an Apple executable)
-Application ac1ea0228638dadd6a39db8463a5939bf6137c70cf0b90443d92128f50f259ff
-Core ff06e10c857d17138db48d3ad6bc21003c10f35fa71a1ba070373d16ec30025f
-Public fields db6a19828376f51465691d1a30b67138837cfe33f4c2a35db9666b045cd0b2ea
-Guide a503040097f3a8b25ba0f555266eaeaa7a4da15c6e9f6ecdec14c11a7dca0a6e
+Application d4f09b4507712ca2cee88dac7dcffb40ff359a0ae26c30b1f52b619cdfcf796f
+Core 7c4e42b881a78c0240af47313d38b91c95df4c42c2bd2bad53fe41371e72a67f
+Public fields 467eb6aaac8f5a44cc82b35bb0c0f1cef4970589c1e77c20a5176251ed85f7c6
+Guide 8b72bf40fafc29e649c038db50b566db6b357248921d835102879a35ca397b84
 
 Matching iOS and Android public metadata · bundled data only
-f474907a15d0091ce16b230a343382b605f6f1e5704f1eb924acd6fcae7d2ba5 home-aliases.psv
-6ce57ea8b86d4d7e2a500ed31f1074af644d95c9a40ae9587396ffd85d53c436 home-programs.psv
+322cee92b2dcbb75e89f98669473848d959b25fead4632c3e27351c274e13d44 home-aliases.psv
+af78756ce749655d76f77af32b99e879341766d5085afd37e7a52f39cf7545df home-programs.psv
 8d909ac27dae0e6b9e1eb43e765470de0777cfe96c8a3ff6de98714a21af349a home-works.psv
+Matching artist identities: 77
 Programs: {'live': 7, 'planned': 16, 'clip': 20, 'archive': 17, 'release': 5} Clips with a source: 12
 Videos: {'karaoke': 114, 'original': 163, 'cover': 157, 'unknown': 17}
 Artist credits: 503 Distinct works: 451 Collaborations: 38
@@ -17,9 +18,9 @@ IDs shared by the schedule, clips or releases and the works: 0
 Swift source validation
 Parsed 40 Swift files including tests and manifest
 Project, XML scheme, plist, assets and file references present
-Verify16: 21 Swift sources from this branch and 0 generated public input files matched the recorded inputs.
-FeedCheck8: 17 Swift sources from this branch and 1 generated public input files matched the recorded inputs.
-PublicCheck8: 17 Swift sources from this branch and 1 generated public input files matched the recorded inputs.
+Verify19: 21 Swift sources from this branch and 0 generated public input files matched the recorded inputs.
+FeedCheck9: 17 Swift sources from this branch and 1 generated public input files matched the recorded inputs.
+PublicCheck9: 17 Swift sources from this branch and 1 generated public input files matched the recorded inputs.
 
 TypeScript reference generator
 28 board settings, 224 day pairs, 2001 ranked rows, 20 trend probes
@@ -33,193 +34,463 @@ Scripting tests
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 33220.189497
+ℹ duration_ms 37298.826757
 
 Recorded guide · Chromium
 chromium 156.0.8078.79
-6.6s Swift · program sources Reading public responses
-7.0s Swift · program sources Parsing 1 · https://schedule.hololive.tv/lives/hololive · 386146 bytes
-12.6s Swift · program sources Parsing 2 · https://www.vstats.jp/realtime · 2909 bytes
-13.0s Swift · program sources 4 of 9 · https://www.vstats.jp/leaderboard/today
-13.3s Swift · program sources Parsing 5 · https://holo-clips.com/feed/ · 35127 bytes
-14.1s Swift · program sources Parsing 6 · https://holo-clips.com/feed/?paged=2 · 35282 bytes
-14.8s Swift · program sources Parsing 7 · https://hololive.hololivepro.com/en/music/feed/ · 8651 bytes
-15.4s Swift · program sources Parsing 8 · https://vtuber.lunaety.com/new/ · 44388 bytes
-15.8s Swift · program sources Parsing 9 · https://vtuber.lunaety.com/singing/ · 39844 bytes
-16.9s Swift · program sources 9 sources, 5 sections 65 rows, 0 mismatches 14 MVs, 24 singing shows PASS · schedule, titles, clips, releases and cache
+5.9s Swift · program sources 1 of 9 · https://schedule.hololive.tv/lives/hololive
+6.2s Swift · program sources Parsing 1 · https://schedule.hololive.tv/lives/hololive · 386146 bytes
+12.0s Swift · program sources 3 of 9 · https://www.vstats.jp/upcoming
+12.3s Swift · program sources Parsing 4 · https://www.vstats.jp/leaderboard/today · 7229 bytes
+12.7s Swift · program sources Parsing 5 · https://holo-clips.com/feed/ · 35127 bytes
+13.9s Swift · program sources Parsing 6 · https://holo-clips.com/feed/?paged=2 · 35282 bytes
+14.3s Swift · program sources 7 of 9 · https://hololive.hololivepro.com/en/music/feed/
+14.6s Swift · program sources Parsing 8 · https://vtuber.lunaety.com/new/ · 44388 bytes
+15.4s Swift · program sources Parsing 9 · https://vtuber.lunaety.com/singing/ · 39844 bytes
+17.0s Swift · program sources 9 sources, 5 sections 65 rows, 0 mismatches 14 MVs, 24 singing shows PASS · schedule, titles, clips, releases and cache
 
 Recorded guide · WebKit
 webkit 26.5
-11.9s Swift · program sources Reading public responses
-12.3s Swift · program sources 1 of 9 · https://schedule.hololive.tv/lives/hololive
-12.8s Swift · program sources Parsing 1 · https://schedule.hololive.tv/lives/hololive · 386146 bytes
-17.6s Swift · program sources 2 of 9 · https://www.vstats.jp/realtime
-18.0s Swift · program sources 3 of 9 · https://www.vstats.jp/upcoming
-18.8s Swift · program sources Parsing 3 · https://www.vstats.jp/upcoming · 3747 bytes
-19.2s Swift · program sources Parsing 5 · https://holo-clips.com/feed/ · 35127 bytes
-20.1s Swift · program sources Parsing 6 · https://holo-clips.com/feed/?paged=2 · 35282 bytes
-21.3s Swift · program sources Parsing 7 · https://hololive.hololivepro.com/en/music/feed/ · 8651 bytes
-22.2s Swift · program sources Parsing 8 · https://vtuber.lunaety.com/new/ · 44388 bytes
-22.6s Swift · program sources 9 of 9 · https://vtuber.lunaety.com/singing/
-23.0s Swift · program sources Parsing 9 · https://vtuber.lunaety.com/singing/ · 39844 bytes
-23.9s Swift · program sources 9 sources, 5 sections 65 rows, 0 mismatches 14 MVs, 24 singing shows PASS · schedule, titles, clips, releases and cache
+8.8s Swift · program sources Reading public responses
+9.2s Swift · program sources 1 of 9 · https://schedule.hololive.tv/lives/hololive
+9.5s Swift · program sources Parsing 1 · https://schedule.hololive.tv/lives/hololive · 386146 bytes
+13.6s Swift · program sources Parsing 2 · https://www.vstats.jp/realtime · 2909 bytes
+14.0s Swift · program sources 4 of 9 · https://www.vstats.jp/leaderboard/today
+14.3s Swift · program sources Parsing 5 · https://holo-clips.com/feed/ · 35127 bytes
+15.1s Swift · program sources Parsing 6 · https://holo-clips.com/feed/?paged=2 · 35282 bytes
+16.1s Swift · program sources 8 of 9 · https://vtuber.lunaety.com/new/
+16.5s Swift · program sources Parsing 8 · https://vtuber.lunaety.com/new/ · 44388 bytes
+16.9s Swift · program sources Parsing 9 · https://vtuber.lunaety.com/singing/ · 39844 bytes
+17.6s Swift · program sources 9 sources, 5 sections 65 rows, 0 mismatches 14 MVs, 24 singing shows PASS · schedule, titles, clips, releases and cache
 
 Chromium · Swift core
 chromium 156.0.8078.79
-5.2s Core verification Starting
-5.8s Core verification Core 63 · 0 failures
-7.3s Core verification TS case 4 of 28 · 0 failures
-7.7s Core verification TS case 10 of 28 · 0 failures
-8.1s Core verification TS case 13 of 28 · 0 failures
-8.5s Core verification TS case 19 of 28 · 0 failures
-8.9s Core verification TS case 25 of 28 · 0 failures
-9.2s Core verification TS case 28 of 28 · 0 failures
-9.6s Core verification Checking public programs
-12.2s Core verification Public case 2 of 14 · 0 failures
-13.2s Core verification Public case 5 of 14 · 0 failures
-13.6s Core verification Public case 8 of 14 · 0 failures
-14.0s Core verification Public case 11 of 14 · 0 failures
-14.4s Core verification PASS · 201 checks · 28 TS boards · 14 public boards · 20 cursor probes
+4.3s Core verification Starting
+4.7s Core verification Core 63 · 0 failures
+5.8s Core verification TS case 2 of 28 · 0 failures
+6.2s Core verification TS case 8 of 28 · 0 failures
+6.6s Core verification TS case 14 of 28 · 0 failures
+6.9s Core verification TS case 21 of 28 · 0 failures
+7.3s Core verification TS case 24 of 28 · 0 failures
+7.7s Core verification TS case 28 of 28 · 0 failures
+8.5s Core verification Checking public programs
+11.5s Core verification Public case 2 of 14 · 0 failures
+11.9s Core verification Public case 4 of 14 · 0 failures
+12.2s Core verification Public case 7 of 14 · 0 failures
+12.6s Core verification Public case 10 of 14 · 0 failures
+13.0s Core verification Public case 12 of 14 · 0 failures
+13.6s Core verification PASS · 220 checks · 28 TS boards · 14 public boards · 20 cursor probes
 
 WebKit · Swift core
 webkit 26.5
-9.8s Core verification Starting
-10.2s Core verification Core 63 · 0 failures
-11.3s Core verification Sources 146 · 0 failures
-11.7s Core verification TS case 5 of 28 · 0 failures
-12.0s Core verification TS case 12 of 28 · 0 failures
-12.4s Core verification TS case 20 of 28 · 0 failures
-12.7s Core verification TS case 27 of 28 · 0 failures
-13.1s Core verification TS case 28 of 28 · 0 failures
-13.9s Core verification Checking public programs
-16.6s Core verification Public case 2 of 14 · 0 failures
-17.0s Core verification Public case 4 of 14 · 0 failures
-17.3s Core verification Public case 6 of 14 · 0 failures
-17.9s Core verification Public case 9 of 14 · 0 failures
-18.3s Core verification Public case 12 of 14 · 0 failures
-18.6s Core verification PASS · 201 checks · 28 TS boards · 14 public boards · 20 cursor probes
+9.4s Core verification Starting
+9.8s Core verification Core 63 · 0 failures
+10.9s Core verification Sources 156 · 0 failures
+11.3s Core verification TS case 6 of 28 · 0 failures
+11.7s Core verification TS case 11 of 28 · 0 failures
+12.0s Core verification TS case 17 of 28 · 0 failures
+12.4s Core verification TS case 24 of 28 · 0 failures
+12.8s Core verification TS case 28 of 28 · 0 failures
+14.0s Core verification Checking public programs
+16.9s Core verification Public case 2 of 14 · 0 failures
+17.4s Core verification Public case 4 of 14 · 0 failures
+17.7s Core verification Public case 7 of 14 · 0 failures
+18.1s Core verification Public case 9 of 14 · 0 failures
+18.5s Core verification Public case 13 of 14 · 0 failures
+19.2s Core verification PASS · 220 checks · 28 TS boards · 14 public boards · 20 cursor probes
 
 Six public field excerpts · Chromium
 chromium 156.0.8078.79
-5.1s Swift · public metadata Checking
-5.4s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28
-7.1s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests
-8.8s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests 11164 → 11164 stored observations 5 boards and trends · PASS
+4.3s Swift · public metadata Checking
+4.7s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28
+6.3s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests
+7.9s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests 11164 → 11164 stored observations 5 boards and trends · PASS
 
 Six public field excerpts · WebKit
 webkit 26.5
-9.1s Swift · public metadata Checking
-9.5s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28
-11.4s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests
-14.1s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests 11164 → 11164 stored observations 5 boards and trends · PASS
+8.3s Swift · public metadata Checking
+8.6s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28
+9.8s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests
+11.6s Swift · public metadata 星街すいせい · UTC 2026-12-29 Overview through 12-28 12-29 订阅数 2,940,000 12-29 视频播放数 1,879,650,441 12-27 每月听众 1,018,525 12-27 关注者 700,038 12-29 原创曲播放数 604,556,198 156 works · 46 originals · 5 source fields JSON round trip · 0 repeat requests 11164 → 11164 stored observations 5 boards and trends · PASS
+
+Separate Swift test target · WebKit attempts, outside the 22 app flows
+wk-control19 · 8.8s Verify19 400 × 864 Licenses The app stopped responding Check for an infinite loop or a long-running action in your Swift code, then rebuild. View Reload
+wk-control19-retry · 16.0s Core verification PASS · 220 checks · 28 TS boards · 14 public boards · 20 cursor probes
+wk-control19-second · 18.3s Core verification PASS · 220 checks · 28 TS boards · 14 public boards · 20 cursor probes
+wk-control19-final · 19.2s Core verification PASS · 220 checks · 28 TS boards · 14 public boards · 20 cursor probes
 
 Cloud preview UI runs · one line per attempt
+The trial17 loopback build and this branch have the same 31 Swift inputs and the same WebAssembly SHA-256.
+The same 31 inputs were recompiled on 2026-12-31. Same application hash d4f09b4507712ca2cee88dac7dcffb40ff359a0ae26c30b1f52b619cdfcf796f
+/simulator matched between loopback test and preview service: af1d4c83e26f6c1d04f4d9e6defec6ccc4aca4cdcf986eda1745cc94a9d312c1
+/licenses.txt matched between loopback test and preview service: 113d1fda2e2e4b2a1d34283c19c078191ecd2f1a025167468464697fee51175e
+In each hosted group the test opened the actual listener via loopback, without testing the external authentication layer.
 
-check-content12-bench webkit 26.5 light headless
+check-trial17-bench webkit 26.5 light headless
 Attempt 1 pointer
-PASS pointer 18.5s
+PASS pointer 18.7s
 Attempt 2 touch
-PASS touch 15.9s
+PASS touch 19.3s
 Attempt 3 pointer
-PASS pointer 17.9s
+PASS pointer 15.9s
 Attempt 4 touch
-PASS touch 15.8s
+PASS touch 16.5s
 Attempt 5 pointer
-PASS pointer 14.5s
+PASS pointer 17.5s
 Attempt 6 touch
-PASS touch 13.5s
+PASS touch 16.1s
 Attempt 7 pointer
-PASS pointer 14.8s
+PASS pointer 15.6s
 Attempt 8 touch
-PASS touch 15.3s
+PASS touch 21.0s
 Attempt 9 pointer
-PASS pointer 13.4s
+PASS pointer 20.0s
 Attempt 10 touch
-PASS touch 14.7s
+PASS touch 23.0s
 Cold starts 10 / 10
 PASS startup
 
-check-content12-cold chromium 156.0.8078.79 light headless
+check-content17-cold chromium 156.0.8078.79 light headless
 Attempt 1 pointer
-PASS pointer 14.0s
+FAIL · viewer stopped responding
+Reload failed · viewer stopped responding
 Attempt 2 touch
-PASS touch 12.4s
+FAIL · viewer stopped responding
+Reload failed · viewer stopped responding
 Attempt 3 pointer
-PASS pointer 10.3s
+FAIL · viewer stopped responding
+Recovered with Reload app 3
 Attempt 4 touch
-PASS touch 9.5s
+PASS touch 14.0s
 Attempt 5 pointer
-PASS pointer 10.5s
+PASS pointer 12.1s
 Attempt 6 touch
-PASS touch 10.6s
+PASS touch 12.1s
 Attempt 7 pointer
-PASS pointer 12.4s
+PASS pointer 11.9s
 Attempt 8 touch
-PASS touch 10.3s
+PASS touch 13.0s
 Attempt 9 pointer
-PASS pointer 10.3s
+PASS pointer 15.1s
 Attempt 10 touch
-PASS touch 9.6s
+PASS touch 13.0s
+Cold starts 7 / 10
+Recovered after reload 1 / 3
+
+check-content17-cold-alone chromium 156.0.8078.79 light headless
+Attempt 1 pointer
+PASS pointer 11.8s
+Attempt 2 touch
+PASS touch 12.5s
+Attempt 3 pointer
+PASS pointer 11.1s
+Attempt 4 touch
+PASS touch 11.9s
+Attempt 5 pointer
+PASS pointer 11.7s
+Attempt 6 touch
+PASS touch 11.4s
+Attempt 7 pointer
+PASS pointer 12.9s
+Attempt 8 touch
+PASS touch 11.8s
+Attempt 9 pointer
+PASS pointer 12.3s
+Attempt 10 touch
+PASS touch 11.2s
 Cold starts 10 / 10
 PASS startup
-check-content12 | chromium 156.0.8078.79 light headless | carry | PASS
-check-content12 | chromium 156.0.8078.79 light headless | clips | PASS
-check-content12 | chromium 156.0.8078.79 light headless | core | PASS
-check-content12 | chromium 156.0.8078.79 light headless | discover | PASS
-check-content12 | chromium 156.0.8078.79 light headless | early | PASS
-check-content12 | chromium 156.0.8078.79 light headless | home | PASS
-check-content12 | chromium 156.0.8078.79 light headless | mini | PASS
-check-content12 | chromium 156.0.8078.79 light headless | resize | PASS
-check-content12 | chromium 156.0.8078.79 light headless | typing | PASS
-check-content12-bench | webkit 26.5 light headless | startup | PASS Cold starts 10 / 10
-check-content12-cold | chromium 156.0.8078.79 light headless | startup | PASS Cold starts 10 / 10
-check-content12-hosted | chromium 156.0.8078.79 light headless | home | PASS
-check-content12-hosted | chromium 156.0.8078.79 light headless | mini | PASS
-check-content12-hosted | chromium 156.0.8078.79 light headless | typing | PASS
-check-content12-hosted-wk | webkit 26.5 light headless | home | PASS
-check-content12-hosted-wk | webkit 26.5 light headless | typing | PASS
-check-content12-night | chromium 156.0.8078.79 dark headless | core | PASS
-check-content12-night | chromium 156.0.8078.79 dark headless | discover | PASS
-check-content12-night | chromium 156.0.8078.79 dark headless | home | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | cursor | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | gaps | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | music | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | navigation | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | phone | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | replay | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | search | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | sizes | PASS
-check-content12-regress | chromium 156.0.8078.79 light headless | touch | PASS
-check-content12-wk | webkit 26.5 light headless | carry | PASS
-check-content12-wk | webkit 26.5 light headless | clips | PASS
-check-content12-wk | webkit 26.5 light headless | core | PASS
-check-content12-wk | webkit 26.5 light headless | discover | PASS
-check-content12-wk | webkit 26.5 light headless | early | PASS
-check-content12-wk | webkit 26.5 light headless | home | PASS
-check-content12-wk | webkit 26.5 light headless | mini | PASS
-check-content12-wk | webkit 26.5 light headless | typing | PASS
-check-content12-wk-more | webkit 26.5 light headless | cursor | PASS
-check-content12-wk-more | webkit 26.5 light headless | gaps | INCOMPLETE · viewer stopped responding
-check-content12-wk-more | webkit 26.5 light headless | music | PASS
-check-content12-wk-more | webkit 26.5 light headless | navigation | PASS
-check-content12-wk-more | webkit 26.5 light headless | phone | PASS
-check-content12-wk-more | webkit 26.5 light headless | replay | PASS
-check-content12-wk-more | webkit 26.5 light headless | resize | PASS
-check-content12-wk-more | webkit 26.5 light headless | search | PASS
-check-content12-wk-more | webkit 26.5 light headless | sizes | PASS
-check-content12-wk-more | webkit 26.5 light headless | touch | INCOMPLETE · viewer frame detached
-check-content12-wk-recheck | webkit 26.5 light headless | gaps | PASS
-check-content12-wk-recheck | webkit 26.5 light headless | touch | PASS
+
+check-content17-idle-wk webkit 26.5 light headless
+Attempt 1 pointer
+FAIL · viewer stopped responding
+Recovered with Reload app 1
+Attempt 2 touch
+PASS touch 19.7s
+Attempt 3 pointer
+PASS pointer 19.9s
+Attempt 4 touch
+FAIL · viewer stopped responding
+Recovered with Reload app 4
+Attempt 5 pointer
+PASS pointer 20.5s
+Attempt 6 touch
+PASS touch 18.5s
+Attempt 7 pointer
+FAIL · viewer stopped responding
+Recovered with Reload app 7
+Attempt 8 touch
+PASS touch 18.5s
+Attempt 9 pointer
+FAIL · viewer stopped responding
+Reload failed · viewer stopped responding
+Attempt 10 touch
+PASS touch 24.3s
+Cold starts 6 / 10
+Recovered after reload 3 / 4
+
+check-content17-local-alone chromium 156.0.8078.79 light headless
+Attempt 1 pointer
+PASS pointer 13.8s
+Attempt 2 touch
+PASS touch 13.1s
+Attempt 3 pointer
+PASS pointer 11.7s
+Attempt 4 touch
+PASS touch 12.5s
+Attempt 5 pointer
+PASS pointer 12.3s
+Attempt 6 touch
+PASS touch 12.8s
+Attempt 7 pointer
+PASS pointer 13.2s
+Attempt 8 touch
+PASS touch 14.4s
+Attempt 9 pointer
+PASS pointer 15.3s
+Attempt 10 touch
+PASS touch 12.5s
+Cold starts 10 / 10
+PASS startup
+
+check-content17-new-wk-1 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 18.0s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-10 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 20.4s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-2 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 21.8s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-3 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 17.4s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-4 webkit 26.5 light headless
+Attempt 1 pointer
+FAIL · viewer stopped responding
+Recovered with Reload app 1
+Cold starts 0 / 1
+Recovered after reload 1 / 1
+
+check-content17-new-wk-5 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 19.6s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-6 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 20.6s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-7 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 25.2s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-8 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 22.0s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-new-wk-9 webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 21.8s
+Cold starts 1 / 1
+PASS startup
+
+check-content17-wk-alone webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 20.2s
+Attempt 2 touch
+PASS touch 19.7s
+Attempt 3 pointer
+PASS pointer 23.2s
+Attempt 4 touch
+PASS touch 17.8s
+Attempt 5 pointer
+PASS pointer 20.0s
+Attempt 6 touch
+FAIL · viewer stopped responding
+Recovered with Reload app 6
+Attempt 7 pointer
+FAIL · viewer stopped responding
+Recovered with Reload app 7
+Attempt 8 touch
+PASS touch 19.8s
+Attempt 9 pointer
+PASS pointer 19.1s
+Attempt 10 touch
+FAIL · viewer stopped responding
+Recovered with Reload app 10
+Cold starts 7 / 10
+Recovered after reload 3 / 3
+check-trial17 | webkit 26.5 light headless | early | PASS
+check-trial17 | webkit 26.5 light headless | home | PASS
+check-trial17 | webkit 26.5 light headless | mini | PASS
+check-trial17 | webkit 26.5 light headless | wide | PASS
+check-trial17-bench | webkit 26.5 light headless | startup | PASS Cold starts 10 / 10
+check-trial17-chrome | chromium 156.0.8078.79 light headless | credits | INCOMPLETE · viewer frame detached
+check-trial17-chrome | chromium 156.0.8078.79 light headless | discover | PASS
+check-trial17-chrome | chromium 156.0.8078.79 light headless | shelves | PASS
+check-content17 | chromium 156.0.8078.79 light headless | carry | PASS
+check-content17 | chromium 156.0.8078.79 light headless | clips | PASS
+check-content17 | chromium 156.0.8078.79 light headless | core | PASS
+check-content17 | chromium 156.0.8078.79 light headless | discover | PASS
+check-content17 | chromium 156.0.8078.79 light headless | early | PASS
+check-content17 | chromium 156.0.8078.79 light headless | guests | PASS
+check-content17 | chromium 156.0.8078.79 light headless | mini | PASS
+check-content17 | chromium 156.0.8078.79 light headless | shelves | PASS
+check-content17 | chromium 156.0.8078.79 light headless | typing | PASS
+check-content17-cold | chromium 156.0.8078.79 light headless | startup | INCOMPLETE Cold starts 7 / 10 · viewer stopped responding
+check-content17-cold-alone | chromium 156.0.8078.79 light headless | startup | PASS Cold starts 10 / 10
+check-content17-duo | webkit 26.5 light headless · repeated --flow, fresh context | home | PASS
+check-content17-duo | webkit 26.5 light headless · repeated --flow, fresh context | replay | PASS
+check-content17-first | chromium 156.0.8078.79 light headless | credits | PASS
+check-content17-first | chromium 156.0.8078.79 light headless | home | PASS
+check-content17-first | chromium 156.0.8078.79 light headless | wide | PASS
+check-content17-hosted | chromium 156.0.8078.79 light headless | home | PASS
+check-content17-hosted | chromium 156.0.8078.79 light headless | mini | PASS
+check-content17-hosted | chromium 156.0.8078.79 light headless | resize | PASS
+check-content17-hosted | chromium 156.0.8078.79 light headless | typing | PASS
+check-content17-hosted | chromium 156.0.8078.79 light headless | wide | PASS
+check-content17-hosted-redo | chromium 156.0.8078.79 light headless | core | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | carry | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | clips | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | core | INCOMPLETE · viewer stopped responding
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | credits | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | discover | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | early | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | guests | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | replay | PASS
+check-content17-hosted-rest1 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | shelves | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | cursor | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | gaps | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | music | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | navigation | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | phone | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | search | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | sizes | PASS
+check-content17-hosted-rest2 | chromium 156.0.8078.79 light headless · repeated --flow, fresh context | touch | PASS
+check-content17-hosted-wk | webkit 26.5 light headless | home | PASS
+check-content17-hosted-wk | webkit 26.5 light headless | typing | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | carry | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | clips | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | credits | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | discover | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | early | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | guests | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | mini | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | resize | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | shelves | PASS
+check-content17-hosted-wk-rest1 | webkit 26.5 light headless · repeated --flow, fresh context | wide | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | core | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | cursor | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | gaps | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | music | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | navigation | INCOMPLETE · viewer frame detached
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | phone | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | replay | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | search | PASS
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | sizes | INCOMPLETE · viewer frame detached
+check-content17-hosted-wk-rest2 | webkit 26.5 light headless · repeated --flow, fresh context | touch | PASS
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | discover | PASS
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | early | PASS
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | guests | PASS
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | navigation | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | sizes | INCOMPLETE · viewer stopped responding
+check-content17-hosted-wk-retry1 | webkit 26.5 light headless | wide | PASS
+check-content17-hosted-wk-retry2 | webkit 26.5 light headless | navigation | PASS
+check-content17-hosted-wk-retry2 | webkit 26.5 light headless | sizes | PASS
+check-content17-idle-wk | webkit 26.5 light headless | startup | INCOMPLETE Cold starts 6 / 10 · viewer stopped responding
+check-content17-local | chromium 156.0.8078.79 light headless | home | INCOMPLETE · viewer stopped responding
+check-content17-local-alone | chromium 156.0.8078.79 light headless | home | PASS
+check-content17-local-alone | chromium 156.0.8078.79 light headless | startup | PASS Cold starts 10 / 10
+check-content17-local-wk | webkit 26.5 light headless | home | PASS
+check-content17-local-wk | webkit 26.5 light headless | resize | PASS
+check-content17-local-wk | webkit 26.5 light headless | typing | INCOMPLETE · viewer stopped responding
+check-content17-new-wk-1 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-10 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-2 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-3 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-4 | webkit 26.5 light headless | startup | INCOMPLETE Cold starts 0 / 1 · viewer stopped responding
+check-content17-new-wk-5 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-6 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-7 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-8 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-new-wk-9 | webkit 26.5 light headless | startup | PASS Cold starts 1 / 1
+check-content17-night | chromium 156.0.8078.79 dark headless | core | PASS
+check-content17-night | chromium 156.0.8078.79 dark headless | discover | PASS
+check-content17-night | chromium 156.0.8078.79 dark headless | home | PASS
+check-content17-recheck | chromium 156.0.8078.79 light headless | music | INCOMPLETE · viewer stopped responding
+check-content17-recheck | chromium 156.0.8078.79 light headless | navigation | PASS
+check-content17-recheck2 | chromium 156.0.8078.79 light headless | music | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | cursor | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | gaps | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | music | INCOMPLETE · viewer frame detached
+check-content17-regress | chromium 156.0.8078.79 light headless | navigation | INCOMPLETE · viewer stopped responding
+check-content17-regress | chromium 156.0.8078.79 light headless | phone | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | replay | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | resize | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | search | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | sizes | PASS
+check-content17-regress | chromium 156.0.8078.79 light headless | touch | PASS
+check-content17-wk | webkit 26.5 light headless | carry | PASS
+check-content17-wk | webkit 26.5 light headless | clips | INCOMPLETE · viewer frame detached
+check-content17-wk | webkit 26.5 light headless | core | PASS
+check-content17-wk | webkit 26.5 light headless | credits | PASS
+check-content17-wk | webkit 26.5 light headless | discover | INCOMPLETE · viewer stopped responding
+check-content17-wk | webkit 26.5 light headless | early | PASS
+check-content17-wk | webkit 26.5 light headless | guests | INCOMPLETE · viewer stopped responding
+check-content17-wk | webkit 26.5 light headless | home | INCOMPLETE · viewer stopped responding
+check-content17-wk | webkit 26.5 light headless | mini | INCOMPLETE · viewer stopped responding
+check-content17-wk | webkit 26.5 light headless | shelves | INCOMPLETE · viewer frame detached
+check-content17-wk | webkit 26.5 light headless | typing | PASS
+check-content17-wk | webkit 26.5 light headless | wide | PASS
+check-content17-wk-alone | webkit 26.5 light headless | startup | INCOMPLETE Cold starts 7 / 10 · viewer stopped responding
+check-content17-wk-alone | webkit 26.5 light headless | typing | PASS
+check-content17-wk-home | webkit 26.5 light headless | home | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | cursor | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | gaps | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | music | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | navigation | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | phone | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | replay | INCOMPLETE · viewer stopped responding
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | resize | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | search | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | sizes | PASS
+check-content17-wk-more | webkit 26.5 light headless · same browser, new context | touch | PASS
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | clips | PASS
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | discover | PASS
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | guests | PASS
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | home | INCOMPLETE · viewer stopped responding
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | mini | PASS
+check-content17-wk-rerun | webkit 26.5 light headless · same browser, new context | shelves | PASS
 
 Excerpts from successful interactions · content, selections and observations
 
-check-content12 / early
+check-trial17 / early
 ✓ 已收藏 CK6R7mxtX7w
 ✓ 夜にまったり
 ✓ 索菲婭 THEY SAID 直播预告 往期节目
 PASS early
 
-check-content12-hosted / home
+check-content17-hosted / home
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ ときのそら CK6R7mxtX7w 收藏到稍后看
 ✓ 已收藏
@@ -228,7 +499,7 @@ check-content12-hosted / home
 ✓ CK6R7mxtX7w 收藏到稍后看
 PASS home
 
-check-content12-hosted / typing
+check-content17-hosted / typing
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 节目和音乐 艺人和作品 下一页
 ✓ 2 /
@@ -241,7 +512,7 @@ check-content12-hosted / typing
 ✓ 我的关注
 PASS typing
 
-check-content12 / clips
+check-content17 / clips
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 索菲婭 宵夜烤肉鋪 角落烤肉
 ✓ 翻译剪辑 yCXDwSNGUjU WzIIgU45u-M archives/727135
@@ -256,7 +527,62 @@ check-content12 / clips
 ✓ 还没有收藏
 PASS clips
 
-check-content12 / discover
+check-trial17-chrome / shelves
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 中文烤肉
+✓ 2 /
+✓ 1 /
+✓ 中文烤肉 → 中文烤肉 → 首页
+✓ 直播预告
+✓ 预告
+✓ 直播预告 → 预告 → 首页
+✓ 往期节目
+✓ 往期节目 → 往期节目 → 首页
+✓ 歌回现场
+✓ 歌回
+✓ 歌回现场 → 歌回 → 精选
+✓ 原创曲
+✓ 原创 MV
+✓ 原创曲 → 原创 MV → 精选
+✓ 翻唱精选
+✓ 翻唱 MV
+✓ 翻唱精选 → 翻唱 MV → 精选
+✓ 音乐发行
+✓ 音乐发行 → 音乐发行 → 精选
+PASS shelves
+
+check-content17-first / credits
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 翻译剪辑 yCXDwSNGUjU WzIIgU45u-M
+✓ 成员主页 百灯キョーコ 索菲婭 響子太愛 レベル上げ禁止
+✓ 关注动态 索菲婭 響子太愛 レベル上げ禁止
+✓ 索菲婭 響子太愛 レベル上げ禁止
+PASS credits
+
+check-content17 / guests
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ 宵夜烤肉鋪 角落烤肉
+✓ 翻译剪辑 yCXDwSNGUjU
+✓ 成员主页 宙科そぴあ 节目 youtube.com/channel/UCROQtXcp2loQEmvpe5rhJzQ
+✓ 成员主页 熱千めら 节目 youtube.com/channel/UC8eitCE9Z6EwUCs-VUi1blg
+✓ 成员主页 百灯キョーコ 节目 youtube.com/channel/UCSjQDxud2HkAO2DVD3lwxmw
+✓ 成员主页 鈴鳴つづり 节目 youtube.com/channel/UCy9mgxB8pn2C4aNK_MPthDQ
+PASS guests
+
+check-content17-hosted / wide
+✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
+✓ ときのそら 夜にまったり
+✓ 翻唱 MV めにしゅき
+✓ Y1OdONXfcjo 不知火フレア 虎金妃笑虎
+✓ 寝かしつけ
+✓ noDa7fV9yew 桃鈴ねね
+✓ 夜にまったり 寝かしつけ
+✓ CK6R7mxtX7w
+✓ noDa7fV9yew
+✓ 夜にまったり
+PASS wide
+
+check-trial17-chrome / discover
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 新发现 翻唱 MV 歌回现场 音乐发行
 ✓ めにしゅき
@@ -271,7 +597,7 @@ check-content12 / discover
 ✓ 宵夜烤肉鋪
 PASS discover
 
-check-content12-hosted / mini
+check-content17-hosted / mini
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 寝かしつけ
 ✓ noDa7fV9yew 桃鈴ねね
@@ -281,7 +607,7 @@ check-content12-hosted / mini
 ✓ Y1OdONXfcjo
 PASS mini
 
-check-content12 / carry
+check-content17 / carry
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 寝かしつけ
 ✓ noDa7fV9yew 桃鈴ねね
@@ -290,22 +616,22 @@ check-content12 / carry
 ✓ 已收藏 noDa7fV9yew 桃鈴ねね
 PASS carry
 
-check-content12 / resize
+check-content17-hosted / resize
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 索菲婭 宵夜烤肉鋪
 ✓ 727135
 PASS resize
 
-check-content12 / core
+check-content17 / core
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 成员主页 视频播放数 · 增减 较 2026-11-29
-✓ 每月听众 73 / 76 2026.12.27
+✓ 每月听众 73 / 77 2026.12.27
 ✓ 艺人主页 1,018,525
 ✓ 成员主页 视频播放数 · 增减
 PASS core
 
-check-content12-regress / replay
+check-content17-duo / replay
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 最新 12-26
@@ -320,12 +646,12 @@ check-content12-regress / replay
 ✓ 总量 / 30 天变化 订阅数
 PASS replay
 
-check-content12-regress / music
+check-content17-hosted-rest2 / music
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
-✓ 62 / 76 2026.12.29
+✓ 62 / 77 2026.12.29
 ✓ 暂无 30 天增量 查看总量
-✓ Spotify 关注者 73 / 76
+✓ Spotify 关注者 73 / 77
 ✓ 30 天变化 / 总量
 ✓ 个人趋势 1,018,525 星街すいせい
 ✓ 订阅数 2,940,000
@@ -335,7 +661,7 @@ check-content12-regress / music
 ✓ 还没有关注的成员
 PASS music
 
-check-content12-regress / gaps
+check-content17-hosted-rest2 / gaps
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 暂无作品选录
 ✓ 个人趋势 167,202 原创曲播放数 无记录
@@ -345,18 +671,18 @@ check-content12-regress / gaps
 ✓ 暂无每月听众 其他指标可单独查看
 PASS gaps
 
-check-content12-regress / phone
+check-content17-hosted-rest2 / phone
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 成员主页 视频播放数 · 增减
-✓ 2026.12.27 73 / 76
+✓ 2026.12.27 73 / 77
 ✓ 艺人主页 1,018,525
 ✓ 个人趋势 星街すいせい 1,018,525
 ✓ 音乐榜 星街すいせい 1,018,525 2026.12.27
 ✓ 音乐榜
 PASS phone
 
-check-content12-regress / cursor
+check-content17-hosted-rest2 / cursor
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 2026-12-29 视频播放数 · 增减
@@ -366,18 +692,18 @@ check-content12-regress / cursor
 ✓ 视频播放数
 PASS cursor
 
-check-content12-regress / touch
+check-content17-hosted-rest2 / touch
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 成员主页 视频播放数 · 增减
-✓ 2026.12.27 73 / 76
+✓ 2026.12.27 73 / 77
 ✓ 艺人主页 1,018,525
 ✓ 个人趋势 星街すいせい 1,018,525
 ✓ 音乐榜 星街すいせい 1,018,525 2026.12.27
 ✓ 音乐榜
 PASS touch
 
-check-content12-regress / search
+check-content17-hosted-rest2 / search
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ 星街すいせい
 ✓ 星街すいせい · 翻唱
@@ -396,18 +722,18 @@ check-content12-regress / search
 ✓ 共同记录 兎田ぺこら 2026-12-24
 PASS search
 
-check-content12-regress / navigation
+check-content17-hosted-rest2 / navigation
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 2026.12.28
 ✓ 2026.12.27
 ✓ 2026.12.24
 ✓ 2026.12.29
-✓ 2026.12.08
+✓ 2026.12.06
 ✓ 云端交互预览
 PASS navigation
 
-check-content12-regress / sizes
+check-content17-hosted-rest2 / sizes
 ✓ 2026-12-29 22:10 索菲婭 直播预告 往期节目 THEY SAID
 ✓ · UTC
 ✓ 音乐榜 每月听众 2026.12.27
@@ -418,49 +744,60 @@ check-content12-regress / sizes
 PASS sizes
 
 Screenshots · source run, interaction and file
-check-content12 / discover / discover.png
-check-content12 / discover / collaboration.png
-check-content12 / discover / singing.png
-check-content12 / discover / covers.png
-check-content12 / discover / original-mv.png
-check-content12 / discover / creator.png
-check-content12 / discover / releases.png
-check-content12 / clips / clips.png
-check-content12 / clips / clip-detail.png
-check-content12 / clips / program-search.png
-check-content12 / clips / upcoming.png
-check-content12-wk / typing / typed-search.png
-check-content12 / core / now.png
-check-content12 / core / now-trend.png
-check-content12 / core / music.png
-check-content12 / core / music-trend.png
-check-content12-hosted / home / home.png
-check-content12-hosted / home / program.png
-check-content12-hosted / home / watch-later.png
-check-content12-hosted / mini / singing-detail.png
-check-content12-hosted / mini / mini.png
-check-content12-hosted / mini / mini-on-now.png
-check-content12 / carry / mini-in-chart.png
-check-content12 / resize / content-foldable.png
-check-content12 / resize / content-rotated.png
-check-content12 / resize / content-narrow.png
-check-content12 / resize / content-tablet.png
-check-content12 / resize / narrow-home.png
-check-content12 / resize / narrow-music.png
-check-content12-night / home / home-dark.png
-check-content12-night / discover / music-dark.png
-check-content12-night / discover / collaboration-dark.png
-check-content12-regress / search / karaoke.png
-check-content12-regress / search / official-link.png
-check-content12-regress / search / compare.png
-check-content12-regress / gaps / single-series.png
-check-content12-regress / music / missing.png
-check-content12-regress / music / artist.png
-check-content12-regress / music / artist-originals.png
-check-content12-regress / cursor / cursor.png
-check-content12-regress / cursor / sources.png
-check-content12-regress / replay / dates.png
-check-content12-regress / replay / older-dates.png
+check-content17-hosted-rest1 / credits / clip-guests.png
+check-content17-hosted-rest1 / credits / guest-shows.png
+check-content17-hosted-rest1 / credits / guest-followed.png
+check-content17-hosted-rest1 / credits / guest-search.png
+check-content17-hosted / wide / lead-812.png
+check-content17-hosted / wide / lead-800.png
+check-content17-hosted / wide / wide-music.png
+check-content17-hosted / wide / wide-collaboration.png
+check-content17-hosted / wide / wide-karaoke.png
+check-content17-hosted / wide / wide-mini.png
+check-content17-hosted / wide / wide-program.png
+check-content17-hosted-rest1 / discover / discover.png
+check-content17-hosted-rest1 / discover / collaboration.png
+check-content17-hosted-rest1 / discover / singing.png
+check-content17-hosted-rest1 / discover / covers.png
+check-content17-hosted-rest1 / discover / original-mv.png
+check-content17-hosted-rest1 / discover / creator.png
+check-content17-hosted-rest1 / discover / releases.png
+check-content17-hosted-rest1 / clips / clips.png
+check-content17-hosted-rest1 / clips / clip-detail.png
+check-content17-hosted-rest1 / clips / program-search.png
+check-content17-hosted-rest1 / clips / upcoming.png
+check-content17-hosted-wk / typing / typed-search.png
+check-content17-hosted-redo / core / now.png
+check-content17-hosted-redo / core / now-trend.png
+check-content17-hosted-redo / core / music.png
+check-content17-hosted-redo / core / music-trend.png
+check-content17-hosted / home / home.png
+check-content17-hosted / home / program.png
+check-content17-hosted / home / watch-later.png
+check-content17-hosted / mini / singing-detail.png
+check-content17-hosted / mini / mini.png
+check-content17-hosted / mini / mini-on-now.png
+check-content17-hosted-rest1 / carry / mini-in-chart.png
+check-content17-hosted / resize / content-foldable.png
+check-content17-hosted / resize / content-rotated.png
+check-content17-hosted / resize / content-narrow.png
+check-content17-hosted / resize / content-tablet.png
+check-content17-hosted / resize / narrow-home.png
+check-content17-hosted / resize / narrow-music.png
+check-content17-night / home / home-dark.png
+check-content17-night / discover / music-dark.png
+check-content17-night / discover / collaboration-dark.png
+check-content17-hosted-rest2 / search / karaoke.png
+check-content17-hosted-rest2 / search / official-link.png
+check-content17-hosted-rest2 / search / compare.png
+check-content17-hosted-rest2 / gaps / single-series.png
+check-content17-hosted-rest2 / music / missing.png
+check-content17-hosted-rest2 / music / artist.png
+check-content17-hosted-rest2 / music / artist-originals.png
+check-content17-hosted-rest2 / cursor / cursor.png
+check-content17-hosted-rest2 / cursor / sources.png
+check-content17-hosted-rest1 / replay / dates.png
+check-content17-hosted-rest1 / replay / older-dates.png
 
 Earlier builds in this session · WebKit startup comparison before the final app build
 Build content6 · webkit 26.5 light headless
@@ -556,54 +893,159 @@ Attempt 6 touch
 PASS touch 19.8s
 Cold starts 6 / 6
 PASS startup
+Build content12 · webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 18.5s
+Attempt 2 touch
+PASS touch 15.9s
+Attempt 3 pointer
+PASS pointer 17.9s
+Attempt 4 touch
+PASS touch 15.8s
+Attempt 5 pointer
+PASS pointer 14.5s
+Attempt 6 touch
+PASS touch 13.5s
+Attempt 7 pointer
+PASS pointer 14.8s
+Attempt 8 touch
+PASS touch 15.3s
+Attempt 9 pointer
+PASS pointer 13.4s
+Attempt 10 touch
+PASS touch 14.7s
+Cold starts 10 / 10
+PASS startup
+Build content15 · webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 19.6s
+Attempt 2 touch
+PASS touch 15.3s
+Attempt 3 pointer
+PASS pointer 15.2s
+Attempt 4 touch
+PASS touch 21.0s
+Attempt 5 pointer
+PASS pointer 15.1s
+Attempt 6 touch
+PASS touch 15.5s
+Attempt 7 pointer
+Failed start
+Attempt 8 touch
+PASS touch 17.0s
+Attempt 9 pointer
+PASS pointer 17.0s
+Attempt 10 touch
+PASS touch 17.7s
+Cold starts 9 / 10
+Recovered after reload 1 / 1
+Build trial16 · webkit 26.5 light headless
+Attempt 1 pointer
+PASS pointer 18.1s
+Attempt 2 touch
+PASS touch 15.1s
+Attempt 3 pointer
+PASS pointer 14.6s
+Attempt 4 touch
+PASS touch 16.2s
+Attempt 5 pointer
+PASS pointer 18.0s
+Attempt 6 touch
+PASS touch 18.3s
+Attempt 7 pointer
+PASS pointer 14.1s
+Attempt 8 touch
+PASS touch 15.5s
+Attempt 9 pointer
+PASS pointer 18.0s
+Attempt 10 touch
+Failed start
+Cold starts 9 / 10
+Recovered after reload 1 / 1
+
+Separate catalogue experiment, not part of the app · trial18
+WebAssembly SHA-256 ebed059a1b529f301a72856d7cdfc582d7a0516909eedc54660545d21111e635
+Attempt 1 pointer
+PASS pointer 18.1s
+Attempt 2 touch
+PASS touch 20.4s
+Attempt 3 pointer
+PASS pointer 20.0s
+Attempt 4 touch
+PASS touch 21.8s
+Attempt 5 pointer
+PASS pointer 18.8s
+Attempt 6 touch
+PASS touch 20.0s
+Attempt 7 pointer
+Failed start
+Attempt 8 touch
+Failed start
+Attempt 9 pointer
+PASS pointer 19.3s
+Attempt 10 touch
+Failed start
+Cold starts 7 / 10
+Recovered after reload 3 / 3
 
 Unedited captures · SHA-256
 565cfa43a07f9b72c0d99ba89db114f7a4ec168b2b52320d00e755815baefa47  Images/artist-originals.png
 ef55dd7f58db5e7b83538ca56e5f23889b4416f453b0d1d04117babd6546afe8  Images/artist.png
-d79031a3468ad37a4d8e3645b55b61a180d971344a14241f9634e850d81d2c8f  Images/clip-detail.png
+db356e2e675958aa7995df50491cf8638d0b30b3ac11638cca53243ef0ead642  Images/clip-detail.png
+75c9701e763229db3f3d48a0f4d78edc507d046c01cc52114a3804643ec0d60d  Images/clip-guests.png
 d208b68b5efb27e14c29149ba6276bc787803bbcb517435e542af0875569df3c  Images/clips.png
-2cecbdbf6810ef543ebc9e1297ead9c09714e48e84efc15ef2b4db6fa63b4c9a  Images/collaboration-dark.png
-fc904aa19a9dfa3253fc0c7581f3cec9f0887d03814ac0593e3e2f144d2b64d0  Images/collaboration.png
+d77402cdcbd25acdbd725bbbc23c7575d052414df170a976edbb89ae1968d47c  Images/collaboration-dark.png
+1f1c4bfa37b7377ef530157a808c905e8224955101f75801c07f4b783f4d26e3  Images/collaboration.png
 a4a8366122bdfe63c87117e4646c6efb201261c3f89cf372250cf062e8a47fc2  Images/compare.png
 a4a2bb683146048ea7e315e24eb870087c333d981396e580b269801111808c62  Images/content-foldable.png
 570f76b37b405daf59fc3f614aa90def9a95342fcd8296e96c66a2a02cd5d83e  Images/content-narrow.png
-1511b21ffa9d71d67892bf019552b9dfd56c14733d6dd5c5de6d5262af6c3536  Images/content-rotated.png
+064264f0dc4c3da29491b4e0fbd4a57331c91385bd9c1fa93e5bba40cbaa010f  Images/content-rotated.png
 9ec54f8f6ccd911660b39720df8c9f78cd64309e52d43b80067a2226b8d283ef  Images/content-tablet.png
-e0587e62a9097c055bc35f719db0df070c5044d7c2327d69b66d6fcf26100629  Images/core-checks.png
-726ef87b259b20c20c4016c1788468bd9207932f6624e8bf84c12205a271a52a  Images/covers.png
+bf0983c0b29b36dcc4a6a44650723dcad8b82c3c04ec301e3a67068fcb618f77  Images/core-checks.png
+463a1872e317352d66bf021ec0d8d08ddfee7f611aae72805a34f4257061805f  Images/covers.png
 4f0d05219612f770ef81c70a324953b3f5967c0ecd09c5b56786fb83a56e5e83  Images/creator.png
-ecbda226e617dcdd40c97ae1385638b29dc4ff1b03582bbf34111f6bc6138aad  Images/cursor.png
-bff857f9de424620f9095eb018283695783fdafa383c866538d0ca9859d625a6  Images/dates.png
-c6cb59b2a567db5acafba367ba374e15ce525f4ca0324be6b67084a48baad58a  Images/discover.png
-ac311baa63d1861f614e2f8c283ec4ed3121d408af7fba7f8340f4ff337dfe98  Images/home-dark.png
-7192d9c59f46a541abc1f4fcae259fd368015ffcf311d3e6fc72bbcce71bd5df  Images/home.png
+2f34ea66ed21652c70871b5a59894468d811f3071181b6ecb15d2c6da06be761  Images/cursor.png
+6053b3248aec77f7500821fd3c32815473b44d2815ec89c2e6dc1a46b21a1d35  Images/dates.png
+5b5e4169c2f45bde36f73fcefd064475213ddc7398ad49e2eb86f95e42be55f9  Images/discover.png
+c0ba119a7b7eddbf2c3de13b0d431edd19853eb396391239f9d17e25a3b1a371  Images/guest-followed.png
+32ae1cf2395c25310f6d1fc13a612fc7226e7e25cc1bd80a4c268141f2af2442  Images/guest-search.png
+4651afe8b573cebb1cd79c35525e1d3b26c03c289cc0aa51f2922a56d2fbe009  Images/guest-shows.png
+7027e0e9874dfb764127d070038ad9b91af5c117a9cf4d45aee54bd37f1c2f9a  Images/home-dark.png
+63c289c520f7e8741bcdc6f24f695be82cff7cc5deb480ad60bbf787017296c8  Images/home.png
 6289a4059a171550eb522c7286c9771cdc5d9a7bedca8571d0889563b5807b9c  Images/karaoke.png
-026466740eb3b34939ebc2d7bd42d58c378253f025a512b6f46816cf805fc6ae  Images/mini-in-chart.png
-31b1709712ba328314e3446a0f1b9a8f48a48e7981e074bb3ae7cb88dbcc6b4b  Images/mini-on-now.png
-3f8548431281f72769328e548954b690686d3c039092ee9d9fc83356a47bade3  Images/mini.png
+d45fd9b9ec6745dc12932352feaadd39dbc3776d0ba0fce8cd99a71eb8df1997  Images/lead-800.png
+9d6df642584d6ed6bdaa0809e290c859d1a78d9cbe2a297a6b3128fa16ebf327  Images/lead-812.png
+aa989efba36ec3fb0beebb7872b28bfa5c3b44e4584b4c659eceada1c4c8d9e9  Images/mini-in-chart.png
+56d109c5d5f1542f089f2c134d26d668be16eaef4afd8e554347131d2b851b31  Images/mini-on-now.png
+16d5924680d65f89bfbd79f6d09aa7dd6bb9ac24939671dbc3d01c65bff70efd  Images/mini.png
 d2f9c25d58db5f449b8100fcd6411150ff242a28bc18203f12a3857008bd7cf2  Images/missing.png
-176b86a12defcce370976524f0718e51a781df8689124c6ce96322b412f62287  Images/music-dark.png
-cb6ff8ce6907e42fc4ae854cbf791a068c69432a5d7bff563dd837e478f6bfea  Images/music-trend.png
-0fe7b59d35b0be77d19766ccd679100f0b34950b3330f1df3bcfbbf7d9455a46  Images/music.png
-1f8d8982c3df86cf862e3573e094d69fa390371fecddedbeb17eab9e01ccd302  Images/narrow-home.png
-4744d898b9433da1a2a9f299c149e48b2a2a80920984f6cbc46ee51e5d8044ce  Images/narrow-music.png
-71e604f21c632fb229e6458ba3bb85bc2fefc83ab4d98ce0a8688f46238d62e0  Images/now-trend.png
-8066ef9f9d62e84f2a2bf33053f8f5712c667d778377fb11dfa9e09000a7a45f  Images/now.png
+5dd88b99420c35dfe43c2ccb30915424f39b6e0328fba65cf3bca2b0df43b6cf  Images/music-dark.png
+83bf704c61f61254e63f2608fd2834c69368b74117e5b6c3b994a9dc5a2ad9d0  Images/music-trend.png
+4a3d529650bb5a05f466ca8eb343985c68ff0d782264782928edf3402646b9e5  Images/music.png
+697b5f88c1e11931bb6b1817ca4b462df5d0596504c9a4445887034569c9c08d  Images/narrow-home.png
+4b138df561bce600d04b7130d440ee476dfa2531292c7cfc32c241c506a18438  Images/narrow-music.png
+ade0d1f2d50dcae07f211547795bf50e399ecb33c1fd8da3c299809bb49d207f  Images/now-trend.png
+ec4a7099227ce704c33a89436c59fb66504f1f859e1c1f9c7a2c452e5afb5696  Images/now.png
 6853b4e4b6eddf659733370620dadf02e3fd72b3b410855be0258f74558200b4  Images/official-link.png
-e9a4d4693f8578eccecac2a3daa931ab3645a18505f4b70de1715d8f1d66c994  Images/older-dates.png
-64fc62bf1d95a69006d07964af8157d216df9bd704b50cfa9db80ccad7a6b6e7  Images/original-mv.png
-b1341d631fa2dc92ebde7f3bee0434a763a38c144fc410160559a20019c58df3  Images/program-checks.png
-f385ed2939a947ae568aa85b50b9d8d06f888a529a1d4bcec963cc6f99e7f304  Images/program-search.png
-6784efba1e533a766870ebc14c9b2bf2f122f490979a33f9a6f314223efa77e7  Images/program.png
-e3a6f317052c638a4d49ee4f76e93e290b900359a744d95896f1600044f5fb20  Images/public-checks.png
-ed4b60e5efd2be0179a931f95d5a86c3b0edf2d27ecbad477f3c9eafb45b7fcc  Images/releases.png
-a8d5490df7e58194201891fa1d42c3db683aabff66dfb1ef0667a3d0af27b9ff  Images/singing-detail.png
+3d1bf74bbe1d5cfb650a11583b8f4ad66d3b302f8f39838510f493e3d6aef4a5  Images/older-dates.png
+ccdb7f4d1d393565d664f881c8858f6c25e7281a342953d7775618475b422530  Images/original-mv.png
+7eadac9d1b81d39107de6a2b0fc685cb250d71feab1c6bbedeca32fd21ccfffc  Images/program-checks.png
+2c47f46c99c35e1c7598658c345c591b3c92d06fc0c0ca77e0e506f7ffa63326  Images/program-search.png
+fba62985dcade623fc19117385540964b036629782bd6a5d3381bb5557db0f58  Images/program.png
+c4ee848057c3868fd8a33cbf65c050c3f68c88f57cc448153bdb66f8910f4d14  Images/public-checks.png
+8225910ef07494ec036c5fa52e7ec41e51bc24fd767e076a0a061f8b1115afe3  Images/releases.png
+059dafa05472e9268fe3cee70bcada47cfd20a417679860bcd148c888188a901  Images/singing-detail.png
 4bb8ac3a0703688db351fde9e33e58038fd8d7fcdaf72bc8793e459ebc6bbc62  Images/singing.png
 dbd3ae7060c842bf2e54b92b07a7c6658123a04d20e76ff2657b1d57962c9f19  Images/single-series.png
 60c296d9a7f05348b713d61c0ae83b0d029717eb6a4481bbb1b02512e943ac4e  Images/sources.png
 fcf7870a5d1a2634ce69372271ab7bfa2315008dfa26371443e0f10c18f5cefe  Images/typed-search.png
 074fdbf8eb0bb04665bfd6224e819e81fa5ce2cfeaba5ce0e4dfa1acabeb1dfa  Images/upcoming.png
 8461190227cec6b279c4935a1b704a0ac604c71fc9c20650cee574277aa75625  Images/watch-later.png
-9d7d4abfdd8da66cc329bc4a854bc1bb84755f9c3b97ff84774032965f89e442  Images/webkit-checks.png
-17f7c735a3ef171cba9712f9464f379209c816a9a6b55fec92afdbd0513c0881  Images/webkit-program-checks.png
-b5a3b4ea15386041e480b5a0829b671c0375a1b4299a5fa8bc36edd62dae93b2  Images/webkit-public-checks.png
+7030b39cae229a14f35afe38fb6b693a8f71451715e0a5dce2668e40d091430c  Images/webkit-checks.png
+2a81e8f769e4caf29a2217be9992ccf1af96d431ec7f11bd43e58b3128f13e3b  Images/webkit-program-checks.png
+1b575369b66458addd36bc8986994cae0fbd1b287547de0d1f4677ff2e56c660  Images/webkit-public-checks.png
+f407794627d3de2e169f737a58d57950e0a85ea48903c60e9d5085b87493992a  Images/wide-collaboration.png
+0a54033805ecabae7dd45c5019bf0e1f1a53686199abc0737084e7445b0071a7  Images/wide-karaoke.png
+dcfb9f057b433211bd0e7f94bacf4d8aecc5c581285db1f3f1c357a8c5d86165  Images/wide-mini.png
+f6ac8cbe047d1b0c2aff52703e02bcd12c2847b26dacf2872f9b828d9f0c42c7  Images/wide-music.png
+5c19d5d39bcf0da082b74d2dc5ec1b5baea49ae542cf3766bca6ab78fee038cb  Images/wide-program.png

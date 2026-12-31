@@ -353,6 +353,60 @@ enum Checks {
                 && restored.scheduleAt == older.scheduleAt, "retain source dates when repairing cached credits")
     }
 
+    /// VSTATS can be unavailable even when the channel's official schedule
+    /// refreshes successfully. Only reuse a title for the same YouTube ID.
+    private static func scheduleContinuity(_ t: inout Log, prior: Bulletin, live: String) async throws {
+        let tick = FeedSeed.collected
+        let normal = live.replacingOccurrences(of: "border:3px red solid", with: "color:blue")
+        let next = normal.replacingOccurrences(of: "abcdefghijk", with: "n1234567890")
+            .replacingOccurrences(of: "23:01:13", with: "23:55:00")
+        let past = normal.replacingOccurrences(of: "abcdefghijk", with: "p1234567890")
+            .replacingOccurrences(of: "23:01:13", with: "21:00:00")
+
+        var requests = [GuideSource]()
+        let degraded = await GuideRefresh.execute(from: prior, at: tick + 600, force: false) { source in
+            requests.append(source)
+            guard source == .schedule else { throw SourceError.unavailable }
+            return live + live + next + past
+        }
+        let rows = degraded.feed.schedule
+        let onAir = rows.filter { $0.kind == .live }
+        let upcoming = rows.first { $0.key == "n1234567890" }
+        t.check(requests == [.schedule, .current, .next, .recent], "only request relevant title pages")
+        t.check(degraded.updated == 1 && degraded.feed.scheduleAt == tick + 600, "official schedule survives title outage")
+        t.check(onAir.count == 1 && onAir.first?.key == "abcdefghijk" && onAir.first?.title == "A & B",
+                "repeated live card keeps its cached title once")
+        t.check(upcoming?.kind == .planned && upcoming?.title == "" && upcoming?.headline == "ときのそら · 直播日程",
+                "a different show from the same channel never inherits a cached title")
+        t.check(!rows.contains { $0.key == "p1234567890" }, "omit past broadcasts without an identified title")
+
+        let ended = await GuideRefresh.execute(from: degraded.feed, at: tick + 900, force: false) { source in
+            guard source == .schedule else { throw SourceError.unavailable }
+            return normal + next
+        }
+        let replay = ended.feed.schedule.first { $0.key == "abcdefghijk" }
+        t.check(replay?.kind == .archive && replay?.title == "A & B" && replay?.stamp == onAir.first?.stamp,
+                "new schedule changes an old live card into a titled archive")
+        t.check(!ended.feed.schedule.contains { $0.kind == .live }, "cached titles cannot revive a live badge")
+        let corrected = await GuideRefresh.execute(from: ended.feed, at: tick + 1200, force: false) { source in
+            if source == .schedule { return normal + next }
+            if source == .recent { return #"<a href="/video/abcdefghijk" title="Retitled">Replay</a>"# }
+            throw SourceError.unavailable
+        }
+        t.check(corrected.feed.schedule.first { $0.key == "abcdefghijk" }?.title == "Retitled",
+                "new title for an exact match takes precedence over the cache")
+        let removed = await GuideRefresh.execute(from: corrected.feed, at: tick + 1500, force: false) { source in
+            guard source == .schedule else { throw SourceError.unavailable }
+            return next
+        }
+        let retained = removed.feed.schedule.filter { $0.key == "abcdefghijk" }
+        t.check(retained.count == 1 && retained.first?.kind == .archive && retained.first?.title == "Retitled",
+                "a verified archive remains after leaving the schedule")
+        let bytes = try JSONEncoder().encode(removed.feed)
+        let restored = try GuideRefresh.decode(bytes, now: tick + 1500)
+        t.check(restored == removed.feed && restored.clipsAt == prior.clipsAt, "title continuity survives cache restore")
+    }
+
     static func sources() async throws -> Log {
         var t = Log()
         let partial = channelHeader + dates + "var U=[9,10,20];var V=[92];"
@@ -544,6 +598,7 @@ enum Checks {
         }
         t.check(requested == [.schedule, .current] && partialFeed.feed.schedule.first?.title == "A & B", "schedule-only refresh")
         t.check(partialFeed.feed.clipsAt == tick && partialFeed.feed.releasesAt == tick, "independent clock")
+        try await scheduleContinuity(&t, prior: partialFeed.feed, live: feedDoc)
         let offlineGuide = await GuideRefresh.execute(from: .bundled, at: tick+43200, force: false) { _ in
             throw SourceError.restricted
         }

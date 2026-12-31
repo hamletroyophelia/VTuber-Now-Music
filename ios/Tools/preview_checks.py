@@ -3,12 +3,14 @@
 
 These dated checks use the app's public 2026-12-29 snapshot. They never inject
 data, modify the viewer, open destination links or access an external account.
-Run each suite against a new viewer page. Screenshots contain the app frame.
+Repeat --flow to share a browser process. Each flow opens a fresh context.
+Screenshots contain the app frame unless the viewer itself is under test.
 """
 import argparse
 from pathlib import Path
 import re
 import time
+import traceback
 from playwright.sync_api import sync_playwright, Error as BrowserError
 
 
@@ -850,10 +852,34 @@ def check_starts(browser, args):
         raise AssertionError(f"Failed starts {failures}")
 
 
+def check_flow(browser, args):
+    """Run one flow, keeping the original assertion even if the viewer closes."""
+    try:
+        if args.flow == "startup":
+            check_starts(browser, args)
+        else:
+            preview = Preview(browser, args)
+            getattr(preview, args.flow)()
+        print("PASS", args.flow, flush=True)
+    except (BrowserError, AssertionError):
+        if args.output and args.flow != "startup" and browser.contexts:
+            args.output.mkdir(parents=True, exist_ok=True)
+            pages = browser.contexts[-1].pages
+            if pages:
+                try:
+                    pages[-1].screenshot(path=args.output / (args.flow + "-failed.png"))
+                except BrowserError:
+                    pass
+        raise
+    finally:
+        for context in browser.contexts:
+            context.close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
-    parser.add_argument("--flow", required=True, choices=[
+    parser.add_argument("--flow", required=True, action="append", choices=[
         "home", "early", "typing", "clips", "shelves", "credits", "guests", "discover", "mini", "carry", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
@@ -868,6 +894,8 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--scheme", choices=["light", "dark"], default="light")
     args = parser.parse_args()
+    if len(set(args.flow)) != len(args.flow):
+        parser.error("Use distinct --flow names to avoid overwriting screenshots")
     with sync_playwright() as api:
         if args.webkit:
             browser = api.webkit.launch(headless=not args.headed,
@@ -876,18 +904,24 @@ def main():
             browser = api.chromium.launch(headless=not args.headed, executable_path=args.chromium)
         print(browser.browser_type.name, browser.version, args.scheme,
               "headed" if args.headed else "headless", flush=True)
+        failures = []
         try:
-            if args.flow == "startup":
-                check_starts(browser, args)
-            else:
-                preview = Preview(browser, args)
-                getattr(preview, args.flow)()
-            print("PASS", args.flow)
-        except (BrowserError, AssertionError):
-            if args.output and args.flow != "startup" and browser.contexts:
-                args.output.mkdir(parents=True, exist_ok=True)
-                browser.contexts[-1].pages[-1].screenshot(path=args.output / (args.flow + "-failed.png"))
-            raise
+            for flow in args.flow:
+                case = argparse.Namespace(**vars(args))
+                case.flow = flow
+                if len(args.flow) > 1:
+                    print("Checking", flow, flush=True)
+                    if args.output:
+                        case.output = args.output / flow
+                try:
+                    check_flow(browser, case)
+                except (BrowserError, AssertionError):
+                    if len(args.flow) == 1:
+                        raise
+                    traceback.print_exc()
+                    failures.append(flow)
+            if failures:
+                raise AssertionError("Incomplete flows: " + ", ".join(failures))
         finally:
             browser.close()
 
