@@ -63,3 +63,66 @@ Android 8.0，API 26，480 × 960 像素，240 dpi，x86_64。此设备先由 0.
 | 已收藏的切片 | 原片和出处 | 四位嘉宾和关注状态 |
 |:--:|:--:|:--:|
 | [<img src="tab33-clip-info.png" width="243" alt="已收藏的切片">](tab33-clip-info.png) | [<img src="tab33-clip-guests.png" width="243" alt="原片和出处">](tab33-clip-guests.png) | [<img src="tab33-clip-credit.png" width="243" alt="四位嘉宾和关注状态">](tab33-clip-credit.png) |
+
+## 矮横屏的直播、烤肉与歌回
+
+Android 8.0，API 26，1152 × 540 像素，240 dpi，x86_64。在[原有的 0.3.2 设备](../0.3.2/fresh32-home.png)上覆盖安装 0.3.3。旧版的快照时间曾在顶部和首条直播下方同时出现。升级后，滑到烤肉时快照时间移到顶栏，滑回首卡时回到节目下方。下列三个停留位置的应用节点中都只出现一次快照时间。
+
+| 升级后打开 Now | 滚动到中文烤肉 | 滑回直播首卡 |
+|:--:|:--:|:--:|
+| [<img src="fresh33-home.png" width="243" alt="升级后打开 Now">](fresh33-home.png) | [<img src="fresh33-scrolled.png" width="243" alt="滚动到中文烤肉">](fresh33-scrolled.png) | [<img src="fresh33-unpin.png" width="243" alt="滑回直播首卡">](fresh33-unpin.png) |
+
+| 四人合作翻唱 | 切到歌回 |
+|:--:|:--:|
+| [<img src="fresh33-music.png" width="368" alt="四人合作翻唱">](fresh33-music.png) | [<img src="fresh33-karaoke.png" width="368" alt="切到歌回">](fresh33-karaoke.png) |
+
+| 空的关注动态 | 还没有收藏 | 点「去 Now 找节目」返回 |
+|:--:|:--:|:--:|
+| [<img src="fresh33-following.png" width="243" alt="空的关注动态">](fresh33-following.png) | [<img src="fresh33-saved.png" width="243" alt="还没有收藏">](fresh33-saved.png) | [<img src="fresh33-return-now.png" width="243" alt="点「去 Now 找节目」返回">](fresh33-return-now.png) |
+
+## Android 9 的节目与音乐
+
+API 28，720 × 1560 像素，300 dpi，x86_64。此设备保留了[0.3.0 的节目单与公开历史](../0.3.0/README.md)。从系统入口重开，直播卡下方可见中文烤肉。打开 Music 可以直接进入合作翻唱和歌回。
+
+| Now 首页 | 烤肉与字幕组 | Music 精选 | 歌回 |
+|:--:|:--:|:--:|:--:|
+| [<img src="v28p33-home.png" width="188" alt="Now 首页">](v28p33-home.png) | [<img src="v28p33-clips.png" width="188" alt="烤肉与字幕组">](v28p33-clips.png) | [<img src="v28p33-music.png" width="188" alt="Music 精选">](v28p33-music.png) | [<img src="v28p33-karaoke.png" width="188" alt="歌回">](v28p33-karaoke.png) |
+
+| 采集时在播 | 按时间排列的预告 | 有标题的往期节目 |
+|:--:|:--:|:--:|
+| [<img src="v28p33-live.png" width="243" alt="采集时在播">](v28p33-live.png) | [<img src="v28p33-next.png" width="243" alt="按时间排列的预告">](v28p33-next.png) | [<img src="v28p33-archives.png" width="243" alt="有标题的往期节目">](v28p33-archives.png) |
+
+| 全部 MV | 原创 | 翻唱 | 官方发行 |
+|:--:|:--:|:--:|:--:|
+| [<img src="v28p33-mv.png" width="188" alt="全部 MV">](v28p33-mv.png) | [<img src="v28p33-original.png" width="188" alt="原创">](v28p33-original.png) | [<img src="v28p33-cover.png" width="188" alt="翻唱">](v28p33-cover.png) | [<img src="v28p33-release.png" width="188" alt="官方发行">](v28p33-release.png) |
+
+### 从 Music 选中歌回，回到上一页的往期节目
+
+在歌回详情选择「选作当前曲目」。返回 Now 后仍停在上次选中的「往期」。点迷你栏看平台入口，收起选项，再清除当前选择。最后检查原来的节目仍在，当前选曲已经清空。未启动外部播放器。
+
+| 节目详情与选曲 | 迷你栏 | 切回 Now |
+|:--:|:--:|:--:|
+| [<img src="v28p33-song.png" width="243" alt="节目详情与选曲">](v28p33-song.png) | [<img src="v28p33-mini.png" width="243" alt="迷你栏">](v28p33-mini.png) | [<img src="v28p33-now-mini.png" width="243" alt="切回 Now">](v28p33-now-mini.png) |
+
+| 官方播放选项 | 清除选曲后 |
+|:--:|:--:|
+| [<img src="v28p33-options.png" width="300" alt="官方播放选项">](v28p33-options.png) | [<img src="v28p33-clear.png" width="300" alt="清除选曲后">](v28p33-clear.png) |
+
+### 从节目页进入排行，核对已有历史
+
+原有数据取自这台设备之前保存的公开历史。先点 Now 右上角的「排行」，切到视频播放。最新一期只有一人有数据，选择「查看 12.23 · 76 人」再打开星街すいせい。返回节目页，切到 Music 进入每月听众排行，点同一位艺人。
+
+| Now 初次进入 | 最新一期仅有 1 人 | 回到 76 人有记录的日期 |
+|:--:|:--:|:--:|
+| [<img src="v28p33-nboard.png" width="243" alt="Now 初次进入">](v28p33-nboard.png) | [<img src="v28p33-nviews.png" width="243" alt="最新一期仅有 1 人">](v28p33-nviews.png) | [<img src="v28p33-nviewsfull.png" width="243" alt="回到 76 人有记录的日期">](v28p33-nviewsfull.png) |
+
+| 视频播放趋势 | Music 排行 | 月听众趋势 |
+|:--:|:--:|:--:|
+| [<img src="v28p33-ntrend.png" width="243" alt="视频播放趋势">](v28p33-ntrend.png) | [<img src="v28p33-mboard.png" width="243" alt="Music 排行">](v28p33-mboard.png) | [<img src="v28p33-mtrend.png" width="243" alt="月听众趋势">](v28p33-mtrend.png) |
+
+两次安装前后，按 UI Automator 的原始文字和无障碍标签逐项比较了榜单中的整行数值、日期、关注状态、趋势总量和记录数。目录从 76 增到 77 个频道。没有记录的频道不会进入当日排行。
+
+| 已保存的观察 | 日期 | 总量 | 榜单变化 | 趋势记录 | 升级前的原图 |
+|---|---|---:|---:|---:|---|
+| Now 视频播放 | 2026-12-23 | 1,875,872,680 | 7 天增加 10,197,584 | 28 | [排行](../0.3.0/app28-nviewsfull.png) · [趋势](../0.3.0/app28-ntrend.png) |
+| Music 每月听众 | 2026-12-24 | 976,173 | 30 天增加 159,630 | 11 | [排行](../0.3.0/app28-mboard.png) · [趋势](../0.3.0/app28-mtrend.png) |

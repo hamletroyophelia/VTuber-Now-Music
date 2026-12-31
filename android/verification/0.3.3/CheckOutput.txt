@@ -476,6 +476,201 @@ clip-credit · * 414,605 取消关注百灯キョーコ
 clip-credit · * 414,707 关注鈴鳴つづり
 clip-credit · * 414,503 关注熱千めら
 
+fresh33 · device and installed artifact
+sdk_phone_x86_64-userdebug 8.0.0 OSR1.180418.004 4931640 test-keys
+x86_64,x86
+0
+26
+KernelPageSize:        4 kB
+Physical size: 1152x540
+Physical density: 240
+Thu Dec 31 18:42:45 UTC 2026
+8e7106bc10d9edc1b1fea0cb49c245ebd2f0db7beacdb69761b5a0fdf4280eb1  from-0.3.2.apk
+Prior package
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=6 minSdk=26 targetSdk=35
+    versionName=0.3.2-preview
+    firstInstallTime=2026-12-30 00:06:54
+    lastUpdateTime=2026-12-30 00:06:54
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS fresh33 x86_64
+Installed version
+userId=10065
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    firstInstallTime=2026-12-30 00:06:54
+    lastUpdateTime=2026-12-31 18:43:14
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+2758
+  mCurrentFocus=Window{52a570f u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-31 18:43:17.288  1495  2234 I am_proc_start: [0,2758,10065,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+
+Short landscape · timestamps in the app accessibility tree, local time
+fresh32-home 2 visible
+ - 267,92 快照 12/29 14:10 · 本地时间
+ - 264,405 快照 12/29 14:10 · 本地时间
+fresh33-home 1 visible
+ - 264,405 快照 12/29 14:10 · 本地时间
+fresh33-scrolled 1 visible
+ - 267,89 快照 12/29 14:10 · 本地时间
+fresh33-unpin 1 visible
+ - 264,376 快照 12/29 14:10 · 本地时间
+initial [('快照 12/29 14:10 · 本地时间', 405)]
+after scroll 1 [('快照 12/29 14:10 · 本地时间', 195)]
+after scroll 2 [('快照 12/29 14:10 · 本地时间', 89)]
+PASS pin [('快照 12/29 14:10 · 本地时间', 89)]
+back 1 [('快照 12/29 14:10 · 本地时间', 376)]
+PASS unpin [('快照 12/29 14:10 · 本地时间', 376)]
+home · * 600,286 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 600,286 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+scrolled · * 600,177 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+scrolled · * 600,177 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+unpin · * 600,257 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+music · * 600,280 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 600,280 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+karaoke · * 600,367 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 600,367 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+following · - 600,342 暂时没有关注动态
+saved · - 600,342 还没有收藏
+saved · * 600,456 去 Now 找节目
+return-now · * 600,286 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+
+v28p33 · device and installed artifact
+sdk_phone_x86_64-userdebug 9 PSR1.180720.012 4923214 test-keys
+x86_64,x86
+0
+28
+KernelPageSize:        4 kB
+Physical size: 720x1560
+Physical density: 300
+Thu Dec 31 19:02:40 UTC 2026
+9e121c43257425c5cfc9521c5c8a763eeed70c584ab7d15fdc5bbca18be5d8ef  from-0.3.0.apk
+Prior package
+userId=10067
+    primaryCpuAbi=x86_64
+    versionCode=4 minSdk=26 targetSdk=35
+    versionName=0.3.0-preview
+    firstInstallTime=2026-12-27 04:20:32
+    lastUpdateTime=2026-12-29 18:58:55
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+Success
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=dev.roy.vtuber/.MainActivity }
+Status: ok
+Activity: dev.roy.vtuber/.MainActivity
+PASS v28p33 x86_64
+Installed version
+userId=10067
+    primaryCpuAbi=x86_64
+    versionCode=7 minSdk=26 targetSdk=35
+    versionName=0.3.3-preview
+    firstInstallTime=2026-12-27 04:20:32
+    lastUpdateTime=2026-12-31 19:03:03
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+35ea758db0975f7766673bcfaf5e03d58dad876b6d36ee4f16a77b92e4181390  base.apk
+Activity and event excerpts
+2890
+  mCurrentFocus=Window{16b045a u0 dev.roy.vtuber/dev.roy.vtuber.MainActivity}
+12-31 19:03:36.668  1689  1783 I am_proc_start: [0,2890,10067,dev.roy.vtuber,activity,dev.roy.vtuber/.MainActivity]
+
+Android 9 content · Android launcher, tabs and two official destinations
+Selecting live 直播 226 218
+Selecting next 预告 361 218
+Selecting clips 烤肉 496 218
+Selecting archives 往期 631 218
+Selecting music Music 267 1395
+Selecting mv MV 192 218
+Selecting original 原创 304 218
+Selecting cover 翻唱 416 218
+Selecting release 发行 640 218
+Selecting karaoke 歌回 528 218
+Tap 歌回 2026-12-29 360 482
+Tap 选作当前曲目 423 1260
+Tap Now 84 1395
+Tap 寝かしつけ 189 1260
+Tap 收起播放选项 634 322
+Tap 关闭所选曲目 654 1260
+PASS v28p33 music
+home · * 360,578 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+home · * 360,1043 中文烤肉 查看全部
+home · * 360,1202 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+live · * 360,482 采集时在播 12/29 14:01 【歌枠】 夜にまったり歌っていこうか【ときのそら/ホロライブ】 ときのそら
+next · * 360,482 直播预告 12/29 15:30 【Hololive Dreams】THEY SAID FREE GACHA?!【hololive ｜ moona】 Moona
+next · * 360,482 直播预告 12/29 15:30 【Hololive Dreams】THEY SAID FREE GACHA?!【hololive ｜ moona】 Moona
+clips · * 360,482 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+clips · * 360,482 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+clips · * 360,482 中文烤肉 12/29 11:00 索菲婭把香檳汽水弄到大爆炸！全場慌成一團，只有玫拉一直在吃飯www【Hololive中文】【宙科索菲婭/熱千玫拉/百燈響子/鈴鳴綴】 宵夜烤肉鋪 Hololive中文
+archives · * 360,482 往期节目 12/29 12:16 【世界のアソビ大全51】ホロメン各位！ヨットしないか！？【ホロライブ/白上フブキ】 白上フブキ
+music · * 360,572 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 360,572 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+music · * 360,1032 歌回现场 查看全部
+mv · * 360,474 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+mv · * 360,868 MV 2026-12-26 ブラフマン 白上フブキ
+original · * 360,482 原创 MV 2026-12-23 たいくつ♡ロマンティカ feat.ニア・リストン 角巻わため
+original · * 360,482 原创 MV 2026-12-23 たいくつ♡ロマンティカ feat.ニア・リストン 角巻わため
+cover · * 360,474 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+cover · * 360,474 翻唱 MV 2026-12-28 めにしゅき♡ラッシュっしゅ! 不知火フレア、尾丸ポルカ、儒烏風亭らでん、虎金妃笑虎
+release · * 360,479 音乐发行 2026-12-17 Burning hope IRyS
+karaoke · * 360,482 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+karaoke · * 360,482 歌回 2026-12-29 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね
+song · - 360,917 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+song · * 423,1260 选作当前曲目
+mini · * 360,1260 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 360,482 往期节目 12/29 12:16 【世界のアソビ大全51】ホロメン各位！ヨットしないか！？【ホロライブ/白上フブキ】 白上フブキ
+now-mini · * 360,1260 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+now-mini · * 360,1260 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】 桃鈴ねね  ·  YouTube 在 YouTube 打开所选歌曲 关闭所选曲目
+options · * 360,1066 在 YouTube 播放
+options · * 360,1185 在 YouTube Music 打开
+options · - 360,826 【 歌枠 】ちゃんと寝かしつけ（予定）【 桃鈴ねね / hololive 】
+clear · * 360,482 往期节目 12/29 12:16 【世界のアソビ大全51】ホロメン各位！ヨットしないか！？【ホロライブ/白上フブキ】 白上フブキ
+
+Android 9 retained data · reinstall from 0.3.0, no history import during the upgrade
+Choosing 打开Now排行 排行 (477, 103)
+Choosing 视频播放 (522, 227)
+Choosing 最新仅 1 人有记录 查看 12.23 · 76 人 (360, 645)
+Choosing 第2名，星街すいせい，视频播放1,875,872,680，已关注，7天变化+10,197,584 (360, 1016)
+Choosing 返回 (53, 103)
+Choosing 返回内容 (77, 103)
+Choosing Music (267, 1395)
+Choosing 打开Music排行 排行 (477, 103)
+Choosing 第1名，星街すいせい，每月听众976,173，已关注，30天变化+159,630 (360, 819)
+Choosing 返回 (53, 103)
+Choosing 返回内容 (77, 103)
+PASS v28p33 boards
+Exact same accessibility values in app28-nviewsfull.png and v28p33-nviewsfull.png
+2026.12.23
+第2名，星街すいせい，视频播放1,875,872,680，已关注，7天变化+10,197,584
+Exact same accessibility values in app28-ntrend.png and v28p33-ntrend.png
+2026-12-23
+星街すいせい
+视频播放趋势图，共28条记录
+1,875,872,680
+Exact same accessibility values in app28-mboard.png and v28p33-mboard.png
+2026.12.24
+第1名，星街すいせい，每月听众976,173，已关注，30天变化+159,630
+Exact same accessibility values in app28-mtrend.png and v28p33-mtrend.png
+2026-12-24
+星街すいせい
+每月听众趋势图，共11条记录
+976,173
+nboard · * 360,871 第1名，星街すいせい，订阅数2,940,000，已关注，7天变化0
+nboard · * 360,645 最新仅 1 人有记录 查看 12.23 · 76 人
+nviews · * 360,873 第1名，星街すいせい，视频播放1,879,650,441，已关注，7天变化+7,469,236
+nviews · * 360,645 最新仅 1 人有记录 查看 12.23 · 76 人
+nviewsfull · * 122,555 只看关注 入榜 76 / 77
+nviewsfull · * 360,1016 第2名，星街すいせい，视频播放1,875,872,680，已关注，7天变化+10,197,584
+ntrend · - 360,1008 视频播放趋势图，共28条记录
+mboard · * 122,555 只看关注 入榜 73 / 77
+mboard · * 360,819 第1名，星街すいせい，每月听众976,173，已关注，30天变化+159,630
+mtrend · - 360,1008 每月听众趋势图，共11条记录
+
 Unedited emulator screenshots · SHA-256
 71bb2966020683642257dd6c9a2e8434cf7fa4a6cecd7951ad07e2e606ee76bc  clean33-cover.png
 0247e2837dce5c207f5eaecafd0e5acffe5901642690087fbbc6f019865589c1  clean33-following.png
@@ -484,6 +679,14 @@ da17bf444e95daa12ed83adf06352cc9323ea97d6375b82758f1a67ae8ae8dff  clean33-karaok
 605cce4448eff1edfece4b3fca646075bf5e57f04124c53a4ae2c04e989b0b11  clean33-music.png
 310e20765802f435df1c01137d341b2e9c403faa560f1dec5ee951d7677ce0f7  clean33-return-now.png
 e86470b94cba3b70c2a46ac957398b90b52d90219c9fc662143e961ac4ed51a8  clean33-saved.png
+75bd0c05250fe814ad06ada4e0aca2501e1d6061345f6a84c773d2103c1dd733  fresh33-following.png
+ee43d7ece824427960c13081171b1587e4bcaddb9e25856118bef330050d2aab  fresh33-home.png
+3858a8fcd3806abdcf899f5d2f32bd9654d7a1f3e88048971f187c61169cac29  fresh33-karaoke.png
+d6df86ee4db369440364fb0cd3a38b4c5077cdc8d48b569c753e6f8a702492fe  fresh33-music.png
+3192a1eb8bd8ca6b25ada48210c910f9c318a676cfc57a02e5394617f1548c22  fresh33-return-now.png
+a0fcc67008ca30492e4a999f1bf2286ddaf3cdf198c19b92fe8a73cc9ca0a7ea  fresh33-saved.png
+564e4ea37da94f6e1c1046b5199506334dc7cc79219c8ed5eef780502fc60b87  fresh33-scrolled.png
+3774852ec46dfba730171ca5b9c6706008e2a6fc98b05c1043e9dcf637f46b32  fresh33-unpin.png
 36a30502fdbc5ef286f993df72ace5101befb8e3ba8514ead57d55dba9701f20  phone33-clear.png
 4a072d1606ab82f827171ee3250a4476e2b3ca6da39a9b6717d387771d2746ab  phone33-clip-guests.png
 b883919cc134c6cc79bdc56c8b39f951f95dec62a81fd65361d66f6d58cddef7  phone33-clip-info.png
@@ -504,3 +707,25 @@ de1c3b5a641c25da47427503eee85a50bc31bbfc84a8605127dae9e3571cbc57  tab33-clip-gue
 0755c12e671d943af140b62edf419b09c37c59fbb975db7246770a9bc5182cc5  tab33-following.png
 0df01dd13aac35c4fadccbff7dd4b35b928a58ab4bf03cfb896a3968faf8f1a6  tab33-home.png
 e576278244e8a0357de7b898f6e0b7a7370abd602d9bfb8e624ff22f1c69bd83  tab33-saved.png
+4f504283bc6814c86dd30c7f0cedba97e7331c69ef9eb71b4afa8a2f4038ff8a  v28p33-archives.png
+a5a61ce12503d101f06d424404e3649f9c90e90ec32b8f1c7e24e68b019e2931  v28p33-clear.png
+ffa65499773d98846ec0eac3e38c696813119ed188ffeff47f3e73f21d4d1d40  v28p33-clips.png
+906d79276181cf9599a482409653a892e1b55c8563d4cae9567b7811a1644ffb  v28p33-cover.png
+41bae9b144e82178d58e85ee496fa9a2ff12950a1ee1c44920da5bec68ea8c30  v28p33-home.png
+1b4fb3f7f8f698c997ff037ee3d281806bf0291ef700ad621dbf6038fc5676dd  v28p33-karaoke.png
+d78c2778edeb079069e4a65bbb9cd875ff5c56ff4bc0ed2836d029addc2abcb9  v28p33-live.png
+57291db8da6029a1f4bdb82ae3de6d72e9935932d9661cd4da2509006991c0c2  v28p33-mboard.png
+d8744b4141b5c1d105268b12e2c77b86c4534d99fa25b51e77b9d5adc6b14696  v28p33-mini.png
+bebe0c310042f324953ed14b9ca3ed6a0604b8837d903ea10c7144c73cdef6d6  v28p33-mtrend.png
+1bc730b9ba088c1393f6ad646a841f0fb1fc6e9ca835bf95fc4cc4870c1409ce  v28p33-music.png
+648ce1e57d86c867c8a28fd6f9289ba80f219c3f61e3f6ad61fabd81928ba747  v28p33-mv.png
+b370aff00827d08583cbd04d1e554d35996a0e57c472261dd70ee0253e348ac3  v28p33-nboard.png
+61fa2c38db8c1ee33c0f0ce199b0398647c1e518c764998c5fd1e90edd670339  v28p33-next.png
+c615228868cfcfa478012c4e9d17a80e0b26d02b2f755ec582746c4cc5100a77  v28p33-now-mini.png
+f75177e94bd43104da5eac08247e128ce5725ab521686609f540f360b7631d3e  v28p33-ntrend.png
+4bfe3b40e3d7c34e96dfa1d30527996471069372994bbfcbcb75f518569eeee3  v28p33-nviews.png
+046854be25bb90970e4c79b77b426f80f95561576ec034a8b24bbf78c1e16ffd  v28p33-nviewsfull.png
+040f30cbe650ca696833c40470b7861378024065feed1b3e8a63c50e37b4005f  v28p33-options.png
+a7f8c68803c2048cd64fdc2dfec82e1bdf0b29c47d1f403bbc63f74f982961e8  v28p33-original.png
+481fbeb549be0b7c4b5be0869d669758f48af5eb42ec51a3bb8a37e7e6215c05  v28p33-release.png
+980239bfc3b6ab0dcd2d63b57ef30facd441cab1c78fd44aadf00b215cc2cca4  v28p33-song.png
