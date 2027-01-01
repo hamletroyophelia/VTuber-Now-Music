@@ -16,8 +16,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", type=Path)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--latest", action="store_true",
-                        help="Replay the Jan 1 observation instead of the Dec 29 baseline")
+    time = parser.add_mutually_exclusive_group()
+    time.add_argument("--latest", action="store_true", help="Replay Jan 1 at 09:14 Beijing time")
+    time.add_argument("--midday", action="store_true",
+                      help="Advance Jan 1 from 09:14 to 12:51 with eight expired sources")
     args = parser.parse_args()
     ios = Path(__file__).resolve().parents[1]
     app = ios / "VTuber"
@@ -45,7 +47,8 @@ def main():
         tags = re.finditer(r'<a href="/video/([\w-]{11})"[^>]*title="[^"]*"[^>]*>', read(filename))
         extracts[key] = "\n".join(m[0] for m in tags if m[1] in ids)
     for key, filename in [("clips", "stream2"), ("moreClips", "stream8"), ("releases", "stream4")]:
-        extracts[key] = read(filename)
+        if key != "releases" or not args.midday:
+            extracts[key] = read(filename)
     for key, filename in [("videos", "chart-new.html"), ("singing", "chart-singing.html")]:
         page = read(filename)
         extracts[key] = re.search(r'<link[^>]+rel="canonical"[^>]+>', page)[0] + re.search(r'<main.*?</main>', page, re.S)[0]
@@ -62,7 +65,22 @@ def main():
         print(name, len(text.encode("utf-8")), "bytes")
     source.append("}")
     files = sorted((app / "Core").glob("*.swift")) + sorted((app / "Network").glob("*.swift"))
-    files.append(ios / "Tools" / "GuideCheckApp.swift")
+    if args.midday:
+        if read("readAt").strip() != "1798779103":
+            parser.error("Expected the Jan 1 04:51:43 UTC capture")
+        # Projected independently from the public calendar, not Swift output.
+        # Only video identifier, broadcast state and UTC seconds enter Swift.
+        rows = (ios / "Tools" / "RefreshSchedule.tsv").read_text().splitlines()
+        pattern = re.compile(r"[A-Za-z0-9_-]{11}\t(live|planned|archive)\t[0-9]{10}")
+        if len(rows) != 68 or any(not pattern.fullmatch(row) for row in rows):
+            parser.error("Unexpected follow-up schedule")
+        expected = ["    static let expected = ["]
+        expected.extend('        "' + row.replace("\t", "|") + '",' for row in rows)
+        expected.append("    ]")
+        source.insert(-1, "\n".join(expected))
+        files.extend([app / "App" / "Dashboard.swift", ios / "Tools" / "RefreshCheckApp.swift"])
+    else:
+        files.append(ios / "Tools" / "GuideCheckApp.swift")
     target.mkdir(mode=0o700, exist_ok=False)
     for path in files:
         copyfile(path, target / path.name)
