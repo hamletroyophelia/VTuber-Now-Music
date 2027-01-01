@@ -378,12 +378,17 @@ struct ProgramSheet: View {
                     links
                     ForEach(item.artists) { artist in creator(artist) }
                     #else
-                    // Let the browser finish the cover before adding links.
-                    PreviewSection(title: "正在载入官方入口…", height: 90, delay: 360) { links }
-                    ForEach(item.artists) { artist in
-                        let index = item.artistIDs.firstIndex(of: artist.id) ?? 0
-                        PreviewSection(title: artist.name, height: 66, delay: UInt64(560 + index * 195)) {
-                            creator(artist)
+                    // Launch the credits only once the links have rendered.
+                    // Save, Select and Close stay responsive during the list.
+                    PreviewSection(title: "正在载入官方入口…", height: 90, delay: 360) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            links
+                            if !item.artistIDs.isEmpty {
+                                PreviewRows(elements: item.artists, paused: false, spacing: 12,
+                                            estimatedHeight: 78, message: "正在载入参与者…") { artist in
+                                    creator(artist)
+                                }
+                            }
                         }
                     }
                     #endif

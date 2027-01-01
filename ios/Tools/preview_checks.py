@@ -18,13 +18,20 @@ class Preview:
     def __init__(self, browser, args, mobile=False):
         self.out = args.output
         self.use_touch = mobile or args.flow in (
-            "touch", "phone", "clips", "shelves", "discover", "mini", "carry", "early", "typing", "journey", "attached", "compact", "scopes", "firsttap", "keyboard"
+            "touch", "phone", "clips", "shelves", "discover", "mini", "carry", "early", "typing", "journey", "attached", "compact", "scopes", "firsttap", "keyboard", "quickselect"
         )
         size = tuple(map(int, args.phone_size.split("x"))) if self.use_touch else (770, 1000)
         self.page = browser.new_page(viewport=dict(zip(("width", "height"), size)),
                                      has_touch=self.use_touch, is_mobile=self.use_touch,
                                      color_scheme=args.scheme)
         self.page.set_default_timeout(12000)
+        # Passive timing only. A removed frame is observable even if the
+        # viewer stopped before the first page inspection. It cannot tell us
+        # which SwiftUI section, if any, was on the screen at that moment.
+        self.detached = []
+        if args.flow == "startup" and args.settle:
+            opened = time.monotonic()
+            self.page.on("framedetached", lambda _: self.detached.append(round(time.monotonic() - opened, 2)))
         self.page.goto(f"http://127.0.0.1:{args.port}/")
         if args.settle:
             print("Waiting before first inspection", args.settle, "seconds", flush=True)
@@ -45,7 +52,8 @@ class Preview:
                     print(f"Viewer stopped at {time.monotonic() - start:.1f}s after {stage}", flush=True)
                     raise AssertionError(body[:180])
                 stages = [("往期节目", "full page"), ("中文烤肉", "clips"), ("鷹嶺ルイ", "lead"),
-                          ("首页", "navigation"), ("搜索", "dock"), ("正在读取", "programs")]
+                          ("首页", "navigation"), ("搜索", "dock"),
+                          ("正在整理直播", "guide"), ("正在读取", "programs")]
                 current = next((name for word, name in stages if word in body), None)
                 if current and current != stage:
                     print(f"Visible {current} at {time.monotonic() - start:.1f}s", flush=True)
@@ -512,7 +520,7 @@ class Preview:
                 continue
             if "stopped responding" in visible:
                 raise AssertionError("Viewer stopped during initial loading")
-            if "正在读取节目" in visible or "正在载入节目" in visible:
+            if any(word in visible for word in ("正在读取节目", "正在整理直播", "正在载入节目")):
                 print("✓ first load in progress", " ".join(visible.split())[:90], flush=True)
                 self.capture("loading")
                 break
@@ -894,6 +902,41 @@ class Preview:
         self.tap("关注")
         self.tap("稍后看")
         self.expect("寝かしつけ")
+
+    def quickselect(self):
+        """Select before all credits arrive. Reopen, clear and repeat in the same session."""
+        self.full_window()
+        self.tap("Music")
+        self.tap("翻唱")
+        self.expect("めにしゅき")
+        for turn in (1, 2):
+            self.tap("查看翻唱 MV めにしゅき", False, pause=0)
+            self.button("收至迷你栏").wait_for()
+            last = self.button("虎金妃笑虎，查看主页")
+            print("Selection", turn, "last contributor already mounted", bool(last.count()), flush=True)
+            self.tap("收至迷你栏", pause=0)
+            self.button("打开已选作品 めにしゅき", False).wait_for()
+            self.tap("打开已选作品", False, pause=0)
+            self.expect("Y1OdONXfcjo", "已在迷你栏")
+            for name in ("不知火フレア", "尾丸ポルカ", "儒烏風亭らでん", "虎金妃笑虎"):
+                self.button(name + "，查看主页").wait_for()
+            self.tap("关闭", pause=0)
+            self.tap("清除迷你栏", pause=0)
+            self.button("打开已选作品", False).wait_for(state="detached")
+        self.tap("Now")
+        self.tap("烤肉")
+        self.tap("查看中文烤肉 超好笑Miko", False, pause=0)
+        self.tap("收藏到稍后看", pause=0)
+        self.button("取消收藏").wait_for()
+        self.tap("关闭", pause=0)
+        self.tap("关注")
+        self.tap("稍后看")
+        self.expect("超好笑Miko")
+        self.tap("查看中文烤肉 超好笑Miko", False)
+        self.expect("rnMjdsdzWKw", "已收藏")
+        self.button("关注戌神ころね").wait_for()
+        self.button("打开已选作品", False).wait_for(state="detached")
+        print("✓ two immediate selections, four credits each and one saved clip", flush=True)
 
     def journey(self):
         """Keep the same phone session from the first show through three independent saves."""
@@ -1445,7 +1488,7 @@ class Preview:
             raise AssertionError("Replay did not advance between pauses")
 
 
-def check_starts(browser, args):
+def check_starts(browser, args, launch=None):
     """Keep failed starts in the tally even if Reload app succeeds."""
     if args.starts < 1:
         raise ValueError("--starts must be positive")
@@ -1459,13 +1502,16 @@ def check_starts(browser, args):
         preview.expect("收藏到稍后看")
 
     for i in range(args.starts):
+        instance = launch() if launch else browser
+        if launch and i == 0:
+            print(instance.browser_type.name, instance.version, args.scheme, "fresh process per launch", flush=True)
         mobile = bool(i % 2)
         mode = "touch" if mobile else "pointer"
         print("Attempt", i + 1, mode, flush=True)
         start = time.monotonic()
         preview = None
         try:
-            preview = Preview(browser, args, mobile=mobile)
+            preview = Preview(instance, args, mobile=mobile)
             preview.ready()
             open_first(preview)
             print(f"PASS {mode} {time.monotonic() - start:.1f}s", flush=True)
@@ -1473,6 +1519,8 @@ def check_starts(browser, args):
             failures.append(i + 1)
             print("FAIL", mode, " ".join(str(error).split())[:220], flush=True)
             if preview:
+                if preview.detached:
+                    print("Frame removals since navigation (seconds)", preview.detached, flush=True)
                 try:
                     if args.output:
                         preview.capture(f"failed-start-{i+1}", viewer=True)
@@ -1483,8 +1531,10 @@ def check_starts(browser, args):
                 except (BrowserError, AssertionError) as retry_error:
                     print("Reload failed", " ".join(str(retry_error).split())[:220], flush=True)
         finally:
-            for context in browser.contexts:
+            for context in instance.contexts:
                 context.close()
+            if launch:
+                instance.close()
     print("Cold starts", args.starts - len(failures), "/", args.starts)
     if failures:
         print("Recovered after reload", len(recovered), "/", len(failures))
@@ -1519,11 +1569,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", required=True, type=int)
     parser.add_argument("--flow", required=True, action="append", choices=[
+        "quickselect",
         "home", "early", "firsttap", "loading", "appearance", "categories", "attached", "scopes", "scroll", "paging", "compact", "typing", "keyboard", "clips", "shelves", "credits", "guests", "discover", "mini", "carry", "journey", "resize", "wide", "core", "replay", "music", "search", "sizes", "touch", "phone", "cursor", "startup", "gaps", "navigation"
     ])
     parser.add_argument("--starts", type=int, default=10)
     parser.add_argument("--settle", type=int, default=0,
                         help="Seconds to leave the viewer untouched after loading its URL")
+    parser.add_argument("--fresh-browser", action="store_true",
+                        help="Start and close a separate browser process for each startup trial")
     parser.add_argument("--headed", action="store_true",
                         help="Use a browser window, e.g. WebKitGTK on a test display")
     engines = parser.add_mutually_exclusive_group()
@@ -1537,12 +1590,21 @@ def main():
     args = parser.parse_args()
     if len(set(args.flow)) != len(args.flow):
         parser.error("Use distinct --flow names to avoid overwriting screenshots")
+    if args.fresh_browser and args.flow != ["startup"]:
+        parser.error("--fresh-browser requires --flow startup by itself")
     with sync_playwright() as api:
-        if args.webkit:
-            browser = api.webkit.launch(headless=not args.headed,
-                                        executable_path=None if args.webkit == "default" else args.webkit)
-        else:
-            browser = api.chromium.launch(headless=not args.headed, executable_path=args.chromium)
+        def launch():
+            if args.webkit:
+                return api.webkit.launch(headless=not args.headed,
+                                         executable_path=None if args.webkit == "default" else args.webkit)
+            return api.chromium.launch(headless=not args.headed, executable_path=args.chromium)
+
+        if args.fresh_browser:
+            args.flow = "startup"
+            check_starts(None, args, launch)
+            print("PASS startup", flush=True)
+            return
+        browser = launch()
         print(browser.browser_type.name, browser.version, args.scheme,
               "headed" if args.headed else "headless", flush=True)
         failures = []

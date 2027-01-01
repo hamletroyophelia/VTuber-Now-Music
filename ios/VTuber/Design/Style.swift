@@ -47,6 +47,49 @@ struct PreviewSection<Content: View>: View {
         }
     }
 }
+
+/// Each visible row schedules just its successor. Starting one timer per
+/// contributor can queue several redraws before a tap on Save is handled.
+/// Keep the unfinished space reserved when a detail covers a list.
+struct PreviewRows<Element, Row: View>: View {
+    let elements: [Element]
+    let paused: Bool
+    let spacing: CGFloat
+    let estimatedHeight: CGFloat
+    var message = "正在载入节目…"
+    var index = 0
+    let row: (Element) -> Row
+    @State private var mounted = false
+
+    var body: some View {
+        if index < elements.count {
+            VStack(alignment: .leading, spacing: spacing) {
+                if mounted {
+                    row(elements[index])
+                    if index + 1 < elements.count {
+                        PreviewRows<Element, Row>(elements: elements, paused: paused,
+                                                  spacing: spacing, estimatedHeight: estimatedHeight,
+                                                  message: message, index: index + 1, row: row)
+                    }
+                } else {
+                    Text(paused ? "" : message)
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity).padding(.top, 20)
+                        .frame(height: CGFloat(elements.count - index) * estimatedHeight - spacing,
+                               alignment: .top)
+                        .task(id: paused) {
+                            guard !paused else { return }
+                            do {
+                                try await Task.sleep(nanoseconds: 245_000_000)
+                                try Task.checkCancellation()
+                                mounted = true
+                            } catch { /* Replaced, dismissed or paused. */ }
+                        }
+                }
+            }
+        }
+    }
+}
 #endif
 
 extension Color {

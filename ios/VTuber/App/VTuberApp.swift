@@ -20,6 +20,7 @@ struct VTuberApp: App {
 private struct PreviewLaunch: View {
     @Environment(\.colorScheme) private var scheme
     @State private var prepared: Dashboard?
+    @State private var readingGuide = false
 
     var body: some View {
         if let prepared {
@@ -27,12 +28,16 @@ private struct PreviewLaunch: View {
         } else {
             ZStack {
                 Palette(scheme).canvas.ignoresSafeArea()
-                StartView(percent: 0)
+                StartView(percent: 0, readingGuide: readingGuide)
             }.task {
                 do {
                     try await Task.sleep(nanoseconds: 60_000_000)
                     let data = try await Library.bootstrap(.works)
                     try Task.checkCancellation()
+                    // Expose the change of work to the viewer before the
+                    // schedule is indexed and the first navigation is drawn.
+                    readingGuide = true
+                    try await Task.sleep(nanoseconds: 55_000_000)
                     var value = Dashboard()
                     value.archive = data
                     let guide = Bulletin.offline
@@ -50,6 +55,7 @@ private struct PreviewLaunch: View {
 
 struct StartView: View {
     let percent: Int
+    var readingGuide = false
     @Environment(\.colorScheme) private var scheme
     var body: some View {
         let palette = Palette(scheme)
@@ -64,7 +70,8 @@ struct StartView: View {
             ProgressView(value: Double(percent), total: 100)
                 .tint(palette.now).frame(width: 178).accessibilityLabel("加载节目与作品")
             #endif
-            Text("正在读取节目与作品…").font(.subheadline).foregroundStyle(palette.secondary)
+            Text(readingGuide ? "正在整理直播、烤肉和歌回…" : "正在读取节目与作品…")
+                .font(.subheadline).foregroundStyle(palette.secondary)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

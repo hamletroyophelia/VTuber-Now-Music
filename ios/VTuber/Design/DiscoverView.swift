@@ -154,7 +154,8 @@ struct DiscoverView: View {
                 #if os(iOS)
                 ForEach(sections) { section in shelf(section, excluding: excluded) }
                 #else
-                PreviewShelves(sections: sections, paused: app.route != nil) { section in
+                PreviewRows(elements: sections, paused: app.route != nil,
+                            spacing: 4, estimatedHeight: 148) { section in
                     shelf(section, excluding: excluded)
                 }
                 #endif
@@ -221,12 +222,9 @@ struct DiscoverView: View {
                 #else
                 let slice = Pages.slice(values, page: page)
                 ForEach(slice.prefix(1)) { item in card(item) }
-                ForEach(slice.dropFirst()) { item in
-                    let offset = slice.firstIndex { $0.id == item.id } ?? slice.startIndex
-                    PreviewSection(title: "正在载入节目…", height: 95,
-                                   delay: UInt64(max(1, offset - slice.startIndex) * 225)) {
-                        card(item)
-                    }
+                if slice.count > 1 {
+                    PreviewRows(elements: Array(slice.dropFirst()), paused: app.route != nil,
+                                spacing: 7, estimatedHeight: 108) { item in card(item) }
                 }
                 #endif
                 PageLinks(page: page, count: values.count, tint: tint) { app.browse.page = $0 }
@@ -234,43 +232,3 @@ struct DiscoverView: View {
         }
     }
 }
-
-#if !os(iOS)
-/// Each mounted row owns only its successor. Appending the last shelf must
-/// not recreate the program card and earlier shelves on a single UI worker.
-/// Pause hidden work while showing a detail, preserving the scroll height.
-private struct PreviewShelves<Row: View>: View {
-    let sections: [Guide.Filter]
-    let paused: Bool
-    var index = 0
-    let row: (Guide.Filter) -> Row
-    @State private var mounted = false
-
-    var body: some View {
-        if index < sections.count {
-            VStack(alignment: .leading, spacing: 4) {
-                if mounted {
-                    row(sections[index])
-                    if index + 1 < sections.count {
-                        PreviewShelves<Row>(sections: sections, paused: paused,
-                                             index: index + 1, row: row)
-                    }
-                } else {
-                    Text(paused ? "" : "正在载入节目…")
-                        .font(.footnote).foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity).padding(.top, 20)
-                        .frame(height: CGFloat(sections.count - index) * 148, alignment: .top)
-                        .task(id: paused) {
-                            guard !paused else { return }
-                            do {
-                                try await Task.sleep(nanoseconds: 245_000_000)
-                                try Task.checkCancellation()
-                                mounted = true
-                            } catch { /* Replaced, dismissed or paused. */ }
-                        }
-                }
-            }
-        }
-    }
-}
-#endif
