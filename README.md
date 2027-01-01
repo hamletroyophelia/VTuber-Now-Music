@@ -1,22 +1,36 @@
 # VTuber Now & Music
 
-[English](README.en.md) · [Android 下载](#android) · [Scripting 安装](#install) · [Android 实拍](#android-gallery) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
+[English](README.en.md) · [iPhone 与 iPad](ios/README.md) · [Android 0.3](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md) · [Scripting 安装](#install) · [对照官方脚本](ios/Documentation/ScriptingRegistry.md) · [历史 APK](#android) · [Now](#now-gallery) · [Music](#music-gallery) · [项目与组件](#credits)
 
-在 **Now** 里回放频道排行，点开艺人查看某一天的变化。在 **Music** 里跟踪每月听众、原创曲播放，按原创、翻唱或歌回找作品。
+在 **Now** 找直播、预告、中文烤肉和往期节目。去 **Music** 看 MV、原创、翻唱、歌回和新发行。可以关注喜欢的艺人，也可以把单场节目存进「稍后看」。想看排行和个人趋势时，点右上角的「排行」。
+
+**iPhone 与 iPad · SwiftUI**　[使用和构建](ios/README.md) · [云端预览截图与测试](ios/Documentation/Verification.md)
+
+本分支包含原生 iOS 工程。下图来自 SwiftUI 云端交互预览，节目状态以标注的采集时间为准。真机安装和签名需要 Xcode。
+
+| 直播与预告 | 中文烤肉 | 音乐精选 | 歌回与迷你栏 |
+|:---:|:---:|:---:|:---:|
+| [<img src="ios/Documentation/Images/home.png" width="170" alt="直播与预告">](ios/Documentation/Images/home.png) | [<img src="ios/Documentation/Images/clips.png" width="170" alt="中文烤肉">](ios/Documentation/Images/clips.png) | [<img src="ios/Documentation/Images/discover.png" width="170" alt="音乐精选">](ios/Documentation/Images/discover.png) | [<img src="ios/Documentation/Images/mini.png" width="170" alt="歌回与迷你栏">](ios/Documentation/Images/mini.png) |
+
+## Scripting 与已发布的 Android 版
+
+下表列出原有两款脚本和已发布 Android 预览版的功能。开发中的原生版本和节目入口见上方链接。
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-16794B)](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview) [![Scripting](https://img.shields.io/badge/Scripting-iOS%20%C2%B7%20iPadOS%20%C2%B7%20macOS-1677D2)](https://scripting.fun/) [![Rust](https://img.shields.io/badge/Rust-Android%20core-8B452E)](android/core) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX-3178C6) [![Holodex](https://img.shields.io/badge/Holodex-API%20v2-075985)](https://docs.holodex.net/)
 
 | 功能 | iOS、iPadOS、macOS · Scripting | Android · Rust + Compose |
 |---|---|---|
 | 应用入口 | 分别安装 Now 和 Music | 同一个应用，四个主标签 |
+| 直播与播放 | 日程、回放、切片、前台播放器 | 日程、预告、底部选曲栏，交由官方应用或浏览器播放 |
+| 艺人和作品 | 主页、发行、原创、翻唱、歌回、全部 | 跨榜查看趋势、分类、发行、关注和最近选曲 |
 | Now 排行与趋势 | 订阅、视频播放、7 天与 30 天增量、直播统计 | 同类频道指标和回放，直播统计需 Holodex |
 | Music 排行与趋势 | 每月听众、原创曲累计播放、30 天增量 | 相同指标，另有独立的关注者曲线 |
-| 艺人和作品 | 主页、发行、原创、翻唱、歌回、全部 | 跨榜查看趋势、分类、发行、关注和最近选曲 |
-| 直播与播放 | 日程、回放、切片、前台播放器 | 日程、预告、底部选曲栏，交由官方应用或浏览器播放 |
 | 系统集成 | 主屏幕组件、开播提醒和 Mac 菜单栏等，依平台而定 | 自适应导航、系统明暗色、Android 12 起动态配色。暂无小组件和通知 |
 
 <a id="android"></a>
 ## Android 预览版
+
+以下为历史下载。0.1.1 的 Music 听众旧地址已失效。[Android 开发分支](https://github.com/hamletroyophelia/VTuber-Now-Music/blob/android/content-home/android/README.md)使用迁址后的公开历史记录，并提供节目与音乐首页。
 
 **[下载 APK · 0.1.1-preview](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/VTuber-Now-Music-0.1.1-preview.apk)** · [SHA256SUMS](https://raw.githubusercontent.com/hamletroyophelia/VTuber-Now-Music/refs/tags/android-v0.1.1-preview/android/distribution/SHA256SUMS) · [源码与更新记录](https://github.com/hamletroyophelia/VTuber-Now-Music/releases/tag/android-v0.1.1-preview)
 
