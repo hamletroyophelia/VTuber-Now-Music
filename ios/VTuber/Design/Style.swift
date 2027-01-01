@@ -11,6 +11,12 @@ func transitionMotion(_ duration: Double, reduced: Bool) -> Animation? {
     #endif
 }
 
+/// Only animate individual controls in the preview. A chart frame can
+/// contain hundreds of changing values and has its own replay cadence.
+func controlMotion(_ duration: Double, reduced: Bool) -> Animation? {
+    reduced ? nil : .easeInOut(duration: duration)
+}
+
 #if !os(iOS)
 /// Keep the first response to a tap small in the single-threaded viewer.
 /// Delay construction, not just visibility. The caller supplies the same
@@ -56,17 +62,19 @@ struct Palette {
     let dark: Bool
     init(_ scheme: ColorScheme) { dark = scheme == .dark }
 
-    var now: Color { Color(hex: dark ? "5CC3FB" : "006F9F") }
-    var music: Color { Color(hex: dark ? "FF667B" : "D00624") }
+    var now: Color { Color(hex: dark ? "66ADFF" : "075EBA") }
+    var music: Color { Color(hex: dark ? "FF7087" : "D90825") }
+    /// Smaller labels on a pink surface need more contrast than red on white.
+    var musicInk: Color { dark ? music : Color(hex: "BA0926") }
     var rise: Color { Color(hex: dark ? "53D4AA" : "00795A") }
     var down: Color { Color(hex: dark ? "FFABA8" : "BE2C37") }
     var selection: Color { dark ? Color(hex: "17171D") : Color.white }
     var loss: Color { Color(hex: dark ? "BBA4FF" : "7452BA") }
-    var canvas: Color { Color(hex: dark ? "101014" : "F2F2F7") }
-    var paper: Color { Color(hex: dark ? "202025" : "FFFFFF") }
-    var subtle: Color { Color(hex: dark ? "303037" : "F6F6F9") }
+    var canvas: Color { Color(hex: dark ? "000000" : "F2F2F5") }
+    var paper: Color { Color(hex: dark ? "191D26" : "FFFFFF") }
+    var subtle: Color { Color(hex: dark ? "272D38" : "F7F7FA") }
     var track: Color { Color.primary.opacity(dark ? 0.12 : 0.065) }
-    var secondary: Color { Color(hex: dark ? "BEBEC8" : "64646D") }
+    var secondary: Color { Color(hex: dark ? "C1C7D2" : "5F616C") }
     func accent(_ metric: Metric) -> Color { metric.isNow ? now : music }
     func change(_ n: Count) -> Color { n > 0 ? rise : (n < 0 ? down : secondary) }
 
@@ -89,6 +97,12 @@ struct Palette {
 }
 
 extension View {
+    /// Apply inside the Button. A frame on Button alone can leave only
+    /// the glyphs tappable, even if layout reserves the full 44 points.
+    func actionLabel(minWidth: CGFloat = 44) -> some View {
+        frame(minWidth: minWidth, minHeight: 44).contentShape(Rectangle())
+    }
+
     func panel(_ color: Color, radius: CGFloat = 17) -> some View {
         background(color, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
@@ -170,6 +184,60 @@ struct PillPicker: View {
         }
         .padding(.horizontal, 3)
         .background(Capsule().fill(Palette(scheme).track).padding(.vertical, 3))
+    }
+}
+
+/// Content tabs use the quiet selected chip from the original mobile feed.
+/// Only the selection animates. Lists keep their identity and scroll state.
+struct ContentTabs: View {
+    let filters: [Guide.Filter]
+    let selection: Guide.Filter
+    var follows = false
+    var scroll = false
+    let choose: (Guide.Filter) -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #endif
+
+    var body: some View {
+        if horizontal {
+            ScrollView(.horizontal, showsIndicators: false) { choices }
+        } else {
+            choices
+        }
+    }
+
+    private var horizontal: Bool {
+        #if os(iOS)
+        return scroll || typeSize >= .xxLarge
+        #else
+        return scroll
+        #endif
+    }
+
+    private var choices: some View {
+        HStack(spacing: 1) {
+            ForEach(filters) { filter in
+                let active = selection == filter
+                Button {
+                    if !active { choose(filter) }
+                } label: {
+                    Text(follows && filter == .home ? "全部" : filter.rawValue)
+                        .font(.system(.subheadline, design: .rounded, weight: active ? .bold : .medium))
+                        .lineLimit(1).minimumScaleFactor(0.84)
+                        .foregroundStyle(active ? Color.primary : Palette(scheme).secondary)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 44, maxWidth: .infinity, minHeight: 31)
+                        .background(active ? Palette(scheme).track : Color.clear, in: Capsule())
+                        .animation(controlMotion(0.15, reduced: reduce), value: active)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
     }
 }
 

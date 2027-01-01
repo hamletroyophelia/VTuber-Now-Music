@@ -63,6 +63,10 @@ struct Dashboard {
     var following = Set<String>()
     var tab = SectionTab.now
     var guide = Guide()
+    /// Nil means the public snapshot is being viewed offline.
+    var clock: Int64?
+    func airTime(_ item: Program) -> AirTime { guide.airTime(for: item, now: clock) }
+    var featured: Program? { guide.feature(music: tab == .music, following: following) }
     var bookmarks = [Program]()
     private(set) var selectedWork: Program?
     var ranking = false
@@ -74,6 +78,10 @@ struct Dashboard {
     var members = 1
     var artists = 1
     var route: Sheet?
+    var openProgram: Program? {
+        if case let .program(item) = route { return item }
+        return nil
+    }
     var comparison = ComparisonPosition()
     private var directories: [SectionTab: DirectoryPosition] = [:]
     var directory: DirectoryPosition {
@@ -95,10 +103,21 @@ struct Dashboard {
 
     mutating func install(_ data: Archive) {
         archive = data
-        guide.load(guide.feed, archive: data)
+        installGuide(guide.feed, archive: data)
         if prepared.contains(.now) { now.reload(Board(now.filter, archive, Library.people), preserve: true) }
         if prepared.contains(.music) { music.reload(Board(music.filter, archive, Library.people), preserve: true) }
         if prepared.contains(.followers) { followers.reload(Board(followers.filter, archive, Library.people), preserve: true) }
+    }
+
+    /// Refresh pointers by stable video ID. A program may move from planned
+    /// to live to archive while its sheet is open, or disappear altogether.
+    mutating func installGuide(_ feed: Bulletin, archive: Archive? = nil) {
+        guide.load(feed, archive: archive)
+        bookmarks = guide.saved(bookmarks)
+        if let item = selectedWork { selectedWork = guide.saved([item]).first }
+        if case let .program(item) = route, let updated = guide.saved([item]).first {
+            route = .program(updated)
+        }
     }
 
     /// A reader can spend the whole session watching shows and finding songs
@@ -121,6 +140,24 @@ struct Dashboard {
         route = nil
         ranking = false
         tab = next
+    }
+
+    /// Decode records separately so that a single legacy or damaged entry
+    /// cannot hide the rest of the user's watch-later queue.
+    private struct SavedProgram: Decodable {
+        var item: Program?
+        init(from decoder: Decoder) throws { item = try? Program(from: decoder) }
+    }
+
+    mutating func restorePreferences(channels: [String], queue: Data?, selected: Data?) {
+        following = Set(channels.filter { Library.byID[$0] != nil })
+        let decoder = JSONDecoder()
+        if let queue, let records = try? decoder.decode([SavedProgram].self, from: queue) {
+            bookmarks = Program.unique(records.compactMap(\.item).filter(\.valid).map { $0.restoringCredits() })
+        }
+        if let selected, let item = try? decoder.decode(Program.self, from: selected) {
+            keepWork(item)
+        }
     }
 
     mutating func toggleBookmark(_ program: Program) {
@@ -151,5 +188,12 @@ struct Dashboard {
 
     mutating func toggleFollow(_ person: Artist) {
         if !following.insert(person.id).inserted { following.remove(person.id) }
+        // Removing the last channel must not leave a hidden category active
+        // when the next artist is followed, even from a different tab.
+        if following.isEmpty, var position = browsing[.following] {
+            position.filter = .home
+            if position.section == 0 { position.page = 0 }
+            browsing[.following] = position
+        }
     }
 }

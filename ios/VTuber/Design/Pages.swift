@@ -30,14 +30,16 @@ struct PageLinks: View {
         let current = min(page, last)
         if last > 0 {
             HStack {
-                Button("上一页") { navigate(current - 1) }.disabled(current == 0)
-                    .frame(minWidth: 70, minHeight: 44)
+                Button { navigate(current - 1) } label: {
+                    Text("上一页").actionLabel(minWidth: 70)
+                }.disabled(current == 0)
                 Spacer()
                 Text("\(current + 1) / \(last + 1)").font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("下一页") { navigate(current + 1) }.disabled(current == last)
-                    .frame(minWidth: 70, minHeight: 44)
+                Button { navigate(current + 1) } label: {
+                    Text("下一页").actionLabel(minWidth: 70)
+                }.disabled(current == last)
             }
             .font(.subheadline.weight(.semibold))
             .tint(tint).padding(.horizontal, 8)

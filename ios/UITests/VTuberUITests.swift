@@ -15,6 +15,169 @@ final class VTuberUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
+    private func launchLatestGuide() {
+        app.terminate()
+        app.launchArguments = ["-useBundledGuide", "-useLatestGuide"]
+        app.launch()
+        XCTAssertTrue(app.buttons["打开Now排行"].waitForExistence(timeout: 15))
+    }
+
+    /// Store the isolated app window in the local test result, including on success.
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func tapInSheet(_ title: String) {
+        let action = app.buttons[title]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        for _ in 0..<2 where !action.isHittable { app.swipeUp() }
+        XCTAssertTrue(action.isHittable)
+        action.tap()
+    }
+
+    func testLiveRailAndFollowingPriority() {
+        app.buttons["关注"].tap()
+        XCTAssertTrue(app.staticTexts["还没有关注的成员"].waitForExistence(timeout: 5))
+        app.buttons["去看直播"].tap()
+        app.buttons["预告"].tap()
+        let first = button(startingWith: "查看预告快照")
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.label.contains("THEY SAID"))
+        let follow = app.buttons["关注ムーナ・ホシノヴァ"]
+        XCTAssertTrue(follow.waitForExistence(timeout: 5))
+        XCTAssertGreaterThanOrEqual(follow.frame.width, 44)
+        follow.tap()
+        app.buttons["首页"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        XCTAssertTrue(first.isHittable)
+        XCTAssertTrue(app.buttons["查看全部直播现场"].waitForExistence(timeout: 5))
+        app.buttons["直播"].tap()
+        app.buttons["关注ときのそら"].tap()
+        app.buttons["首页"].tap()
+        let live = button(startingWith: "查看采集时在播")
+        XCTAssertTrue(live.waitForExistence(timeout: 5))
+        XCTAssertTrue(live.label.contains("ときのそら"))
+        app.buttons["取消关注ときのそら"].tap()
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        app.buttons["直播"].tap()
+        app.buttons["打开直播成员 ときのそら"].tap()
+        XCTAssertTrue(app.buttons["节目"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["节目"].isSelected)
+        app.buttons["关闭"].tap()
+    }
+
+    func testLatestGuideAndScrolling() {
+        launchLatestGuide()
+        let show = button(startingWith: "查看采集时在播")
+        XCTAssertTrue(show.waitForExistence(timeout: 12))
+        XCTAssertTrue(show.label.contains("新年のご挨拶"))
+        app.buttons["烤肉"].tap()
+        let newest = button(startingWith: "查看中文烤肉 超好笑Miko")
+        XCTAssertTrue(newest.waitForExistence(timeout: 5))
+        newest.tap()
+        XCTAssertTrue(app.buttons["关注戌神ころね"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.links["查看原直播"].exists)
+        app.buttons["关闭"].tap()
+        let more = button(startingWith: "查看中文烤肉 三期生")
+        for _ in 0..<3 where !more.isHittable { app.swipeUp() }
+        XCTAssertTrue(more.isHittable)
+        more.tap()
+        app.buttons["收藏到稍后看"].tap()
+        app.buttons["关闭"].tap()
+        XCTAssertTrue(more.isHittable)
+        app.buttons["关注"].tap()
+        app.buttons["稍后看"].tap()
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+    }
+
+    func testFollowedScopesAndSelectionAreIndependent() {
+        launchLatestGuide()
+        XCTAssertTrue(app.buttons["直播"].waitForExistence(timeout: 12))
+        app.buttons["直播"].tap()
+        let follow = app.buttons["关注桃鈴ねね"]
+        for _ in 0..<2 where !follow.isHittable { app.swipeUp() }
+        XCTAssertTrue(follow.isHittable)
+        follow.tap()
+        app.buttons["关注"].tap()
+        XCTAssertTrue(app.buttons["歌回"].waitForExistence(timeout: 5))
+        app.buttons["歌回"].tap()
+        let row = button(startingWith: "查看歌回")
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertFalse(button(startingWith: "查看采集时在播").exists)
+        row.tap()
+        let keep = app.buttons["收至迷你栏"]
+        for _ in 0..<2 where !keep.isHittable { app.swipeUp() }
+        keep.tap()
+        XCTAssertTrue(app.buttons["清除迷你栏"].waitForExistence(timeout: 5))
+        app.buttons["Music"].tap()
+        app.buttons["关注"].tap()
+        XCTAssertTrue(app.buttons["歌回"].isSelected)
+        app.buttons["稍后看"].tap()
+        XCTAssertTrue(app.staticTexts["还没有收藏"].waitForExistence(timeout: 5))
+        app.buttons["清除迷你栏"].tap()
+        app.buttons["关注动态"].tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+    }
+
+    func testWatchLaterFromLiveToKaraoke() {
+        launchLatestGuide()
+        let live = button(startingWith: "查看采集时在播")
+        let clip = button(startingWith: "查看中文烤肉 超好笑Miko")
+        let song = button(startingWith: "查看歌回")
+        let mini = button(startingWith: "打开已选作品")
+        XCTAssertTrue(live.waitForExistence(timeout: 5))
+        XCTAssertTrue(live.label.contains("鷹嶺ルイ"))
+        capture("01-Now")
+        live.tap()
+        tapInSheet("收藏到稍后看")
+        app.buttons["关闭"].tap()
+        app.buttons["烤肉"].tap()
+        XCTAssertTrue(clip.waitForExistence(timeout: 5))
+        clip.tap()
+        tapInSheet("收藏到稍后看")
+        app.buttons["关闭"].tap()
+        app.buttons["Music"].tap()
+        XCTAssertTrue(app.buttons["查看全部歌回现场"].waitForExistence(timeout: 5))
+        capture("02-Music")
+        app.buttons["歌回"].tap()
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        let chosen = song.label
+        song.tap()
+        tapInSheet("收藏到稍后看")
+        tapInSheet("收至迷你栏")
+        XCTAssertTrue(mini.waitForExistence(timeout: 5))
+        let selection = mini.label
+        app.buttons["Now"].tap()
+        XCTAssertTrue(app.buttons["烤肉"].isSelected)
+        XCTAssertTrue(clip.isHittable)
+        XCTAssertEqual(mini.label, selection)
+        XCTAssertLessThanOrEqual(clip.frame.maxY, mini.frame.minY + 1)
+        capture("03-Clip-and-selection")
+        app.buttons["关注"].tap()
+        app.buttons["稍后看"].tap()
+        XCTAssertTrue(song.waitForExistence(timeout: 5))
+        XCTAssertEqual(song.label, chosen)
+        XCTAssertTrue(clip.waitForExistence(timeout: 5))
+        XCTAssertTrue(live.waitForExistence(timeout: 5))
+        capture("04-Watch-later")
+        clip.tap()
+        tapInSheet("取消收藏")
+        app.buttons["关闭"].tap()
+        XCTAssertFalse(clip.exists)
+        XCTAssertEqual(mini.label, selection)
+        mini.tap()
+        XCTAssertTrue(app.buttons["取消收藏"].waitForExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        app.buttons["清除迷你栏"].tap()
+        XCTAssertFalse(mini.exists)
+        XCTAssertEqual(song.label, chosen)
+        XCTAssertTrue(live.isHittable)
+        capture("05-After-clearing")
+    }
+
     func testContentFirst() {
         XCTAssertFalse(app.buttons["回放排行榜"].exists)
         button(startingWith: "查看采集时在播").tap()
@@ -50,7 +213,7 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(app.buttons["取消关注百灯キョーコ"].waitForExistence(timeout: 5))
         app.buttons["关闭"].tap()
         app.buttons["关注"].tap()
-        XCTAssertTrue(button(startingWith: "查看预告 #13").waitForExistence(timeout: 5))
+        XCTAssertTrue(button(startingWith: "查看预告快照 #13").waitForExistence(timeout: 5))
         XCTAssertTrue(button(startingWith: "查看中文烤肉 索菲婭").waitForExistence(timeout: 5))
         XCTAssertTrue(button(startingWith: "查看中文烤肉 響子太愛").waitForExistence(timeout: 5))
     }
@@ -103,7 +266,7 @@ final class VTuberUITests: XCTestCase {
         XCTAssertTrue(app.buttons["歌回"].isSelected)
         app.buttons["Now"].tap()
         mini.tap()
-        XCTAssertTrue(app.buttons["收至迷你栏"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["已在迷你栏"].waitForExistence(timeout: 5))
         app.buttons["关闭"].tap()
         app.buttons["清除迷你栏"].tap()
         XCTAssertFalse(mini.exists)
@@ -178,6 +341,27 @@ final class VTuberUITests: XCTestCase {
         date.tap()
         app.buttons["最新"].tap()
         XCTAssertEqual(date.value as? String, initial)
+    }
+
+    func testSearchDuringResize() {
+        let device = XCUIDevice.shared
+        let original = device.orientation
+        defer { device.orientation = original }
+        device.orientation = .portrait
+        app.buttons["搜索"].tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("so")
+        XCTAssertEqual(field.value as? String, "so")
+        // Do not tap again. Keep the insertion point through both rotations.
+        device.orientation = .landscapeLeft
+        field.typeText("r")
+        XCTAssertEqual(field.value as? String, "sor")
+        device.orientation = .portrait
+        field.typeText("a\n")
+        XCTAssertEqual(field.value as? String, "sora")
+        XCTAssertTrue(button(startingWith: "查看采集时在播").waitForExistence(timeout: 5))
     }
 
     func testSearchForShowAndReturn() {

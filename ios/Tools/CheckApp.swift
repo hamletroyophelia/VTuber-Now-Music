@@ -40,7 +40,12 @@ struct CheckReport: View {
                 let data = try await Library.bootstrap()
                 summary = "Checking public programs"
                 try await Task.sleep(nanoseconds: 80_000_000)
-                let history = try await Checks.snapshot(data)
+                // Draw progress between the independent real-data checks.
+                // The same assertions run without a UI callback in XCTest.
+                let history = try await Checks.snapshot(data) { stage in
+                    summary = "Checking " + stage
+                    try await Task.sleep(nanoseconds: 65_000_000)
+                }
                 total += history.total
                 failures += history.failures
                 for i in Reference.historical.indices {

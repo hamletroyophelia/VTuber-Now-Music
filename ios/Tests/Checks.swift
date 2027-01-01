@@ -55,6 +55,10 @@ enum Checks {
 
     static func math() -> Log {
         var t = Log()
+        let placeholder = Board(.now, Archive(), [])
+        t.check(placeholder.population == 0 && placeholder.dates.isEmpty && placeholder.frames.isEmpty &&
+                placeholder.latest == nil && placeholder.initial == nil && placeholder.peak == 1,
+                "unopened board retains the empty timeline semantics")
         t.check(UTC.day("1970-01-01") == 0 && UTC.iso(0) == "1970-01-01", "epoch")
         t.check(UTC.day("2000-02-29").map(UTC.iso) == "2000-02-29", "leap")
         t.check(UTC.day("2100-02-29") == nil && UTC.day("2026-02-29") == nil, "invalid leap")
@@ -164,8 +168,9 @@ enum Checks {
         FetchJob.jobs(for: nil, metric: .views, priority: [b.id], people: [a,b])
     }
 
-    static func snapshot(_ data: Archive) async throws -> Log {
+    static func snapshot(_ data: Archive, progress: (String) async throws -> Void = { _ in }) async throws -> Log {
         var t = Log()
+        try await progress("catalogue before history")
         let people = Library.people
         t.check(people.count == 77 && Set(people.map(\.id)).count == people.count, "channel identity")
         let works = try await Library.bootstrap(.works)
@@ -179,14 +184,17 @@ enum Checks {
             reader.keepWork(recording)
             reader.toggleBookmark(recording)
         }
+        try await progress("deferred history")
         let history = try await Library.bootstrap(.history)
         t.check(history.catalogues.isEmpty && history.count == 11_164, "independent history request")
+        try await progress("archive merge")
         reader.archive.addBundledHistory(history)
         t.check(reader.archive == data, "deferred and full archives match")
         t.check(reader.selectedWork != nil && reader.bookmarks.first == reader.selectedWork,
                 "opening history preserves the mini bar and saved work")
         let localID = "UC5CwaMl1eIgY8h02uZw7u8A"
         let localDay = UTC.day("2026-12-29")!
+        try await progress("device corrections")
         var device = works
         device.merge([localDay: Reading(1), localDay + 1: Reading(0)], id: localID, metric: .views)
         device.checked["views." + localID] = 1234
@@ -217,6 +225,7 @@ enum Checks {
             restored.restoreOverBundle(local, now: cutoff + 60)
             t.check(restored.catalogues[id]?.contains(picks[0]) == true && restored.checked.isEmpty, "replace legacy watch labels by video ID")
         } else { t.check(false, "expected artist with three published songs") }
+        try await progress("historical coverage")
         for (metric, total, day, coverage) in [(Metric.subscribers, 2569, now, 56), (.views, 2569, now, 56),
                                                (.listeners, 2920, now - 2, 73), (.followers, 2920, now - 2, 73),
                                                (.originals, 186, now, 62)] {
@@ -236,7 +245,7 @@ enum Checks {
         t.check(data.series(gura, .listeners)[now-2]?.value == 167_202 && data.series(gura, .originals).isEmpty,
                 "unavailable original songs do not mask listeners")
         t.check(data.available(for: "UC8eitCE9Z6EwUCs-VUi1blg") == [.subscribers, .views], "channel only")
-        try await Task.sleep(nanoseconds: 25_000_000)
+        try await progress("retained Dec 29 guide")
         var menu = Dashboard()
         menu.archive = data
         menu.guide.load(.bundled, archive: data)
@@ -257,8 +266,11 @@ enum Checks {
         t.check(guide.items(.release).first?.destination?.absoluteString == "https://hololive.hololivepro.com/en/music/891/", "publisher release")
         try await Task.sleep(nanoseconds: 25_000_000)
         t.check(guide.search("宵夜烤肉鋪").first?.key == "yCXDwSNGUjU" && guide.search("翻唱").count >= 157, "credit and category search")
+        try await progress("credits and translator names")
         try await checkCredits(guide, data, &t)
-        try await Task.sleep(nanoseconds: 25_000_000)
+        try await progress("Jan 1 schedule")
+        try await checkCurrentGuide(data, &t, progress: progress)
+        try await progress("program destinations and saved work")
         t.check(guide.search("索菲婭").first?.origin == "WzIIgU45u-M" && guide.search("no-match-3745561").isEmpty, "clip original")
         try await Task.sleep(nanoseconds: 25_000_000)
         t.check(guide.search("歌会").contains { $0.key == "noDa7fV9yew" }, "singing synonym")
@@ -321,6 +333,267 @@ enum Checks {
         return t
     }
 
+    private static func checkCurrentGuide(_ data: Archive, _ t: inout Log,
+                                          progress: (String) async throws -> Void) async throws {
+        var menu = Dashboard()
+        let feed = Bulletin.offline
+        let tick = feed.scheduleAt
+        menu.archive = data
+        menu.installGuide(feed, archive: data)
+        let guide = menu.guide
+        t.check(Program.time(tick) == "2027-01-01 09:14", "new observation uses Beijing time")
+        t.check(guide.items(.live).count == 9 && guide.items(.planned).count == 29, "only new live and upcoming flags")
+        t.check(guide.items(.clip).count == 40 && guide.items(.release).count == 5 &&
+                guide.items(.archive).count == 25, "past programs survive an updated bundle")
+        t.check(guide.items(.mv).count == 340 && guide.items(.karaoke).count == 120 &&
+                guide.works.count == 460, "catalogue plus latest music by exact identity")
+        t.check(guide.all.count == 567 && Set(guide.all.map(\.id)).count == 567, "one result per work, episode or clip")
+        t.check(guide.all.first { $0.key == "fNng7jK7k7s" }?.kind == .karaoke &&
+                guide.items(.archive).contains { $0.key == "fNng7jK7k7s" }, "one searchable singing replay, both categories")
+        t.check(guide.items(.clip).first?.artistIDs.count == 4 && guide.search("戌神沁音").contains { $0.id == "rnMjdsdzWKw" },
+                "translator's four participants mapped without parsing the title")
+        t.check(guide.items(.mv).first?.key == "FPcUV-QbusI" && guide.items(.karaoke).first?.key == "voyC1Tu_NEs",
+                "both latest discovery sources visible")
+        t.check(guide.items(.mv).first { $0.key == "Y1OdONXfcjo" }?.artistIDs.count == 4,
+                "small discovery result never drops collaboration credits")
+        t.check(guide.items(.planned).prefix(2).map(\.key) == ["j-9u-4EGz5M", "wJucq5sGT7E"], "ties sorted by stable video id")
+        if let replay = guide.items(.archive).first(where: { $0.key == "fNng7jK7k7s" }),
+           let recording = guide.items(.karaoke).first(where: { $0.key == replay.key }) {
+            t.check(guide.saved([replay, recording]) == [replay, recording], "pins keep the requested surface and timestamp")
+        } else { t.check(false, "missing singing replay pair") }
+        try await progress("categories and exact identifiers")
+        t.check(guide.search("MV").filter { $0.kind.isMV }.count == guide.items(.mv).count, "case insensitive MV label")
+        t.check(guide.search("直播").filter { $0.kind == .live }.count == 9, "search live category")
+        t.check(guide.search("歌会回").filter { $0.kind == .karaoke }.count == 120, "singing search alias")
+        t.check(guide.search("切片").filter { $0.kind == .clip }.count == 40, "translated clip alias")
+        t.check(guide.search("回放") == guide.items(.archive), "a singing replay remains searchable by either category")
+        t.check(!guide.search("so").contains { $0.key == "HDUqeXNsOhk" } &&
+                guide.search(" HDUqeXNsOhk ").map(\.key) == ["HDUqeXNsOhk"] &&
+                guide.search("hduqexnsohk").isEmpty, "only full case-sensitive video IDs participate in search")
+        try await progress("whole alias words")
+        let sora = guide.search("  SoRa ")
+        let credited = guide.search("Tokino Sora")
+        t.check(sora.first?.id == "voyC1Tu_NEs" && !credited.isEmpty &&
+                Array(sora.prefix(credited.count)) == credited, "word in an alias leads, preserving date order")
+        t.check(sora.contains { $0.id == "75dQzqpj9_s" } && sora.contains { $0.id == "YEO1yBqIeBw" } &&
+                Set(sora.map(\.id)).count == sora.count, "retain substring and title hits once after direct credits")
+        try await progress("full artist names")
+        t.check(guide.search("Sorashina Sopia").first?.id == "75dQzqpj9_s" &&
+                guide.search("ときのそら").first?.id == "voyC1Tu_NEs", "full name in either script")
+        try await progress("batched search")
+        for term in [" Sora ", "歌会回", "百灯响子", "宵夜烤肉鋪", "fNng7jK7k7s", "nothing-47561", ""] {
+            let responsive = try await guide.searchInBatches(term)
+            t.check(responsive == guide.search(term), "batched and direct search match for " + term)
+        }
+        try await progress("search after replacing a guide")
+        var copyForSearch = guide
+        let keyBeforeUpdate = copyForSearch.revision
+        copyForSearch.load(Bulletin.bundled)
+        t.check(copyForSearch.revision != keyBeforeUpdate && copyForSearch.search("sora") != sora,
+                "a replacement guide invalidates cached matches")
+        let earlier = Bulletin.bundled.schedule.first { $0.kind == .live }!
+        guard let lead = menu.featured, let next = guide.items(.planned).first,
+              let other = guide.items(.live).dropFirst().first, let member = other.artists.first,
+              let guest = next.artists.first, let song = guide.items(.mv).first else {
+            t.check(false, "missing dated guide samples")
+            return
+        }
+        try await progress("premieres and saved work")
+        if let premiere = Bulletin.bundled.schedule.first(where: { $0.key == "FPcUV-QbusI" }) {
+            var reopened = Dashboard()
+            reopened.toggleBookmark(premiere)
+            reopened.open(.program(premiere))
+            reopened.installGuide(feed, archive: data)
+            t.check(premiere.kind == .planned && song.kind == .cover && song.id == premiere.id &&
+                    reopened.bookmarks == [song] && reopened.openProgram == song, "a published MV replaces the old premiere at the same video ID")
+            let updated = try JSONEncoder().encode(reopened.bookmarks)
+            var restored = Dashboard()
+            restored.restorePreferences(channels: [], queue: updated, selected: nil)
+            restored.installGuide(Bulletin.bundled, archive: data)
+            t.check(restored.bookmarks == [song], "an old schedule cannot demote a selected work")
+            let changedID = Program(kind: .planned, key: "CCCCCCCCCCC", stamp: premiere.stamp, artistIDs: premiere.artistIDs,
+                                    byline: premiere.byline, title: song.title)
+            t.check(guide.saved([changedID]) == [changedID], "a similar artist and title are insufficient to resolve a premiere")
+        } else { t.check(false, "expected a scheduled premiere in the previous public guide") }
+        let encoded = try JSONEncoder().encode(song)
+        let savedJSON = String(decoding: encoded, as: UTF8.self)
+        let legacy = Data("[\(savedJSON),null,{},42,\(savedJSON)]".utf8)
+        var restored = Dashboard()
+        restored.restorePreferences(channels: [member.id, member.id, "not-a-channel"], queue: legacy, selected: encoded)
+        t.check(restored.following == [member.id] && restored.bookmarks == [song] &&
+                restored.selectedWork == song, "ignore invalid pins, unknown follows and duplicate bookmarks")
+        restored.restorePreferences(channels: [], queue: Data("[".utf8), selected: try JSONEncoder().encode(lead))
+        t.check(restored.bookmarks == [song] && restored.selectedWork == song, "malformed queue and non-work selection ignored")
+        try await progress("recommendations and live status")
+        let picks = guide.recommendations(after: song)
+        t.check(picks.count == 3 && Set(picks.map(\.id)).count == picks.count && picks.first == song, "three distinct recommendations")
+        t.check(lead.listTitle.hasPrefix("2027お正月 · 新年") && lead.headline.hasPrefix("【 2027お正月 】"), "list formatting never mutates the original")
+        t.check(lead.listTitle.hasSuffix("よ～！！！") && lead.headline.hasSuffix("【鷹嶺ルイ/ホロライブ】"),
+                "skip the repeated credit only on compact program cards")
+        var tagged = lead
+        tagged.title = "【朝活】一緒にお正月【ゲスト/ホロライブ】"
+        t.check(tagged.listTitle == "朝活 · 一緒にお正月【ゲスト/ホロライブ】", "retain a distinct guest or topic")
+        tagged.title = "【鷹嶺ルイ】"
+        t.check(tagged.listTitle == tagged.title, "do not erase a one-tag title")
+        t.check(lead.key == "HDUqeXNsOhk" && menu.airTime(lead).badge(lead) == "采集时在播", "observed live in offline preview")
+        t.check(menu.airTime(next).badge(next) == "预告快照", "offline preview never promises a future stream")
+        menu.clock = tick + 299
+        t.check(menu.airTime(lead).badge(lead) == "正在直播" && menu.airTime(next).badge(next) == "直播预告", "fresh clock")
+        t.check(!menu.airTime(earlier).current, "an old bookmark cannot borrow a fresh live badge")
+        menu.clock = tick + 300
+        t.check(!menu.airTime(lead).current, "freshness expires exactly on boundary")
+        menu.clock = next.stamp
+        t.check(menu.airTime(next).badge(next) == "原定开播", "past start time is not an observed live signal")
+        menu.clock = tick - 1
+        t.check(!menu.airTime(lead).current, "future clock ignored")
+        let kyoko = "UCSjQDxud2HkAO2DVD3lwxmw"
+        t.check(guide.scopes(for: [kyoko], keeping: .home) == [.home, .planned, .clip] &&
+                guide.followed([kyoko], in: .planned).map(\.id) == ["Wtue3tEwpIE"] &&
+                guide.followed([kyoko], in: .clip).count == 2, "follow filters do not depend on music data")
+        t.check(guide.shelfItems(.planned, following: [kyoko]).first?.key == "Wtue3tEwpIE" &&
+                guide.items(.planned).first == next, "followed upcoming leads the shelf only")
+        let nene = "UCAWSyEs_Io8MtpY3m-zqILA"
+        let choices = guide.scopes(for: [nene], keeping: .home)
+        t.check(choices.contains(.live) && choices.contains(.mv) && choices.contains(.karaoke) &&
+                choices.contains(.release) && guide.followed([nene], in: .release).map(\.key) == ["890"], "music and live in the same followed feed")
+        let people = Set(Library.people.map(\.id))
+        let followed = guide.followed(people, in: .home)
+        t.check(Set(followed.map(\.id)).count == followed.count &&
+                guide.followed(people, in: .archive).contains { $0.key == "fNng7jK7k7s" } &&
+                guide.followed(people, in: .karaoke).contains { $0.key == "fNng7jK7k7s" }, "one followed recording, full credit in each category")
+        try await progress("follow filters and pin recovery")
+        var savedScope = Dashboard()
+        savedScope.toggleFollow(guest)
+        savedScope.jump(.following)
+        savedScope.browse = BrowseState(filter: .planned, page: 2)
+        savedScope.jump(.music)
+        savedScope.toggleFollow(guest)
+        savedScope.jump(.following)
+        t.check(savedScope.browse.filter == .home && savedScope.browse.page == 0 &&
+                guide.scopes(for: [], keeping: .planned).isEmpty, "last unfollow resets only the activity cursor")
+        menu.toggleFollow(guest)
+        t.check(menu.featured?.key == next.key &&
+                guide.shelves(music: false, lead: next).contains(.live), "followed upcoming show leads without hiding live shows")
+        menu.toggleFollow(member)
+        t.check(menu.featured?.key == other.key, "followed live ahead of followed upcoming")
+        menu.toggleFollow(member)
+        menu.toggleFollow(guest)
+        t.check(menu.featured == lead, "unfollow restores chronological lead")
+        try await Task.sleep(nanoseconds: 30_000_000)
+
+        menu.keepWork(song)
+        menu.toggleBookmark(next)
+        menu.toggleBookmark(song)
+        menu.open(.program(next))
+        var copy = feed
+        var renamed = song
+        renamed.title = "Updated title"
+        copy.videos = [renamed]
+        copy.schedule = [Program(kind: .live, key: next.key, stamp: next.stamp, artistIDs: next.artistIDs,
+                                 byline: next.byline, title: "Broadcast started")]
+        copy.scheduleAt = next.stamp!
+        menu.clock = copy.scheduleAt
+        menu.installGuide(copy)
+        t.check(menu.selectedWork == renamed && menu.bookmarks.first == renamed, "mini and pins update by identity")
+        t.check(menu.bookmarks.last?.kind == .live && menu.bookmarks.last?.title == "Broadcast started", "planned bookmark becomes live")
+        if case let .program(current) = menu.route {
+            t.check(current.kind == .live && menu.airTime(current).current, "open detail follows a new schedule result")
+        } else { t.check(false, "detail closed on background refresh") }
+        copy.schedule = []
+        copy.videos = []
+        menu.installGuide(copy)
+        t.check(menu.selectedWork == renamed && menu.bookmarks.count == 2 &&
+                !menu.airTime(menu.bookmarks.last!).current, "missing shows keep saved details without promoting stale flags")
+        let empty = Guide()
+        t.check(empty.feature(music: true, following: []) == nil && empty.feature(music: false, following: []) == nil, "both feeds can be empty")
+        try await Task.sleep(nanoseconds: 30_000_000)
+    }
+
+    private static func checkRestore(_ t: inout Log, live: String, rss: String) async throws {
+        let baseline = Bulletin.offline
+        let current = FeedSeed.latestAt + 500
+        let original = Bulletin.bundled
+        let encoder = JSONEncoder()
+        let identical = try GuideCache.recover(encoder.encode(baseline), now: current, over: baseline)
+        t.check(identical.feed == baseline && identical.rejected.isEmpty, "an unchanged persisted guide round-trips exactly")
+        let previous = try GuideCache.recover(encoder.encode(original), now: current, over: baseline)
+        t.check(previous.rejected.isEmpty && previous.feed.scheduleAt == baseline.scheduleAt &&
+                previous.feed.clips.count == 40, "old local data never replaces the newer bundle")
+        let oldFormat = #"{"schedule":[],"clips":[],"releases":[],"scheduleAt":0,"clipsAt":0,"releasesAt":0}"#
+        let legacy = try GuideCache.recover(Data(oldFormat.utf8), now: current, over: baseline)
+        t.check(legacy.feed == baseline && legacy.rejected == ["schedule", "clips", "releases"], "older file and missing discovery clocks")
+        var bad = baseline
+        bad.scheduleAt = current + 1
+        bad.releasesAt = current
+        bad.clipsAt = current
+        bad.clips[0].origin = bad.clips[0].key
+        bad.videosAt = current
+        bad.videos[0].title = "Restored title"
+        bad.singing.append(bad.singing[0])
+        let repair = try GuideCache.recover(encoder.encode(bad), now: current, over: baseline)
+        t.check(repair.rejected == ["schedule", "clips", "singing"], "bad clock, unsafe URL and duplicate isolated")
+        t.check(repair.feed.clips == baseline.clips && repair.feed.releasesAt == current &&
+                repair.feed.videos.first?.title == "Restored title" && repair.feed.singing == baseline.singing, "valid sections survive rejected neighbors")
+        let damaged = #"{"schedule":"bad","clips":123,"releases":[],"singing":null,"videos":[]}"#
+        let typed = try GuideCache.recover(Data(damaged.utf8), now: current, over: baseline)
+        t.check(typed.feed == baseline && typed.rejected == ["schedule", "clips", "releases", "singing"],
+                "malformed discovery fields are not a missing legacy field")
+        let noClock = #"{"videos":{},"videosAt":"yesterday","singing":[],"singingAt":false}"#
+        let broken = try GuideCache.recover(Data(noClock.utf8), now: current, over: baseline)
+        t.check(broken.rejected.suffix(2) == ["videos", "singing"] && broken.feed == baseline,
+                "backup required even when both discovery clocks are unreadable")
+        var duplicateCredit = baseline
+        duplicateCredit.clipsAt = current
+        let repeated = duplicateCredit.clips[0].artistIDs[0]
+        duplicateCredit.clips[0].artistIDs.append(repeated)
+        let duplicate = try GuideCache.recover(encoder.encode(duplicateCredit), now: current, over: baseline)
+        t.check(duplicate.rejected == ["clips"] && duplicate.feed == baseline,
+                "duplicate contributor cannot create repeated SwiftUI row identities")
+        t.check((try? GuideCache.recover(Data("{".utf8), now: current, over: baseline)) == nil, "truncated JSON is not a cache")
+        try await Task.sleep(nanoseconds: 25_000_000)
+        t.check(!GuideRefresh.needsUpdate(baseline, at: baseline.scheduleAt + 299) &&
+                GuideRefresh.needsUpdate(baseline, at: baseline.scheduleAt + 300), "skip the spinner for fresh content")
+        let at = baseline.scheduleAt
+        t.check(!baseline.isCurrent(.home, at: at + 300) && baseline.isCurrent(.clip, at: at + 1799) &&
+                !baseline.isCurrent(.clip, at: at + 1800), "independent freshness of clips and calendar")
+        t.check(baseline.isCurrent(.release, at: at + 43199) && !baseline.isCurrent(.release, at: at + 43200) &&
+                baseline.isCurrent(.karaoke, at: at + 3599) && !baseline.isCurrent(.discover, at: at + 3600),
+                "shelf expiry follows each provider's retry policy")
+        var skewed = baseline
+        skewed.singingAt = at + 100
+        t.check(!skewed.isCurrent(.discover, at: at) && !skewed.isCurrent(.mv, at: nil) &&
+                skewed.isCurrent(.original, at: at), "a future or offline timestamp cannot make discovery fresh")
+        let oldTick = FeedSeed.collected
+        var events = [Bulletin]()
+        var calls = [GuideSource]()
+        let more = await GuideRefresh.execute(from: original, at: oldTick + 1800, force: false,
+            publish: { events.append($0) }) { source in
+            calls.append(source)
+            if source == .schedule { throw SourceError.restricted }
+            if source == .clips { return rss }
+            throw SourceError.unavailable
+        }
+        t.check(calls == [.schedule, .clips, .moreClips] && more.failures == ["直播日程"] &&
+                more.partial == ["烤肉第二页"], "partial RSS and independent schedule failure")
+        t.check(events.count == 1 && events.last?.clipsAt == oldTick + 1800 && more.feed.scheduleAt == oldTick &&
+                more.feed.clips.count == original.clips.count + 1, "keep clips and publish successful sections independently")
+        let resumed = await GuideRefresh.execute(from: more.feed, at: oldTick + 1801, force: false) { source in
+            if source == .schedule { return live }
+            throw SourceError.unavailable
+        }
+        t.check(resumed.feed.clipsAt == more.feed.clipsAt && resumed.feed.scheduleAt == oldTick + 1801 &&
+                resumed.updated == 1, "retry just the failed source")
+        calls = []
+        let cancelled = await GuideRefresh.execute(from: original, at: oldTick + 5000, force: true) { source in
+            calls.append(source)
+            if source == .schedule { return live }
+            if source == .clips { throw CancellationError() }
+            throw SourceError.unavailable
+        }
+        t.check(cancelled.interrupted && cancelled.failures.isEmpty && cancelled.updated == 1 &&
+                calls.last == .clips && cancelled.feed.clipsAt == oldTick, "cancelled source stops requests and keeps committed sections")
+    }
+
     private static func checkCredits(_ guide: Guide, _ data: Archive, _ t: inout Log) async throws {
         let kyoko = "UCSjQDxud2HkAO2DVD3lwxmw"
         let expected = ["iuu8t8oJDaQ", "vzaTGNEhTAU", "yCXDwSNGUjU"]
@@ -369,6 +642,14 @@ enum Checks {
             guard source == .schedule else { throw SourceError.unavailable }
             return live + live + next + past
         }
+        var suppressed = [GuideSource]()
+        let limited = await GuideRefresh.execute(from: prior, at: tick + 600, force: false) { source in
+            suppressed.append(source)
+            if source == .schedule { return live + next + past }
+            throw SourceError.throttled
+        }
+        t.check(suppressed == [.schedule, .current] && limited.updated == 1 && limited.partial == ["部分节目标题"],
+                "respect provider throttling across all title requests")
         let rows = degraded.feed.schedule
         let onAir = rows.filter { $0.kind == .live }
         let upcoming = rows.first { $0.key == "n1234567890" }
@@ -599,9 +880,13 @@ enum Checks {
         t.check(requested == [.schedule, .current] && partialFeed.feed.schedule.first?.title == "A & B", "schedule-only refresh")
         t.check(partialFeed.feed.clipsAt == tick && partialFeed.feed.releasesAt == tick, "independent clock")
         try await scheduleContinuity(&t, prior: partialFeed.feed, live: feedDoc)
-        let offlineGuide = await GuideRefresh.execute(from: .bundled, at: tick+43200, force: false) { _ in
+        try await checkRestore(&t, live: feedDoc, rss: feedXML)
+        var attempts = [GuideSource]()
+        let offlineGuide = await GuideRefresh.execute(from: .bundled, at: tick+43200, force: false) { source in
+            attempts.append(source)
             throw SourceError.restricted
         }
+        t.check(attempts == [.schedule, .clips, .releases, .videos], "skip a second request to a restricted host")
         t.check(offlineGuide.feed == .bundled && offlineGuide.failures.count == 5, "access restrictions retain age and rows")
         let encodedGuide = try JSONEncoder().encode(partialFeed.feed)
         t.check((try? GuideRefresh.decode(encodedGuide, now: tick+300)) == partialFeed.feed, "program cache roundtrip")

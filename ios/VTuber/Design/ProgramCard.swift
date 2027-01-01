@@ -1,17 +1,18 @@
 import SwiftUI
 import Foundation
 
-/// A small printed sleeve for each program when a publisher image is
-/// unavailable. No imitation play controls or manufactured video frames.
+/// The native target requests the publisher thumbnail. The same fallback
+/// remains readable offline and never pretends to be a frame of the video.
 struct ProgramArt: View {
     let item: Program
     var featured = false
+    var square = false
+    var detail = false
+
     private var mark: String {
         switch item.kind {
-        case .clip: return "译"
-        case .archive: return "回"
-        case .planned: return "预"
-        case .live: return "播"
+        case .clip: return String(item.credit.prefix(1))
+        case .archive, .planned, .live: return String(item.byline.prefix(1))
         case .karaoke: return "唱"
         case .release: return "新"
         case .original: return "原"
@@ -20,38 +21,37 @@ struct ProgramArt: View {
         }
     }
 
-    private var coverLine: String {
-        if item.kind == .clip && !item.credit.isEmpty { return item.credit }
-        if item.artistIDs.count > 1 && item.kind.isWork { return item.headline }
-        return item.byline
-    }
-
-    private var ink: [Color] {
+    var ink: [Color] {
         let options: [[String]]
         if item.kind.isMusic {
-            options = [["442153","BC2C68","FF9465"], ["291C51","7E3EC3","EF679D"], ["5A2143","C5414D","FFA970"]]
+            options = [["38213E","AB2853","FA8759"], ["2C2048","753CAA","F26790"], ["522139","B63642","F79A75"]]
         } else if item.kind == .clip {
-            options = [["302965","5955BE","FF88BE"], ["33315D","217B96","4CD8C3"], ["293963","8E4994","FF9886"]]
+            options = [["302965","5955AC","EE86AB"], ["233262","21718B","4CD8C3"], ["293963","834788","E99478"]]
         } else {
-            options = [["102B5F","1968A7","53DACA"], ["28265B","465EC2","7FC1FB"], ["12365C","3666C3","7AA9FA"]]
+            options = [["102B5F","1F5DA2","52D1C4"], ["25244F","3953A9","75BCFB"], ["102A50","255EB0","7AA9FA"]]
         }
-        var colors = options[item.key.utf8.reduce(0) { ($0 + Int($1)) % 3 }]
-        if let first = item.artistIDs.first, let member = Library.byID[first], member.color.utf8.count == 6 {
-            colors[2] = member.color
-        }
-        return colors.map { Color(hex: $0) }
+        return options[item.key.utf8.reduce(0) { ($0 + Int($1)) % 3 }].map { Color(hex: $0) }
     }
 
     var body: some View {
+        let colors = ink
         ZStack {
+            LinearGradient(colors: colors, startPoint: .bottomLeading, endPoint: .topTrailing)
             if featured {
-                sleeve
+                #if os(iOS)
+                imprint
+                #else
+                if detail {
+                    PreviewCoverMark { imprint }
+                } else {
+                    imprint
+                }
+                #endif
             } else {
-                let colors = ink
-                LinearGradient(colors: colors, startPoint: .bottomLeading, endPoint: .topTrailing)
-                Text(mark).font(.system(.title2, design: .rounded, weight: .bold))
-                    .foregroundStyle(Color.white)
-                    .frame(width: 47, height: 47).background(Color.white.opacity(0.17), in: Circle())
+                Text(mark).font(.system(square ? .headline : .title3, design: .rounded, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: square ? 33 : 40, height: square ? 33 : 40)
+                    .background(Color.black.opacity(0.23), in: Circle())
             }
             #if os(iOS)
             if let url = item.artwork {
@@ -65,156 +65,227 @@ struct ProgramArt: View {
             }
             #endif
         }
-        .clipShape(RoundedRectangle(cornerRadius: featured ? 16 : 11, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: featured ? 15 : 10, style: .continuous))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private var sleeve: some View {
+    private var imprintTitle: String {
+        if item.kind == .clip { return "HOLO CLIPS" }
+        if item.kind.isMusic { return "VTUBER MUSIC" }
+        if let artist = item.artists.first, !artist.alias.isEmpty, artist.alias != item.byline {
+            return artist.alias
+        }
+        return item.dateShort
+    }
+
+    private var imprint: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
-            let x = w * 0.78
-            let y = h * 0.53
-            let r = h * 0.59
-            let colors = ink
+            let x = w * (square ? 0.5 : 0.78)
+            let y = h * 0.5
+            let r = min(w, h) * (square ? 0.42 : 0.51)
             ZStack(alignment: .topLeading) {
-                LinearGradient(colors: colors, startPoint: .bottomLeading, endPoint: .topTrailing)
-                Circle().fill(Color.white.opacity(0.16)).frame(width: r * 2, height: r * 2)
+                Circle().fill(Color.black.opacity(square ? 0.32 : 0.10))
+                    .frame(width: r * 2, height: r * 2).position(x: x, y: y)
+                Path { path in
+                    for i in 1...4 {
+                        let d = r * (0.41 + CGFloat(i) * 0.14)
+                        path.addEllipse(in: CGRect(x: x - d, y: y - d, width: 2 * d, height: 2 * d))
+                    }
+                }.stroke(Color.white.opacity(0.28), lineWidth: 1)
+                Text(mark).font(.system(size: r * (mark.count == 1 ? 0.39 : 0.28), weight: .heavy, design: .rounded))
+                    .foregroundStyle(ink[0])
+                    .frame(width: r * 0.84, height: r * 0.84).background(Color.white.opacity(0.93), in: Circle())
                     .position(x: x, y: y)
-                SleevePrint(width: w, height: h, x: x, y: y, radius: r)
-                Circle().fill(Color.white.opacity(0.94)).frame(width: r * 0.8, height: r * 0.8)
-                    .position(x: x, y: y)
-                Text(mark).font(.system(size: r * (mark.count == 1 ? 0.37 : 0.24), weight: .heavy, design: .rounded))
-                    .foregroundStyle(colors[1])
-                    .position(x: x, y: y)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(item.kind == .clip ? "CLIP" : (item.kind.isMusic ? item.kind.label : "VTUBER NOW"))
-                        .font(.system(.caption2, design: .rounded, weight: .bold))
-                    Text(coverLine).font(.system(w < 225 ? .subheadline : .title2, design: .rounded, weight: .bold))
-                        .lineLimit(2).minimumScaleFactor(0.7)
+                if !square {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(imprintTitle)
+                            .font(.system(.caption2, design: .rounded, weight: .bold)).opacity(0.86)
+                        Text(item.kind == .clip ? item.credit : item.byline)
+                            .font(.system(w < 225 ? .subheadline : .title2, design: .rounded, weight: .bold))
+                            .lineLimit(2).minimumScaleFactor(0.75)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(width: w * 0.53, alignment: .leading)
+                    .position(x: w * 0.32, y: h * 0.46)
                 }
-                .foregroundStyle(Color.white)
-                .frame(width: w * 0.53, alignment: .leading)
-                .position(x: w * 0.32, y: h * 0.39)
             }.frame(width: w, height: h).clipped()
         }
     }
 }
 
-/// Print the decorative lines independently of the title and tap target.
-/// iOS draws everything immediately. The preview defers just these two paths.
-private struct SleevePrint: View {
-    let width: CGFloat
-    let height: CGFloat
-    let x: CGFloat
-    let y: CGFloat
-    let radius: CGFloat
-    #if os(iOS)
-    private let visible = true
-    #else
+#if !os(iOS)
+/// A detail tap also hides a full list in the same browser frame. Keep the
+/// cover size and colors immediately, then draw its decorative rings and
+/// lettering once the title, Close and Save controls can receive a tap.
+private struct PreviewCoverMark<Mark: View>: View {
+    @ViewBuilder let mark: () -> Mark
     @State private var visible = false
-    #endif
-
     var body: some View {
-        ZStack {
-            Color.clear
-            if visible {
-                let w = width
-                let h = height
-                let r = radius
-                Path { path in
-                    for i in 1...6 {
-                        let d = r * (0.44 + CGFloat(i) * 0.08)
-                        path.addEllipse(in: CGRect(x: x - d, y: y - d, width: 2 * d, height: 2 * d))
-                    }
-                }.stroke(Color.white.opacity(0.23), lineWidth: 1)
-                Path { path in
-                    for i in 0..<21 {
-                        let h2 = h * CGFloat(1 + (i * i + i * 11 + 3) % 17) / 90
-                        let bar = w / 111
-                        let xx = w * 0.06 + CGFloat(i) * bar * 2.2
-                        #if os(iOS)
-                        path.addRoundedRect(in: CGRect(x: xx, y: h * 0.76 - h2 / 2, width: bar, height: h2),
-                                            cornerSize: CGSize(width: bar / 2, height: bar / 2))
-                        #else
-                        // Keep the same envelope with fewer path segments on the
-                        // WebAssembly renderer. Only this decoration changes.
-                        path.addRect(CGRect(x: xx, y: h * 0.76 - h2 / 2, width: bar, height: h2))
-                        #endif
-                    }
-                }.fill(Color.white.opacity(0.6))
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        #if !os(iOS)
-        .task {
+        Group {
+            if visible { mark() }
+            else { Color.clear }
+        }.task {
             guard !visible else { return }
             do {
-                try await Task.sleep(nanoseconds: 230_000_000)
+                try await Task.sleep(nanoseconds: 150_000_000)
                 try Task.checkCancellation()
                 visible = true
-            } catch { /* The user opened a program immediately. */ }
+            } catch { /* The detail was closed immediately. */ }
         }
-        #endif
     }
 }
+#endif
 
 struct ProgramCard: View {
     let item: Program
+    var airTime = AirTime()
     var featured = false
+    var availableWidth: CGFloat = 390
+    private var narrow: Bool { availableWidth <= 304 }
+    private var coverRatio: CGFloat {
+        #if os(iOS)
+        return narrow ? 2.72 : 2.12
+        #else
+        // Leave room for the clip credit on a short phone. The offline
+        // artwork adapts without cropping an actual publisher thumbnail.
+        return narrow ? 2.86 : (availableWidth <= 355 ? 2.32 : 2.12)
+        #endif
+    }
     var artwork: CGFloat? = nil
+    var followed = false
+    var follow: ((Artist) -> Void)? = nil
     let open: () -> Void
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    #if os(iOS)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    #endif
     private var palette: Palette { Palette(scheme) }
     private var tint: Color { item.kind.isMusic ? palette.music : palette.now }
+    private var badge: String { airTime.badge(item) }
+    private var expanded: Bool { (artwork ?? 0) >= 210 }
+    private var accessibleName: String {
+        let owner = item.credit.isEmpty ? item.byline : item.byline + "，译制 " + item.credit
+        return "查看" + badge + " " + item.headline + " " + owner + " " + item.date
+    }
+    private var channel: Artist? {
+        if item.artistIDs.count == 1 && item.kind.scheduled && follow != nil { return item.artists.first }
+        return nil
+    }
+    private var bigText: Bool {
+        #if os(iOS)
+        return typeSize.isAccessibilitySize
+        #else
+        return false
+        #endif
+    }
+    private var featureImage: some View {
+        ZStack(alignment: .bottomTrailing) {
+            ProgramArt(item: item, featured: true)
+            Text(badge).font(.caption.weight(.bold)).lineLimit(1)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(item.kind == .live ? Color(hex: "C41733") : Color.black.opacity(0.78), in: Capsule())
+                .padding(7)
+        }
+    }
 
     var body: some View {
-        Button(action: open) {
-            Group {
-                if featured, let artwork {
-                    HStack(spacing: 14) {
-                        ProgramArt(item: item, featured: true)
-                            .frame(width: artwork, height: artwork * 9 / 16)
-                        caption.padding(.trailing, 6)
-                    }
-                } else if featured {
-                    VStack(alignment: .leading, spacing: 9) {
-                        ProgramArt(item: item, featured: true).aspectRatio(2.15, contentMode: .fit)
-                        caption.padding(.horizontal, 7).padding(.bottom, 6)
-                    }
-                } else {
-                    HStack(spacing: 11) {
-                        ProgramArt(item: item)
-                            .frame(width: item.kind == .release ? 78 : 108, height: item.kind == .release ? 78 : 66)
-                        caption
+        ZStack(alignment: .bottomTrailing) {
+            Button(action: open) {
+                Group {
+                    if featured, let artwork, !bigText {
+                        HStack(spacing: 12) {
+                            featureImage.frame(width: artwork, height: artwork * 9 / 16)
+                            caption.padding(.trailing, 6)
+                        }
+                    } else if featured || bigText {
+                        VStack(alignment: .leading, spacing: 7) {
+                            featureImage.aspectRatio(coverRatio, contentMode: .fit)
+                            caption.padding(.horizontal, 6).padding(.bottom, 4)
+                        }
+                    } else {
+                        HStack(spacing: 10) {
+                            ProgramArt(item: item, square: item.kind == .release)
+                                .frame(width: item.kind == .release ? (expanded ? 86 : 69) : (expanded ? 148 : (narrow ? 82 : 99)),
+                                       height: expanded ? 86 : (item.kind == .release ? 69 : 62))
+                            caption
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(featured ? 6 : 9)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(accessibleName)
+            if let channel, let follow {
+                IconButton(icon: followed ? "heart.fill" : "heart",
+                           title: (followed ? "取消关注" : "关注") + channel.name,
+                           color: followed ? palette.music : palette.secondary) {
+                    follow(channel)
+                }
+                .animation(controlMotion(0.15, reduced: reduce), value: followed)
+                .padding(.trailing, 4).padding(.bottom, 3)
+            }
+        }
+        .panel(palette.paper, radius: featured ? 20 : 15)
+    }
+
+    private var caption: some View {
+        VStack(alignment: .leading, spacing: featured ? 5 : 3) {
+            if !featured && !bigText {
+                HStack(spacing: 5) {
+                    Text(badge).foregroundStyle(item.kind == .live ? palette.music : tint).fontWeight(.semibold)
+                    Text(item.dateShort).foregroundStyle(palette.secondary).monospacedDigit()
+                }.font(.caption).lineLimit(1).minimumScaleFactor(0.82)
+            }
+            Text(item.listTitle)
+                .font((featured || expanded) && !narrow ? .headline : .subheadline.weight(.semibold))
+                .lineLimit(bigText ? nil : 2).multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            let credit = item.kind == .clip ? item.credit : item.byline
+            Text(featured || bigText ? credit + "  ·  " + item.dateShort : credit)
+                .font((featured || expanded) && !narrow ? .subheadline : .caption)
+                .foregroundStyle(palette.secondary).lineLimit(bigText ? nil : 1)
+        }
+        .padding(.trailing, channel == nil ? 0 : 37)
+    }
+}
+
+/// Compact artwork-led recommendations, as in Scripting Music's 新发现.
+struct MusicSpotlight: View {
+    let item: Program
+    let size: CGFloat
+    let open: () -> Void
+
+    var body: some View {
+        let print = ProgramArt(item: item, featured: true, square: true)
+        let colors = print.ink
+        Button(action: open) {
+            HStack(spacing: 13) {
+                print.frame(width: size, height: size)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(item.kind.label + "  ·  " + item.dateShort)
+                        .font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.76)
+                    Text(item.headline).font(.headline).multilineTextAlignment(.leading)
+                        .lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.byline).font(.subheadline).lineLimit(2).multilineTextAlignment(.leading)
+                        .foregroundStyle(Color.white.opacity(0.88))
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(11)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(featured ? 7 : 10)
-            .panel(palette.paper, radius: featured ? 22 : 17)
+            .background(LinearGradient(colors: [colors[1], colors[0]], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("查看" + item.kind.label + " " + item.headline + " " + item.byline + " " + item.date)
-    }
-
-    private var caption: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 5) {
-                Text(item.kind.label).foregroundStyle(tint).fontWeight(.semibold)
-                Text(item.dateShort).foregroundStyle(palette.secondary).monospacedDigit()
-            }.font(.caption).lineLimit(1).minimumScaleFactor(0.78)
-            Text(item.headline)
-                .font(featured ? .headline : .subheadline.weight(.semibold))
-                .lineLimit(2).multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(item.kind == .clip ? item.credit : item.byline)
-                .font(featured ? .subheadline : .caption)
-                .foregroundStyle(palette.secondary).lineLimit(1)
-        }
     }
 }
 
@@ -230,21 +301,21 @@ struct WorkBar: View {
         HStack(spacing: 0) {
             Button(action: open) {
                 HStack(spacing: 9) {
-                    ProgramArt(item: item).frame(width: 52, height: 52)
-                    VStack(alignment: .leading, spacing: 3) {
+                    ProgramArt(item: item, square: true).frame(width: 42, height: 42)
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(item.headline).font(.subheadline.weight(.semibold)).lineLimit(1)
                         Text(item.kind.label + " · " + item.byline)
                             .font(.caption).foregroundStyle(palette.secondary).lineLimit(1)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.up").font(.subheadline.bold()).foregroundStyle(palette.music)
-                }.frame(minHeight: 52).contentShape(Rectangle())
+                }.frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("打开已选作品 " + item.headline + " " + item.byline)
             IconButton(icon: "xmark", title: "清除迷你栏", color: palette.secondary, perform: clear)
         }
-        .padding(.leading, 6).padding(.vertical, 5)
-        .panel(palette.paper, radius: 18)
+        .padding(.leading, 6).padding(.vertical, 4)
+        .panel(palette.paper, radius: 17)
         .shadow(color: .black.opacity(0.06), radius: 6, y: 1)
         .frame(maxWidth: 520)
     }
@@ -253,6 +324,8 @@ struct WorkBar: View {
 struct ProgramSheet: View {
     let item: Program
     let saved: Bool
+    let airTime: AirTime
+    let selected: Bool
     let following: Set<String>
     let wide: Bool
     let bookmark: () -> Void
@@ -264,20 +337,22 @@ struct ProgramSheet: View {
     private var palette: Palette { Palette(scheme) }
     private var tint: Color { item.kind.isMusic ? palette.music : palette.now }
 
+    private var labelInk: Color { item.kind.isMusic ? palette.musicInk : tint }
+
     var body: some View {
         VStack(spacing: 0) {
-            SheetHeader(title: item.kind.label, close: close)
+            SheetHeader(title: airTime.badge(item), close: close)
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 12) {
                     if wide {
                         HStack(alignment: .top, spacing: 14) {
-                            ProgramArt(item: item, featured: true)
+                            ProgramArt(item: item, featured: true, detail: true)
                                 .frame(width: item.kind == .release ? 126 : 208,
                                        height: item.kind == .release ? 126 : 117)
                             descriptionBlock.frame(maxWidth: .infinity, alignment: .leading)
                         }
                     } else {
-                        ProgramArt(item: item, featured: true)
+                        ProgramArt(item: item, featured: true, detail: true)
                             .aspectRatio(item.kind == .release ? 1 : 16.0 / 9.0, contentMode: .fit)
                             .frame(maxWidth: item.kind == .release ? 290 : 540)
                             .frame(maxWidth: .infinity)
@@ -290,11 +365,11 @@ struct ProgramSheet: View {
                                 Text(saved ? "已收藏" : (item.kind.isWork ? "稍后看" : "收藏到稍后看"))
                                     .fontWeight(.semibold)
                             }.frame(maxWidth: .infinity, minHeight: 44).panel(tint.opacity(0.12))
-                        }.buttonStyle(.plain).foregroundStyle(tint).accessibilityLabel(saved ? "取消收藏" : "收藏到稍后看")
+                        }.buttonStyle(.plain).foregroundStyle(labelInk).accessibilityLabel(saved ? "取消收藏" : "收藏到稍后看")
                         if item.kind.isWork {
                             Button(action: keep) {
-                                Text("收至迷你栏").font(.subheadline.bold())
-                                    .foregroundStyle(tint)
+                                Text(selected ? "已在迷你栏" : "收至迷你栏").font(.subheadline.bold())
+                                    .foregroundStyle(labelInk)
                                     .frame(maxWidth: .infinity, minHeight: 44).panel(tint.opacity(0.12))
                             }.buttonStyle(.plain)
                         }
@@ -303,12 +378,11 @@ struct ProgramSheet: View {
                     links
                     ForEach(item.artists) { artist in creator(artist) }
                     #else
-                    // The browser is also releasing the list we just left.
-                    // Mount the title and actions before links and credits.
+                    // Let the browser finish the cover before adding links.
                     PreviewSection(title: "正在载入官方入口…", height: 90, delay: 360) { links }
                     ForEach(item.artists) { artist in
                         let index = item.artistIDs.firstIndex(of: artist.id) ?? 0
-                        PreviewSection(title: artist.name, height: 66, delay: UInt64(700 + index * 290)) {
+                        PreviewSection(title: artist.name, height: 66, delay: UInt64(560 + index * 195)) {
                             creator(artist)
                         }
                     }
@@ -328,7 +402,7 @@ struct ProgramSheet: View {
             Text(item.date + (item.kind.scheduled || item.kind == .clip ? "  北京时间" : ""))
                 .font(.subheadline).foregroundStyle(palette.secondary)
             if item.kind.scheduled {
-                Text("日程可能变动。直播状态和回放能否观看以 YouTube 页面为准。")
+                Text(airTime.current ? "日程可能变动，实际播出以 YouTube 为准。" : "日程为采集时的记录，当前状态和回放请以 YouTube 为准。")
                     .font(.caption).foregroundStyle(palette.secondary)
             }
         }

@@ -3,9 +3,50 @@ import SwiftUI
 @main
 struct VTuberApp: App {
     var body: some Scene {
-        WindowGroup { DashboardView() }
+        WindowGroup {
+            #if os(iOS)
+            DashboardView()
+            #else
+            PreviewLaunch()
+            #endif
+        }
     }
 }
+
+#if !os(iOS)
+/// The single browser worker must be able to draw a first frame without
+/// constructing a full dashboard. Prepare only the public guide here, then
+/// transfer the initial value once. Subsequent state lives in DashboardView.
+private struct PreviewLaunch: View {
+    @Environment(\.colorScheme) private var scheme
+    @State private var prepared: Dashboard?
+
+    var body: some View {
+        if let prepared {
+            DashboardView(preview: prepared)
+        } else {
+            ZStack {
+                Palette(scheme).canvas.ignoresSafeArea()
+                StartView(percent: 0)
+            }.task {
+                do {
+                    try await Task.sleep(nanoseconds: 60_000_000)
+                    let data = try await Library.bootstrap(.works)
+                    try Task.checkCancellation()
+                    var value = Dashboard()
+                    value.archive = data
+                    let guide = Bulletin.offline
+                    try await Task.sleep(nanoseconds: 16_000_000)
+                    value.installGuide(guide, archive: data)
+                    try await Task.sleep(nanoseconds: 40_000_000)
+                    try Task.checkCancellation()
+                    prepared = value
+                } catch { /* A dismissed window cancels its read. */ }
+            }
+        }
+    }
+}
+#endif
 
 struct StartView: View {
     let percent: Int
@@ -31,16 +72,18 @@ struct StartView: View {
 struct Dock: View {
     let tab: SectionTab
     let select: (SectionTab) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let palette = Palette(scheme)
         let tint = tab == .music || tab == .following ? palette.music : palette.now
+        let activeInk = tab == .music || tab == .following ? palette.musicInk : tint
         HStack(spacing: 2) {
             ForEach(SectionTab.allCases) { entry in
                 let active = entry == tab
                 Button { select(entry) } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 1) {
                         Image(systemName: entry.symbol)
                             .font(.system(size: 19, weight: .semibold))
                             .frame(height: 23)
@@ -48,9 +91,10 @@ struct Dock: View {
                             .font(.system(.caption2, design: .rounded, weight: .semibold))
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .foregroundStyle(active ? tint : palette.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .foregroundStyle(active ? activeInk : palette.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .background(active ? tint.opacity(0.10) : Color.clear, in: Capsule())
+                    .animation(controlMotion(0.18, reduced: reduce), value: active)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -58,9 +102,9 @@ struct Dock: View {
                 .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
-        .padding(5)
+        .padding(4)
         .background(palette.paper, in: Capsule())
         .shadow(color: .black.opacity(0.06), radius: 10, y: 2)
-        .frame(maxWidth: 520).padding(.vertical, 5)
+        .frame(maxWidth: 520).padding(.vertical, 4)
     }
 }

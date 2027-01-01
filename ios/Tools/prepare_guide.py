@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare an isolated SwiftUI test of the Dec 29 public metadata responses.
+"""Prepare an isolated SwiftUI test of the dated public metadata responses.
 
 Select the original calendar anchors and exact matching title tags, plus the
 three unmodified RSS feeds and both music discovery sections. The copied target includes no media or scripts.
@@ -16,6 +16,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", type=Path)
     parser.add_argument("target", type=Path)
+    parser.add_argument("--latest", action="store_true",
+                        help="Replay the Jan 1 observation instead of the Dec 29 baseline")
     args = parser.parse_args()
     ios = Path(__file__).resolve().parents[1]
     app = ios / "VTuber"
@@ -47,7 +49,7 @@ def main():
     for key, filename in [("videos", "chart-new.html"), ("singing", "chart-singing.html")]:
         page = read(filename)
         extracts[key] = re.search(r'<link[^>]+rel="canonical"[^>]+>', page)[0] + re.search(r'<main.*?</main>', page, re.S)[0]
-    source = ["import Foundation", "enum PublicInputs {"]
+    source = ["import Foundation", "enum PublicInputs {", f"    static let latest = {str(args.latest).lower()}"]
     for name, text in extracts.items():
         if not text:
             parser.error("Empty response for " + name)

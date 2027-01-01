@@ -60,6 +60,16 @@ struct Board {
     init(_ filter: Filter, _ archive: Archive, _ people: [Artist]) {
         selection = filter
         population = people.count
+        // A cold content session has three empty board slots. Do not load
+        // locale data or prepare a playback timeline for an unopened board.
+        guard !people.isEmpty else {
+            entries = []
+            dates = []
+            frames = []
+            latest = nil
+            peak = 1
+            return
+        }
         let table = archive.table(filter.metric)
         // Stable ordering is done once. Equal scores retain the same tiebreak as JS localeCompare.
         let locale = Locale(identifier: "en_US")

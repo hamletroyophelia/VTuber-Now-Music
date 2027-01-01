@@ -15,6 +15,7 @@ struct SearchBox: View {
                 .autocorrectionDisabled()
                 .focused($editing)
                 #if os(iOS)
+                .textInputAutocapitalization(.never)
                 .submitLabel(.search)
                 #endif
                 .onSubmit { editing = false }

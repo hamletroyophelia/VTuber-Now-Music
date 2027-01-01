@@ -21,6 +21,7 @@ struct ArtistView: View {
     let requestHistory: (() -> Void)?
     let songs: [Song]
     let programs: [Program]
+    let airTime: AirTime
     let showProgram: (Program) -> Void
     let chooseSong: (Song) -> Void
     let followed: Bool
@@ -65,7 +66,7 @@ struct ArtistView: View {
                             EmptyNote(icon: "calendar", title: "暂未收录相关节目", detail: "可以查看作品或前往官方频道。")
                         } else {
                             ForEach(Pages.slice(programs, page: programsPage)) { item in
-                                ProgramCard(item: item) { showProgram(item) }
+                                ProgramCard(item: item, airTime: airTime) { showProgram(item) }
                             }
                             PageLinks(page: programsPage, count: programs.count, tint: palette.now) { programsPage = $0 }
                         }

@@ -1,13 +1,25 @@
 import SwiftUI
 import Foundation
 
+#if os(iOS)
+@MainActor
+#endif
 struct DashboardView: View {
-    @State private var app = Dashboard()
     private enum Launch: Int {
-        case reading, heading, dock, calendar, filters, firstRows, ready
+        case reading, navigation, calendar, filters, firstRows, ready
         func shows(_ section: Launch) -> Bool { rawValue >= section.rawValue }
     }
+    #if os(iOS)
+    @State private var app = Dashboard()
     @State private var launch = Launch.reading
+    #else
+    @State private var app: Dashboard
+    @State private var launch = Launch.navigation
+
+    init(preview: Dashboard) {
+        _app = State(initialValue: preview)
+    }
+    #endif
     private var loaded: Bool { launch == .ready }
     @State private var progress = 0
     @State private var notice = ""
@@ -19,10 +31,14 @@ struct DashboardView: View {
     // The XCUITest launch option uses the bundled public guide and session
     // state without importing or writing the owner's settings or archive.
     private let isolatedGuide = ProcessInfo.processInfo.arguments.contains("-useBundledGuide")
+    private let testLatest = ProcessInfo.processInfo.arguments.contains("-useLatestGuide")
     @State private var syncJob: Task<Void, Never>?
     @State private var feedJob: Task<Void, Never>?
     @State private var feedMessage = ""
     @State private var refreshing = false
+    @State private var lastAttempt: Int64 = 0
+    @State private var autoRefreshPaused = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     #endif
@@ -48,13 +64,22 @@ struct DashboardView: View {
                 #if os(iOS)
                 content
                 #else
-                // Keep the board state, but avoid painting the obscured list
-                // behind the Cloud preview's full-screen sheet.
-                if let route = app.route { overlay(route) } else { content }
+                // Hold the scroll view while a program is open. Charts and
+                // directory sheets are heavier and restore from their cursors.
+                if !app.ranking && (app.tab == .now || app.tab == .music) {
+                    content.opacity(app.route == nil ? 1 : 0)
+                    if let route = app.route { overlay(route) }
+                } else if let route = app.route {
+                    overlay(route)
+                } else {
+                    content
+                }
                 #endif
             }
         }
+        #if os(iOS)
         .task { await start() }
+        #endif
         .task(id: history) { await loadHistory() }
         #if os(iOS)
         .sheet(item: $app.route) { route in
@@ -62,14 +87,22 @@ struct DashboardView: View {
         }
         .onChange(of: phase) { _, next in
             if next != .active { app.active.pause() }
-            else if loaded { refreshFeed(force: false) }
+            else if loaded {
+                autoRefreshPaused = false
+                refreshFeed(force: false)
+            }
         }
         .task(id: phase) {
-            guard phase == .active else { return }
+            guard phase == .active, !isolatedGuide else { return }
             do {
                 while !Task.isCancelled {
-                    try await Task.sleep(nanoseconds: UInt64(GuideRefresh.scheduleTTL) * 1_000_000_000)
-                    if loaded && phase == .active && !app.ranking && app.route == nil {
+                    // Age a badge even when a detail is open, a request fails,
+                    // or the last successful refresh was several hours ago.
+                    try await Task.sleep(nanoseconds: 30_000_000_000)
+                    guard loaded && phase == .active else { continue }
+                    if app.ranking || app.route != nil {
+                        app.clock = Int64(Date().timeIntervalSince1970)
+                    } else {
                         refreshFeed(force: false)
                     }
                 }
@@ -87,33 +120,54 @@ struct DashboardView: View {
     // Search results can page independently. Resetting from page 2 while
     // typing must never replace the focused TextField or its insertion point.
     private var scrollIdentity: String {
+        if app.ranking { return app.tab.rawValue + "board" + String(app.page) }
         let page = app.tab == .search ? 0 : app.browse.page
-        return app.tab.rawValue + String(app.ranking) + app.browse.filter.rawValue
+        let filter = app.tab == .following ? "" : app.browse.filter.rawValue
+        return app.tab.rawValue + String(app.ranking) + filter
             + String(page) + String(app.browse.section)
     }
 
     private var content: some View {
         GeometryReader { geo in
+            // Resizing for a keyboard must not move a focused field between
+            // different scroll views. Keep one parent on every search surface.
+            let textEntry = app.tab == .search || (app.tab == .following && app.browse.section == 2)
+                || (app.ranking && app.page == 0)
             #if os(iOS)
-            let short = geo.size.height < 570 || accessible
+            let short = textEntry || geo.size.height < 535 || accessible
             #else
-            // A single scroller keeps the live list in place during a preview
-            // rotation. The native app keeps controls pinned on tall screens.
-            let short = true
+            let short = textEntry || app.ranking || geo.size.height < 535
             #endif
+            let margin: CGFloat = geo.size.width < 380 ? 12 : 15
+            let usable = min(720, geo.size.width) - 2 * margin
             let stacked = geo.size.width < 355 || accessible
             // Use the space actually assigned to this window, including Split View.
             let wide = geo.size.width >= 520 && !accessible
             let compact = wide && geo.size.height < 460
-            let artwork: CGFloat? = wide ? (compact ? 168 : min(288, geo.size.width * 0.40)) : nil
+            let artwork: CGFloat? = wide ? (compact ? min(178, usable * 0.35) : min(295, usable * 0.42)) : nil
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
                     header(compact: compact)
-                    #if os(iOS)
-                    if !app.ranking && !feedMessage.isEmpty && (app.tab == .now || app.tab == .music) {
-                        Text(feedMessage).font(.footnote).foregroundStyle(palette.secondary).padding(.vertical, 4)
+                    if launch != .navigation && !app.ranking && (app.tab == .now || app.tab == .music) {
+                        ContentTabs(filters: app.tab == .now ? Guide.Filter.now : Guide.Filter.music,
+                                    selection: app.browse.filter) { filter in
+                            app.browse = BrowseState(filter: filter)
+                        }
+                        .padding(.bottom, 3)
+                        #if os(iOS)
+                        if !feedMessage.isEmpty {
+                            HStack(spacing: 6) {
+                                if refreshing { ProgressView().controlSize(.small) }
+                                Text(feedMessage).font(.footnote).foregroundStyle(palette.secondary)
+                                if !refreshing {
+                                    Button { refreshFeed(force: true) } label: {
+                                        Text("重试").font(.footnote.bold()).actionLabel()
+                                    }.tint(accent)
+                                }
+                            }.padding(.bottom, 4)
+                        }
+                        #endif
                     }
-                    #endif
                     if app.ranking && launch.shows(.calendar) {
                         PillPicker(labels: app.choices, selected: app.page, tint: accent) { index in
                             guard index != app.page else { return }
@@ -127,49 +181,60 @@ struct DashboardView: View {
                                       onlyCalendar: launch == .calendar)
                             .id(app.active.filter.metric.rawValue)
                     }
-                    pageBody(stacked: stacked, short: short, artwork: artwork)
+                    pageBody(stacked: stacked, short: short, artwork: artwork, availableWidth: usable)
+                        .scrollIf(!short && !app.ranking)
+                        // A new category resets the results, keeping the
+                        // pinned tab strip in place for its selection change.
+                        .id(short ? "outer" : scrollIdentity)
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
-                .scrollIf(short || !app.ranking)
-                .id(scrollIdentity)
+                .scrollIf(short)
+                #if os(iOS)
+                .scrollDismissesKeyboard(.interactively)
+                .refreshGuideWhen(!app.ranking && !isolatedGuide && (app.tab == .now || app.tab == .music)) {
+                    if !refreshing { refreshFeed(force: true) }
+                    await feedJob?.value
+                }
+                #endif
+                .id(short ? scrollIdentity : app.tab.rawValue + String(app.ranking))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                if launch.shows(.dock) {
-                    if compact && app.selectedWork != nil {
-                        HStack(spacing: 8) {
-                            mini
-                            Dock(tab: app.tab) { app.jump($0) }
-                                .frame(width: min(308, geo.size.width * 0.46))
-                        }
-                    } else {
+                if compact && app.selectedWork != nil {
+                    HStack(spacing: 8) {
                         mini
                         Dock(tab: app.tab) { app.jump($0) }
+                            .frame(width: min(308, geo.size.width * 0.46))
                     }
+                } else {
+                    mini
+                    Dock(tab: app.tab) { app.jump($0) }
                 }
             }
-            .padding(.horizontal, geo.size.width < 380 ? 12 : 16)
+            .padding(.horizontal, margin)
+            #if os(iOS)
+            .animation(transitionMotion(0.18, reduced: reduceMotion), value: app.selectedWork?.id)
+            #endif
             .frame(maxWidth: 720)
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
         }
-        .allowsHitTesting(loaded && app.route == nil)
-        .accessibilityHidden(!loaded || app.route != nil)
+        .allowsHitTesting((loaded || launch == .navigation) && app.route == nil)
+        .accessibilityHidden((!loaded && launch != .navigation) || app.route != nil)
     }
 
     @ViewBuilder private var mini: some View {
         if let selected = app.selectedWork {
             WorkBar(item: selected, open: {
-                let latest = app.guide.works.first { $0.id == selected.id }
-                app.open(.program(latest ?? selected))
+                app.open(.program(selected))
             }, clear: { keep(nil) })
         }
     }
 
     @ViewBuilder private var subheading: some View {
-        if app.tab == .now {
-            let stamp = app.browse.filter == .clip ? app.guide.feed.clipsAt : app.guide.feed.scheduleAt
-            Text("快照 " + Program.time(stamp) + " · 北京时间")
-                .font(.caption).foregroundStyle(palette.secondary).lineLimit(1).minimumScaleFactor(0.78)
-        } else if app.tab == .music {
-            Text("VTuber Music  ·  作品选录").font(.caption).foregroundStyle(palette.secondary)
+        if app.tab == .now || app.tab == .music {
+            let feed = app.guide.feed
+            let date = feed.timestamp(for: app.browse.filter)
+            let current = feed.isCurrent(app.browse.filter, at: app.clock)
+            Text((current ? "更新 " : "快照 ") + Program.time(date) + " · 北京时间")
+                .font(.caption).foregroundStyle(palette.secondary).lineLimit(accessible ? nil : 1).minimumScaleFactor(0.78)
         }
     }
 
@@ -178,34 +243,42 @@ struct DashboardView: View {
             boardHeader
         } else {
             let title = app.tab == .now ? "VTuber Now" : (app.tab == .music ? "新发现" : app.tab.title)
-            HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.system(compact ? .title3 : .largeTitle, design: .rounded, weight: .bold))
-                        .lineLimit(1).minimumScaleFactor(0.65)
-                    if !compact { subheading }
+            VStack(alignment: .leading, spacing: 1) {
+                if accessible {
+                    Text(title).font(.title2.bold())
+                    subheading
                 }
-                if compact { subheading.padding(.leading, 6) }
-                Spacer(minLength: 1)
-                if app.tab == .now || app.tab == .music {
-                    #if os(iOS)
-                    IconButton(icon: refreshing ? "stop.fill" : "arrow.clockwise",
-                               title: refreshing ? "停止更新节目" : "刷新日程、烤肉、新曲和歌回",
-                               color: accent) {
-                        if refreshing { feedJob?.cancel() } else { refreshFeed(force: true) }
+                HStack(spacing: 6) {
+                    if !accessible {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(title)
+                                .font(.system(compact ? .title3 : (app.tab == .music ? .title : .title2), design: .rounded, weight: .bold))
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                            if !compact { subheading }
+                        }
                     }
-                    #endif
-                    Button(action: showChart) {
-                        HStack(spacing: 5) {
-                            Image(systemName: "chart.bar.fill").font(.subheadline)
-                            Text("排行").font(.subheadline.weight(.semibold))
-                        }.foregroundStyle(accent).padding(.horizontal, 11)
-                        .frame(minHeight: 34).background(accent.opacity(0.10), in: Capsule())
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("打开" + app.tab.rawValue + "排行")
+                    if compact { subheading.padding(.leading, 6) }
+                    Spacer(minLength: 1)
+                    if app.tab == .now || app.tab == .music {
+                        #if os(iOS)
+                        IconButton(icon: refreshing ? "stop.fill" : "arrow.clockwise",
+                                   title: refreshing ? "停止更新节目" : "刷新日程、烤肉、新曲和歌回",
+                                   color: accent) {
+                            if refreshing { feedJob?.cancel() } else { refreshFeed(force: true) }
+                        }
+                        #endif
+                        Button(action: showChart) {
+                            HStack(spacing: 5) {
+                                Image(systemName: "chart.bar.fill").font(.subheadline)
+                                Text("排行").font(.subheadline.weight(.semibold))
+                            }.foregroundStyle(app.tab == .music ? palette.musicInk : accent).padding(.horizontal, 11)
+                            .frame(minHeight: 34).background(accent.opacity(0.10), in: Capsule())
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                        }.buttonStyle(.plain).accessibilityLabel("打开" + app.tab.rawValue + "排行")
+                    }
                 }
             }
-            .padding(.top, compact ? 0 : 9).padding(.bottom, compact ? 0 : 6).padding(.horizontal, 3)
+            .padding(.top, compact ? 0 : 5).padding(.horizontal, 3)
         }
     }
 
@@ -237,9 +310,13 @@ struct DashboardView: View {
         .padding(.top, 7).padding(.bottom, 6).padding(.horizontal, 3)
     }
 
-    @ViewBuilder private func pageBody(stacked: Bool, short: Bool, artwork: CGFloat?) -> some View {
-        if !app.ranking {
-            DiscoverView(app: $app, ready: loaded, catalogueRevision: catalogueRevision, artwork: artwork,
+    @ViewBuilder private func pageBody(stacked: Bool, short: Bool, artwork: CGFloat?, availableWidth: CGFloat) -> some View {
+        if launch == .navigation {
+            Text("正在载入节目…").font(.footnote).foregroundStyle(palette.secondary)
+                .frame(maxWidth: .infinity).frame(height: 176)
+        } else if !app.ranking {
+            DiscoverView(app: $app, catalogueRevision: catalogueRevision, artwork: artwork,
+                         availableWidth: availableWidth, accessible: accessible,
                          visit: visit, follow: follow, chooseSong: chooseSong)
         } else if !launch.shows(.firstRows) {
             Text("正在整理榜单…").font(.footnote).foregroundStyle(palette.secondary)
@@ -265,9 +342,11 @@ struct DashboardView: View {
         ZStack {
             palette.canvas.ignoresSafeArea()
             switch route {
-            case .program(let item):
+            case .program(let original):
                 GeometryReader { geo in
-                    ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id }, following: app.following,
+                    let item = app.openProgram ?? original
+                    ProgramSheet(item: item, saved: app.bookmarks.contains { $0.id == item.id },
+                                 airTime: app.airTime(item), selected: app.selectedWork?.id == item.id, following: app.following,
                                  wide: geo.size.width >= 520 && geo.size.height < 700 && !accessible,
                                  bookmark: { bookmark(item) }, keep: { keep(item) }, follow: follow, visit: visit, close: dismiss)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
@@ -277,6 +356,7 @@ struct DashboardView: View {
                            requestHistory: history == .ready ? nil : requestHistory,
                            songs: app.guide.catalogue(for: artist.id, archive: app.archive),
                            programs: app.guide.all.filter { $0.artistIDs.contains(artist.id) && !$0.kind.isWork },
+                           airTime: AirTime(observed: app.guide.feed.scheduleAt, now: app.clock),
                            showProgram: { app.open(.program($0)) }, chooseSong: chooseSong,
                            followed: app.following.contains(artist.id), syncing: syncing, notice: notice,
                            follow: { follow(artist) }, refresh: { refresh(artist) }, close: dismiss)
@@ -369,95 +449,106 @@ struct DashboardView: View {
         #endif
     }
 
+    #if os(iOS)
     private func reportProgress(_ step: Int) {
-        #if os(iOS)
         if progress != step { progress = step }
-        #endif
     }
 
     private func start() async {
-        guard !loaded else { return }
+        guard launch == .reading else { return }
         do {
             // Populate value types off-screen. Publishing an entire dashboard
             // once keeps independent boards from invalidating one another's UI.
-            var ready = Dashboard()
-            #if os(iOS)
+            var ready = app
             var data = try await Library.bootstrap(.works) { percent in
                 reportProgress(percent * 8 / 100 * 10)
             }
             if !isolatedGuide {
-                let saved = UserDefaults.standard.stringArray(forKey: "followedChannels.v1") ?? []
-                ready.following = Set(saved.filter { Library.byID[$0] != nil })
-                if let local = UserDefaults.standard.data(forKey: "watchLater.v1"),
-                   let items = try? JSONDecoder().decode([Program].self, from: local) {
-                    ready.bookmarks = Program.unique(items.filter(\.valid).map { $0.restoringCredits() })
-                }
-                if let local = UserDefaults.standard.data(forKey: "selectedWork.v1"),
-                   let item = try? JSONDecoder().decode(Program.self, from: local) {
-                    ready.keepWork(item)
-                }
+                let defaults = UserDefaults.standard
+                ready.restorePreferences(channels: defaults.stringArray(forKey: "followedChannels.v1") ?? [],
+                                         queue: defaults.data(forKey: "watchLater.v1"),
+                                         selected: defaults.data(forKey: "selectedWork.v1"))
                 let restored = await Repository.shared.restore()
                 data.restoreOverBundle(restored.update, now: Date().timeIntervalSince1970)
                 notice = restored.message
             }
-            #else
-            // The preview shares a worker with layout. Decode in the same
-            // cooperative batches without repainting a progress bar 11 times.
-            try await Task.sleep(nanoseconds: 80_000_000)
-            let data = try await Library.bootstrap(.works)
-            #endif
             try Task.checkCancellation()
             ready.archive = data
-            #if os(iOS)
-            let feed = isolatedGuide
-                ? Bulletin.bundled : await Repository.shared.restoreBulletin(at: Int64(Date().timeIntervalSince1970))
-            ready.guide.load(feed, archive: data)
-            #else
-            let feed = Bulletin.bundled
-            try await Task.sleep(nanoseconds: 24_000_000)
-            ready.guide.load(feed, archive: data)
-            #endif
+            let now = Int64(Date().timeIntervalSince1970)
+            let feed: Bulletin
+            if isolatedGuide { feed = testLatest ? .offline : .bundled }
+            else { feed = await Repository.shared.restoreBulletin(at: now) }
+            ready.clock = isolatedGuide ? nil : now
+            let previousPins = ready.bookmarks
+            let previousWork = ready.selectedWork
+            ready.installGuide(feed, archive: data)
             reportProgress(100)
-            try await Task.sleep(nanoseconds: 16_000_000)
+            try Task.checkCancellation()
             app = ready
-            #if os(iOS)
             launch = .ready
+            saveReconciledPins(previousPins, previousWork)
             refreshFeed(force: false)
-            #else
-            launch = .heading
-            #endif
         } catch { /* A cancelled window restarts its task on reappearance. */ }
     }
 
-    #if !os(iOS)
-    /// Wait for the preceding SwiftUI hierarchy to mount before scheduling
-    /// the next one. Each row has its real ID and value from the start.
+    #else
+    /// Make the dock tappable before adding the filter buttons. Respect
+    /// a tab switch made during launch. Charts have separate, heavier phases.
     private func nextRender(from phase: Launch) async {
         guard phase != .reading, let next = Launch(rawValue: phase.rawValue + 1) else { return }
         do {
-            try await Task.sleep(nanoseconds: 320_000_000)
+            try await Task.sleep(nanoseconds: phase == .navigation ? 240_000_000 : 290_000_000)
             guard !Task.isCancelled, phase == launch else { return }
-            launch = phase == .dock ? .ready : next
+            launch = phase == .navigation ? .ready : next
         } catch { /* The window or phase changed. */ }
     }
     #endif
 
     #if os(iOS)
-    private func refreshFeed(force: Bool) {
-        guard !refreshing, !isolatedGuide else { return }
-        refreshing = true
-        feedMessage = "正在更新日程、烤肉与音乐…"
+    @MainActor private func installUpdated(_ feed: Bulletin) {
         let previous = app.guide.feed
+        guard feed != previous else { return }
+        if feed.videos != previous.videos || feed.singing != previous.singing {
+            catalogueRevision += 1
+        }
+        let bookmarks = app.bookmarks
+        let selected = app.selectedWork
+        app.installGuide(feed)
+        saveReconciledPins(bookmarks, selected)
+    }
+
+    /// Keep a resolved premiere even when a later guide rolls it out of
+    /// discovery. Run the same reconciliation on launch and after refresh.
+    @MainActor private func saveReconciledPins(_ bookmarks: [Program], _ selected: Program?) {
+        guard !isolatedGuide else { return }
+        if bookmarks != app.bookmarks, let bytes = try? JSONEncoder().encode(app.bookmarks) {
+            UserDefaults.standard.set(bytes, forKey: "watchLater.v1")
+        }
+        if selected != app.selectedWork, let work = app.selectedWork, let bytes = try? JSONEncoder().encode(work) {
+            UserDefaults.standard.set(bytes, forKey: "selectedWork.v1")
+        }
+    }
+
+    @MainActor private func refreshFeed(force: Bool) {
+        guard !isolatedGuide else { return }
+        let now = Int64(Date().timeIntervalSince1970)
+        app.clock = now
+        guard !refreshing else { return }
+        if !force {
+            guard !autoRefreshPaused, GuideRefresh.needsUpdate(app.guide.feed, at: now) else { return }
+            if now >= lastAttempt && now - lastAttempt < 60 { return }
+        }
+        lastAttempt = now
+        refreshing = true
+        feedMessage = force ? "正在更新日程、烤肉与音乐…" : ""
         feedJob = Task { @MainActor in
-            let result = await Repository.shared.refreshGuide(from: previous, force: force)
-            if result.updated != 0 {
-                if result.feed.videosAt != previous.videosAt || result.feed.singingAt != previous.singingAt {
-                    catalogueRevision += 1
-                }
-                app.guide.load(result.feed)
+            let result = await Repository.shared.refreshGuide(force: force) { feed in
+                await MainActor.run { installUpdated(feed) }
             }
-            feedMessage = Task.isCancelled ? "已停止更新，保留现有内容。" :
-                (result.updated == 0 && result.failures.isEmpty && !force ? "" : result.message)
+            installUpdated(result.feed)
+            autoRefreshPaused = result.interrupted
+            app.clock = Int64(Date().timeIntervalSince1970)
+            feedMessage = result.updated == 0 && result.failures.isEmpty && !result.interrupted ? "" : result.message
             refreshing = false
             feedJob = nil
         }
@@ -512,3 +603,15 @@ struct DashboardView: View {
         #endif
     }
 }
+
+#if os(iOS)
+private extension View {
+    @ViewBuilder func refreshGuideWhen(_ enabled: Bool, perform: @escaping @MainActor () async -> Void) -> some View {
+        if enabled {
+            refreshable { await perform() }
+        } else {
+            self
+        }
+    }
+}
+#endif

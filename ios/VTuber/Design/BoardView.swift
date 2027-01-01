@@ -145,12 +145,13 @@ struct BoardControls: View {
                 }
             }.frame(height: 44).id(page)
             if last > 0 { pageDates(1, from: page, last: last) }
-            Button("最新") {
+            Button {
                 state.seek(state.board.dates.last)
                 browsing = false
+            } label: {
+                Text("最新").font(.subheadline.bold()).foregroundStyle(accent)
+                    .actionLabel(minWidth: 48)
             }
-            .font(.subheadline.bold()).foregroundStyle(accent)
-            .frame(minWidth: 48, minHeight: 44)
         }
     }
 

@@ -87,62 +87,72 @@ actor Repository {
     private var restored = false
     private var busy = false
     private var bulletinFile: URL?
+    private var latestGuide: Bulletin?
     private var updatingGuide = false
+    private var waiting = [CheckedContinuation<GuideUpdate, Never>]()
 
     func restoreBulletin(at now: Int64) -> Bulletin {
+        if let latestGuide { return latestGuide }
+        let fm = FileManager.default
+        var feed = Bulletin.offline
         do {
-            let directory = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                                        appropriateFor: nil, create: true)
+            let directory = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                       appropriateFor: nil, create: true)
             let file = directory.appendingPathComponent("bulletin-v1.json")
-            bulletinFile = file
-            if FileManager.default.fileExists(atPath: file.path) {
-                let local = try GuideRefresh.decode(Data(contentsOf: file), now: now)
-                var result = Bulletin.bundled
-                if local.scheduleAt > result.scheduleAt {
-                    result.schedule = local.schedule
-                    result.scheduleAt = local.scheduleAt
+            if fm.fileExists(atPath: file.path) {
+                let handle = try FileHandle(forReadingFrom: file)
+                defer { try? handle.close() }
+                let bytes = try handle.read(upToCount: GuideCache.byteLimit + 1) ?? Data()
+                let cache = try? GuideCache.recover(bytes, now: now, over: feed)
+                if let cache { feed = cache.feed }
+                if cache?.rejected.isEmpty != true {
+                    // An interrupted write or schema error must not prevent
+                    // future refreshes. Retain the original before replacing it.
+                    let backup = directory.appendingPathComponent("bulletin-v1.recovery")
+                    if !fm.fileExists(atPath: backup.path) {
+                        try fm.copyItem(at: file, to: backup)
+                    }
                 }
-                if local.clipsAt > result.clipsAt {
-                    result.clips = local.clips
-                    result.clipsAt = local.clipsAt
-                }
-                if local.releasesAt > result.releasesAt {
-                    result.releases = local.releases
-                    result.releasesAt = local.releasesAt
-                }
-                if local.videosAt > result.videosAt {
-                    result.videos = local.videos
-                    result.videosAt = local.videosAt
-                }
-                if local.singingAt > result.singingAt {
-                    result.singing = local.singing
-                    result.singingAt = local.singingAt
-                }
-                return result
             }
-        } catch { /* A broken bulletin cache cannot damage the observation archive. */ }
-        return .bundled
+            bulletinFile = file
+        } catch {
+            // File protection or a full disk can prevent recovery. Continue
+            // in memory and never overwrite an unreadable on-disk guide.
+            bulletinFile = nil
+        }
+        latestGuide = feed
+        return feed
     }
 
-    func refreshGuide(from feed: Bulletin, force: Bool) async -> GuideUpdate {
-        guard !updatingGuide else { return GuideUpdate(feed: feed) }
+    /// The repository owns the newest guide across iPad windows. A second
+    /// window joins the in-flight request instead of writing its older cache.
+    func refreshGuide(force: Bool, publish: @escaping @Sendable (Bulletin) async -> Void) async -> GuideUpdate {
+        if updatingGuide {
+            return await withCheckedContinuation { waiting.append($0) }
+        }
+        let now = Int64(Date().timeIntervalSince1970)
+        let feed = restoreBulletin(at: now)
         updatingGuide = true
-        defer { updatingGuide = false }
         let transport = client
-        var out = await GuideRefresh.execute(from: feed, at: Int64(Date().timeIntervalSince1970), force: force) { source in
+        var out = await GuideRefresh.execute(from: feed, at: now, force: force, publish: publish) { source in
             let bytes = try await transport.get(.bulletin(source))
             guard let text = String(data: bytes, encoding: .utf8) else { throw SourceError.invalid }
             return text
         }
         if out.updated > 0 {
+            latestGuide = out.feed
             do {
                 guard let url = bulletinFile else { throw SourceError.unavailable }
                 let bytes = try JSONEncoder().encode(out.feed)
+                guard bytes.count <= GuideCache.byteLimit else { throw SourceError.tooLarge }
                 try bytes.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             } catch {
-                out.failures.append("节目缓存")
+                out.cacheFailure = true
             }
         }
+        updatingGuide = false
+        for waiter in waiting { waiter.resume(returning: out) }
+        waiting = []
         return out
     }
 

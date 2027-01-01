@@ -27,12 +27,14 @@ struct RankingList: View {
                 if state.filter.growth && state.board.latest != nil {
                     EmptyNote(icon: "calendar", title: "暂无 \(state.filter.period) 天增量",
                               detail: "需要同一成员在相隔 \(state.filter.period) 天的两个日期都有记录。可以先查看总量。")
-                    Button("查看总量") {
+                    Button {
                         var next = state.filter
                         next.growth = false
                         state.reload(Board(next, archive, Library.people), preserve: false)
+                    } label: {
+                        Text("查看总量").font(.headline).foregroundStyle(accent)
+                            .padding().actionLabel()
                     }
-                    .font(.headline).foregroundStyle(accent).padding()
                 } else {
                     EmptyNote(icon: "chart.bar", title: "暂无可用记录", detail: "可切换指标，或在数据来源中检查记录。")
                 }

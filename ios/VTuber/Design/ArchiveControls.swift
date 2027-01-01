@@ -33,14 +33,18 @@ struct ArchiveControls: View {
             Text("可导入 Scripting 历史或本应用的 JSON 备份。仅补充缺失记录，保留现有值。导出只包含统计数据。")
                 .font(.footnote).foregroundStyle(.secondary)
             HStack {
-                Button("导入 JSON") { selecting = true }.frame(minHeight: 44)
+                Button { selecting = true } label: {
+                    Text("导入 JSON").actionLabel()
+                }
                 Spacer()
-                Button("导出历史") {
+                Button {
                     do {
                         document = HistoryDocument(try HistoryExchange.export(archive))
                         exporting = true
                     } catch { status = "无法创建备份" }
-                }.frame(minHeight: 44)
+                } label: {
+                    Text("导出历史").actionLabel()
+                }
             }
             .font(.subheadline.bold()).disabled(busy)
             if !status.isEmpty { Text(status).font(.footnote).foregroundStyle(.secondary) }
