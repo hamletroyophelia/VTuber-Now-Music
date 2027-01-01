@@ -8,29 +8,29 @@
 |:--:|:--:|:--:|:--:|
 | <img src="Documentation/Images/home.png" width="200" alt="Now 直播、中文烤肉和预告"> | <img src="Documentation/Images/clips.png" width="200" alt="烤肉标题和字幕组署名"> | <img src="Documentation/Images/discover.png" width="200" alt="精选 MV、歌回和原创曲"> | <img src="Documentation/Images/singing.png" width="200" alt="歌回日期、标题和艺人"> |
 
-以上是 Codex Cloud 运行 SwiftUI 的交互预览截图，使用有日期的公开元数据。预览显示应用自己的备用封面。iOS 17+ 原生工程版本为 0.1.0，设备端另有远程缩略图、系统跳转和本地保存。Apple 模拟器、真机和签名构建仍待验证。
+以上是 Codex Cloud 运行 SwiftUI 的交互预览截图，使用有日期的公开元数据。预览显示应用自己的备用封面。iOS 17+ 原生工程版本为 0.1.1，设备端另有远程缩略图、系统跳转和本地保存。Apple 模拟器、真机和签名构建仍待验证。
 
 ## 找节目和音乐
 
-- **Now** 可切换直播、预告、烤肉和往期节目。点[烤肉详情](Documentation/Images/clip-detail.png)分别查看译制视频、字幕组文章和可核实的原片。节目时间使用北京时间。直播标记对应页面上方注明的采集时间，实际状态和回放权限请看 YouTube。
-- **Music** 的 MV 合并同一视频的艺人署名。点[合作作品](Documentation/Images/collaboration.png)可以进入每位艺人的主页，再看相关节目、作品和个人趋势。歌回提供整场节目的入口，发行条目指向[发行方页面](Documentation/Images/releases.png)。
+- **Now** 先显示已关注成员在播的节目，再看他们的预告。点单人节目旁的爱心就能关注。进入「直播」，横滑[头像栏](Documentation/Images/live-rail.png)，点头像打开成员主页。从[烤肉详情](Documentation/Images/clip-detail.png)可查看译制组、出处和已核实的原片。
+- **Music** 在「新发现」左右滑动新作，点作品看演唱者和官方入口。下方按歌回、原创、翻唱和发行整理。[合作作品](Documentation/Images/collaboration.png)只出现一次，点署名可看每位艺人的节目、作品和个人趋势。
 - **[迷你栏](Documentation/Images/mini.png)** 在底部保留一条已选作品。在 MV、翻唱或[歌回详情](Documentation/Images/singing-detail.png)点「收至迷你栏」，切到 Now 后仍可点回作品页。点叉号只清除这一次选曲，稍后看不受影响。迷你栏不显示外部播放器的进度。
-- **关注** 包含关注动态、稍后看和已关注成员。心形关注艺人，书签保存单条节目。两处频道共用这两份名单。
+- **关注** 里的[关注动态](Documentation/Images/following-all.png)能按直播、预告、烤肉、MV、歌回、往期和发行筛选。有相关内容时才出现对应分类。点心形关注成员，点书签收藏单条节目。两个频道共用这两份名单。
 - **[在小屏上连着试一遍](Documentation/Verification.md#从直播到歌回)**。把直播、烤肉和歌回都存入「稍后看」，再从烤肉详情关注一位嘉宾。以后即使把这条烤肉移出收藏，也能在关注动态里找到这位嘉宾的节目。
-- **搜索** 支持节目、歌名、艺人、别名和字幕组。试试输入 [`sora`](Documentation/Images/typed-search.png) 找ときのそら的节目。返回后会保留搜索词。另有艺人目录和按类别检索的作品列表。
+- **搜索** 支持节目、歌名、艺人、别名和字幕组。试试输入 [`sora`](Documentation/Images/typed-search.png) 找ときのそら的节目。姓名和英文名中的独立词优先，其他包含相同字母的结果仍可见。也可以粘贴区分大小写的完整视频 ID。返回后会保留搜索词。另有艺人目录和按类别检索的作品列表。
 - **用手机试预览**时，用创建预览的账号打开会话中的私密链接。选 Full window 可铺满可用区域。预览只显示目的地址，关注、收藏和选曲随 Reload app 重置。若首次打开提示响应超时，可点 Reload app 重试。[冷启动和完整流程记录](Documentation/Verification.md#云端预览复测)保留了中断和复测结果。预览服务依赖本次云端环境，仓库不保存私人地址。云端预览使用 WebAssembly 支持的 SwiftUI 子集，不提供可安装的 IPA。
 
 ## 从烤肉里的嘉宾找到下一场直播
 
-打开 Now → 烤肉，点第一条索菲婭的切片。划过字幕组和原片链接，可以看到[四位参与者](Documentation/Images/clip-guests.png)。点百灯キョーコ旁边的爱心，再点她的名字看[相关节目](Documentation/Images/guest-shows.png)。她的直播预告和两条中文烤肉也会出现在[关注动态](Documentation/Images/guest-followed.png)。搜索[百灯响子](Documentation/Images/guest-search.png)、百燈響子或 Hyakuto Kyoko 都可以找到。快照里还没有她的榜单记录，照样能看节目、追更新。
+在「搜索」输入「索菲婭」，或在 Now → 烤肉的云端预览翻到第 5 页。打开宵夜烤肉鋪的那条切片，划过译制组和原片链接，查看[四位参与者](Documentation/Images/clip-guests.png)。点百灯キョーコ旁的爱心，再点名字看[相关节目](Documentation/Images/guest-shows.png)。她的「ホロドリ」预告和两条中文烤肉都会出现在[关注动态](Documentation/Images/guest-followed.png)。也可以搜[百灯响子](Documentation/Images/guest-search.png)、百燈響子或 Hyakuto Kyoko。她没有榜单记录，照样可以关注。
 
 [横屏](Documentation/Images/lead-812.png)时，标题和艺人显示在封面旁。高度较小时，[选曲栏和导航](Documentation/Images/wide-mini.png)并排。点迷你栏能回到刚才选好的作品。
 
 ## 节目来源与更新
 
-内置节目单整理于 **北京时间 2026-12-29 22:10**，覆盖当时 7 场直播、16 场预告、17 场往期节目、20 条中文烤肉与 5 条官方发行。另有 451 个不同的视频，其中 163 支原创 MV、157 支翻唱、114 场歌回、17 支尚未明确分类的 MV。初始目录覆盖 77 个 Hololive 频道，包含已毕业的艺人及共享频道。
+**北京时间 2027-01-01 09:14** 采集的日程标记了当时 9 场直播、29 场预告和 8 场可确认标题的往期节目。另有 20 条新烤肉、5 条官方发行、10 支 MV 与 23 场歌回。加上此前核实的往期内容后，离线可浏览 25 场往期节目、40 条烤肉与 460 个音乐视频，其中 163 支原创、160 支翻唱、120 场歌回、17 支分类待确认的 MV。一场歌回同时属于往期节目，综合结果按视频 ID 去重，共 567 条。
 
-451 个视频中有 38 个合作作品。可用[内容核对工具](Tools/check_content.py)检查两端随包提供的节目、别名和艺人署名，执行步骤见[验证记录](Documentation/Verification.md)。
+原有的 2026-12-29 选录仍保留 77 个频道、451 个视频和 38 个合作作品。可用[内容核对工具](Tools/check_content.py)检查这份跨平台基线的节目、别名和署名。本次新增的 iOS 节目另做[公开来源回放](Documentation/PublicGuide.md)。
 
 | 公开元数据 | 设备端更新规则 |
 |---|---|
@@ -39,7 +39,11 @@
 | [CHART LOG 新作](https://vtuber.lunaety.com/new/) 与[歌回](https://vtuber.lunaety.com/singing/) | 每小时检查。只补充能确认艺人身份的作品。搜索、艺人主页和分类同步可见 |
 | [hololive 官方发行](https://hololive.hololivepro.com/en/music/feed/) | 每 12 小时检查，保留发行方链接 |
 
-在原生工程中，启动、回到前台和浏览内容期间会检查到期来源，也可手动刷新。各分类独立保存和更新，失败时保留已知内容及原采集时间。预览离线读取同一份初始选录。没有打包歌曲、视频、字幕、他人封面图或账号凭据。所有媒体均交给相应平台。
+原生应用会在启动、回到前台和浏览期间检查到期来源，也可点刷新或下拉更新。日程、烤肉、官方发行、MV 和歌回独立保存。更新成功的栏目先显示，失败或停止的栏目保留原内容和时间。直播只认官方在播标记，日程满 5 分钟即回到「采集时在播」。过了预告时间不会自动变成直播。云端预览始终标明快照，当前状态和回放权限请看 YouTube。
+
+已经收藏的首播预告在日程中消失后，若 Music 出现了相同视频 ID 的正式作品，「稍后看」就会更新为该作品。标题相似的其他视频不会替换收藏。若同一视频仍在往期日程与歌回目录中，两处各自保留原有日期，综合搜索只返回一条。
+
+例如，关注鷹嶺ルイ并收藏她的新年直播。她当天再次开播后，原收藏仍指向早上那场，标记更新为「往期节目」。从首页则可以进入她的新直播。[两次公开日程的刷新测试](Documentation/Verification.md#同一频道换场)记录了这个过程。
 
 ## 查看榜单和个人趋势
 
@@ -103,5 +107,7 @@ xcodebuild -project ios/VTuber.xcodeproj -scheme VTuber \
 ```
 
 `Package.swift` 用于核心 XCTest，`VTuberUITests` 属于 Xcode 工程。新建云端预览时选 `ios/VTuber` 作为唯一应用目标，排除测试与工具目录。更多复现步骤和已运行的检查见[验收记录](Documentation/Verification.md)。
+
+在 Apple 模拟器上复验时，可在 Xcode 测试导航器单独运行 `testWatchLaterFromLiveToKaraoke`。它使用 1 月 1 日的节目单，在同一会话里收藏直播、中文烤肉和歌回，移除烤肉，再清空选曲。五张应用窗口截图随测试结果保留，涵盖两张首页、切回烤肉、三项收藏和清空后的状态。该测试不读写个人的关注与收藏，尚未在 Apple 设备或模拟器上运行。
 
 本项目为非官方开发版。来源数据、平台和艺人的权利归各自权利人。沿用仓库[第三方声明](../THIRD_PARTY_NOTICES.md)，未给原仓库增添授权条款。iOS 应用不链接第三方 Swift 包。原有脚本、Android、安装地址和历史 Release 保持原样。

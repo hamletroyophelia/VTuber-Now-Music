@@ -6,31 +6,31 @@
 
 | Now | Subtitled clips | Music | Karaoke streams |
 |:--:|:--:|:--:|:--:|
-| <img src="Documentation/Images/home.png" width="200" alt="A featured stream and the subtitled clips section"> | <img src="Documentation/Images/clips.png" width="200" alt="Translated clips with credits"> | <img src="Documentation/Images/discover.png" width="200" alt="A collaboration and recent karaoke shows"> | <img src="Documentation/Images/singing.png" width="200" alt="Karaoke shows by artist and date"> |
+| <img src="Documentation/Images/home.png" width="200" alt="A featured stream and the subtitled clips section"> | <img src="Documentation/Images/clips.png" width="200" alt="Translated clips with credits"> | <img src="Documentation/Images/discover.png" width="200" alt="A new cover and recent karaoke shows"> | <img src="Documentation/Images/singing.png" width="200" alt="Karaoke shows by artist and date"> |
 
-These are browser captures of the SwiftUI app running in Codex Cloud with dated public metadata and the app’s own fallback artwork. The iOS 17+ project is version 0.1.0. Native thumbnail loading, handoff, storage, signing, simulator and hardware checks still require Apple tooling.
+These are browser captures of the SwiftUI app running in Codex Cloud with dated public metadata and the app’s own fallback artwork. The iOS 17+ project is version 0.1.1. Native thumbnail loading, handoff, storage, signing, simulator and hardware checks still require Apple tooling.
 
 ## Find something to watch
 
-- **Now** shows when the schedule was observed in Beijing time (UTC+8). Check YouTube for current live status and archive availability. A [clip detail](Documentation/Images/clip-detail.png) links the translated video, article and original stream separately when provenance is clear.
-- **Music** groups [collaborations](Documentation/Images/collaboration.png) by video ID. Open a creator to browse shows, recordings and personal trends. Karaoke entries lead to the full show. [Releases](Documentation/Images/releases.png) link to the publisher.
+- **Now** prioritizes live shows by followed creators, then their upcoming shows. Use the heart on a single-channel card to follow. Tap a portrait in the [live rail](Documentation/Images/live-rail.png) to visit that member. [Translated clips](Documentation/Images/clip-detail.png) include the translator, article and a verified original when available.
+- **Music** opens with a horizontal selection of new music. Tap a work for its performers and official destination. Below it are karaoke, originals, covers and releases. Each [collaboration](Documentation/Images/collaboration.png) appears once, with access to each credited performer’s shows, works and trends.
 - **[Selected work](Documentation/Images/mini.png)** keeps one music video or karaoke show above the tab bar. Tap 收至迷你栏 in the [show details](Documentation/Images/singing-detail.png) to keep it there. Return to the details from any tab. Clearing the bar leaves saved shows intact. Playback takes place on the official service.
-- **关注** holds followed creators, their latest programs and a watch-later list. The heart follows people and the bookmark saves individual programs across both tabs.
+- **关注** lets you [filter updates](Documentation/Images/following-all.png) by streams, upcoming shows, clips, MVs, karaoke, past broadcasts or releases. Only categories with matching entries appear initially. The heart follows a creator. The bookmark saves an individual program across both tabs.
 - **[Try it on a small screen](Documentation/Verification.md#从直播到歌回)**. Save a stream, a translated clip and a karaoke show. Follow a guest from the clip. Even if you remove the clip from Watch Later, the guest’s shows still appear in Following.
-- **搜索** searches titles, aliases, artists and translation groups. Try [`sora`](Documentation/Images/typed-search.png) to find shows with ときのそら. Returning to the list preserves your query. The artist directory also offers category filters for works.
+- **搜索** searches titles, aliases, artists and translation groups. Try [`sora`](Documentation/Images/typed-search.png) to find shows with ときのそら. A full name or a whole word in an alias ranks ahead of partial matches. A complete video ID also works and is case-sensitive. Returning to the list preserves your query. The artist directory also offers category filters for works.
 - To **try the preview on a phone**, open the private session link with the account that created it. Full window expands the viewer. The WebAssembly preview runs a subset of SwiftUI and displays destination addresses. Reload app resets the session, including follows, bookmarks and the selected work. If the viewer reports a startup timeout, try Reload app. [Startup and interaction results](Documentation/Verification.md#云端预览复测) include interrupted runs and retries. The link depends on the Cloud workspace and stays out of the repository. No IPA is included.
 
 ## From a translated clip to a guest’s next show
 
-Open Now → 烤肉 and choose the first clip. Scroll past the translation and original links to see [all four credited guests](Documentation/Images/clip-guests.png). Follow 百灯キョーコ and open [her program list](Documentation/Images/guest-shows.png). Her upcoming broadcast and both clips also appear in [Following](Documentation/Images/guest-followed.png). Try [百灯响子](Documentation/Images/guest-search.png), 百燈響子 or Hyakuto Kyoko in search. The program guide includes her even though this snapshot has no chart history for her.
+Search for 索菲婭 or go to page 5 of Now → 烤肉 in the preview. Open the clip by 宵夜烤肉鋪 and scroll past the source links to see [four credited guests](Documentation/Images/clip-guests.png). Tap the heart next to 百灯キョーコ and her name for [related shows](Documentation/Images/guest-shows.png). Her ホロドリ announcement and two translated clips appear in [Following](Documentation/Images/guest-followed.png). Search also recognizes [百灯响子](Documentation/Images/guest-search.png), 百燈響子 and Hyakuto Kyoko. Chart history is optional.
 
 In [landscape](Documentation/Images/lead-812.png), the title and artist sit beside the cover. In shorter windows, the [selected song](Documentation/Images/wide-mini.png) shares a row with navigation. Return from a detail page to pick up where you left off.
 
 ## Schedule and releases
 
-The snapshot at **2026-12-29 22:10 UTC+8** contains 7 streams marked live at collection, 16 upcoming shows, 17 identified past programs, 20 translated clips and 5 official releases. There are 451 distinct music videos and recordings, including 163 originals, 157 covers, 114 karaoke streams and 17 videos without a verified subcategory. The directory spans 77 Hololive channels, including former members and shared accounts.
+At **2027-01-01 09:14 UTC+8** the public schedule identified 9 live, 29 upcoming and 8 previously broadcast shows with titles. The other feeds supplied 20 translated clips, 5 releases, 10 music videos and 23 singing shows. Including previously verified entries, the guide offers 25 past shows, 40 clips and 460 music videos (163 originals, 160 covers, 120 karaoke shows and 17 unclassified). One karaoke show is also a past episode. Search indexes 567 distinct entries.
 
-Of the 451 videos, 38 have more than one credited artist. The [content check](Tools/check_content.py) verifies the bundled aliases, programs and artist credits against the matching [Android files](https://github.com/hamletroyophelia/VTuber-Now-Music/tree/7afa76da832da5cdb6d491d92bd95eec73f4f067/android/core/data). Run `python3 ios/Tools/check_content.py /path/to/android/core/data` from this repository's root.
+The retained Dec 29 baseline contains 77 channels, 451 works and 38 collaborations. The [content check](Tools/check_content.py) compares that baseline across platforms. The [new iOS observation](Documentation/PublicGuide.md) was verified separately by replaying the public responses.
 
 | Public source | Native refresh policy |
 |---|---|
@@ -39,7 +39,11 @@ Of the 451 videos, 38 have more than one credited artist. The [content check](To
 | [New MVs](https://vtuber.lunaety.com/new/) and [karaoke](https://vtuber.lunaety.com/singing/) | Check hourly. Only add items matched to a verified artist identifier. Include new music in profiles and search |
 | [Official releases](https://hololive.hololivepro.com/en/music/feed/) | Check every twelve hours and link to the publisher |
 
-The native app checks due feeds on launch, on return to the foreground and during active browsing. Refresh is also available manually. A failed source retains its earlier rows and timestamp. Cloud preview reads the same initial snapshot offline. The app bundles no music, recordings, subtitles, third-party cover images or credentials. Playback remains with each provider.
+The native app checks due sources at launch, on foreground entry and while browsing. Pull down or tap refresh to update. Schedule, clips, releases, music videos and karaoke each retain independent timestamps and update as they arrive. Interrupted and failed sections keep their previous content. Only an explicit live flag is accepted. After five minutes it is labeled historical. Passing the scheduled start time alone cannot trigger a live badge. The preview always uses a dated snapshot. Check YouTube for current availability.
+
+If a saved premiere drops off the schedule, Watch Later can resolve it to its published work in Music using the exact video ID. A title match alone cannot replace a bookmark. A past episode that also appears in karaoke retains the date from each source. Combined search shows it once.
+
+[Two captures from the same day](Documentation/Verification.md#同一频道换场) show what happens to a saved broadcast when a channel goes live again. Opening Takane Lui’s saved New Year greeting still leads to the morning show, now marked as a past broadcast. When you follow her, the home page gives her new stream priority.
 
 ## Charts and personal trends
 
@@ -90,5 +94,7 @@ xcodebuild -project ios/VTuber.xcodeproj -scheme VTuber \
 ```
 
 The Swift package tests the core. The Xcode project contains the UI test target. For Cloud preview choose `ios/VTuber` only. See [verification](Documentation/Verification.md) for what actually ran, including the independent Scripting adapters.
+
+On an Apple simulator, run `testWatchLaterFromLiveToKaraoke` from Xcode’s Test navigator to check the Jan 1 schedule. It saves a stream, a translated clip and a singing session, removes the clip and clears the selected work in one session. The result keeps five app-window screenshots covering both home screens, the clip list after switching tabs, the saved items and the final state. This isolated test leaves personal follows and bookmarks untouched. It has yet to run on an Apple device or simulator.
 
 This unofficial app has no third-party Swift dependency. Existing [notices](../THIRD_PARTY_NOTICES.md), platform rights, source terms and the rights of creators still apply. This branch makes no new licensing grant. Android, Scripting installation and existing releases are unchanged.
