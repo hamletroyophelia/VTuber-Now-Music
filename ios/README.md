@@ -106,7 +106,7 @@ xcodebuild -project ios/VTuber.xcodeproj -scheme VTuber \
   -destination 'platform=iOS Simulator,id=<UDID>' test
 ```
 
-`Package.swift` 用于核心 XCTest，`VTuberUITests` 属于 Xcode 工程。新建云端预览时选 `ios/VTuber` 作为唯一应用目标，排除测试与工具目录。更多复现步骤和已运行的检查见[验收记录](Documentation/Verification.md)。
+`Package.swift` 用于核心 XCTest。[Linux 上独立复测](Documentation/Verification.md#linux-xctest)时，四个时区下的 Debug、Release 均通过，涵盖日期、播出状态、来源、缓存与历史。`VTuberUITests` 属于 Xcode 工程。新建云端预览时选 `ios/VTuber` 作为唯一应用目标，排除测试与工具目录。更多复现步骤和已运行的检查见[验收记录](Documentation/Verification.md)。
 
 在 Apple 模拟器上复验时，可在 Xcode 测试导航器单独运行 `testWatchLaterFromLiveToKaraoke`。它使用 1 月 1 日的节目单，在同一会话里收藏直播、中文烤肉和歌回，移除烤肉，再清空选曲。五张应用窗口截图随测试结果保留，涵盖两张首页、切回烤肉、三项收藏和清空后的状态。该测试不读写个人的关注与收藏，尚未在 Apple 设备或模拟器上运行。
 

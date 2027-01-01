@@ -222,6 +222,35 @@
 
 ## 核心检查与复现
 
+<a id="linux-xctest"></a>
+### Swift Package 独立复测
+
+在 Linux x86_64 上，使用经 [Swift 官方签名](https://www.swift.org/keys/all-keys.asc)校验的 [Swift 6.1.2](https://www.swift.org/install/linux/) 独立运行 [VTuberKitTests](../Tests/VTuberKitTests.swift)。包中没有 SwiftUI 或 Xcode 的 UI 测试。最初关闭索引时 SwiftPM 无法发现测试，恢复默认索引后通过。测试过程中没有修改应用、数据和用例。
+
+| 时区 | Debug | Release |
+|---|---:|---:|
+| Asia/Shanghai · UTC+8 | 4/4 | 4/4 |
+| UTC | 4/4 | 4/4 |
+| Pacific/Honolulu · UTC−10 | 4/4 | 4/4 |
+| Pacific/Kiritimati · UTC+14 | 4/4 | 4/4 |
+
+同一套四个 XCTest 方法在八种环境下运行，共 32 次，零失败。随后从仓库根目录执行下方命令，八组再次全部通过。这些方法复用下面的核心用例。火奴鲁鲁和基里蒂马蒂的主机日历分处 2026 年 12 月 31 日和 2027 年 1 月 1 日。四地均核对节目固定北京时间、UTC 日期和回放、缺失日、公开来源与缓存、TypeScript 排行对照和历史快照。[输出摘录](CheckOutput.txt)保留了每个方法的执行时间与结果。
+
+从仓库根目录执行。把 `$OUT` 指向一个临时目录。首次编译后，其余时区用相同二进制新开测试进程。这里使用 Swift 6.1.2 自带的 Linux 链接器 LLD。
+
+```sh
+for mode in debug release; do
+  TZ=Asia/Shanghai swift test --package-path ios --scratch-path "$OUT/build" --jobs 2 \
+    --enable-xctest --disable-swift-testing -Xswiftc -use-ld=lld -c "$mode"
+  for tz in UTC Pacific/Honolulu Pacific/Kiritimati; do
+    TZ="$tz" swift test --package-path ios --scratch-path "$OUT/build" --jobs 2 \
+      --enable-xctest --disable-swift-testing -Xswiftc -use-ld=lld -c "$mode" --skip-build
+  done
+done
+```
+
+### 云端 SwiftUI 与脚本检查
+
 | 检查 | 方法 |
 |---|---|
 | [Swift 核心](Images/core-checks.png) · [WebKit](Images/webkit-checks.png) | [检查入口](../Tools/CheckApp.swift)逐项调用 [Checks](../Tests/Checks.swift) 与 [Parity](../Tests/Parity.swift)。核心检查程序初次在两个引擎中都在读取公开节目时停止响应。在测试入口增加分段进度后，完整的 298 项检查通过。另核对 28 个 TypeScript 榜单设置、14 个公开历史榜单设置和 20 个图表定位点 |
@@ -268,7 +297,9 @@ python3 ios/Tools/prepare_public.py "$FIELDS" "$TMPDIR/PublicFields"
 <a id="apple-平台待验"></a>
 ## Apple 平台待验
 
-当前工作站为 Linux x86_64，找不到 `xcodebuild`、`xcrun` 和独立的 `swift` 命令。实际调用均返回 127。上面的核心结果来自云端 SwiftUI 工具链。Apple 平台的 `swift test`、Xcode 编译和 17 个 [XCUITest](../UITests/VTuberUITests.swift) 尚未执行。其中 `testWatchLaterFromLiveToKaraoke` 将在测试结果中保留五张应用窗口截图。原生复现命令见[构建说明](../README.md)。
+最初的 Linux 工作站中，`xcodebuild`、`xcrun` 和 `swift test` 均返回 127。另用临时的 Linux 工具链完成[核心 XCTest](#linux-xctest)，并以 `swiftc -frontend -parse -swift-version 5` 分别对 31 份应用源码和 1 份 UI 测试源码做语法检查。`arm64-apple-ios17.0`、`arm64-apple-ios17.0-simulator` 和 `x86_64-apple-ios17.0-simulator` 三个目标的解析均通过。这只验证语法，无法检查 Apple 框架类型或链接结果。
+
+当前环境仍缺 Apple SDK。Apple 平台的 `swift test`、Xcode 编译和 17 个 [XCUITest](../UITests/VTuberUITests.swift) 尚未执行。其中 `testWatchLaterFromLiveToKaraoke` 将在测试结果中保留五张应用窗口截图。原生复现命令见[构建说明](../README.md)。
 
 - 需在 iPhone、iPad 检查传感器区域与底部手势区、横竖屏、分屏、系统大字号、VoiceOver 和减弱动态效果下的实际动画。
 - 需在设备端验证 URLSession 网络更新、官方缩略图、系统跳转、下拉刷新、前后台恢复、中断后重启、文件写入及旧版覆盖安装。浏览器预览不读写设备沙盒，Reload app 会清除本次选择。

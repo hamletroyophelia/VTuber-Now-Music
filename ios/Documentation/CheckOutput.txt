@@ -20,7 +20,7 @@ ZIP SHA-256 904d5ffd8684864ec60084123b2045665e7fea2e600d4a1d8e9fc13cceeee460
 Non-loopback, port 3000 simulator 38206184 7010d66f41f74cca9f3b6ceea2771a51a1d3c8d1b863f16a330dd50a7b301816
 Non-loopback, port 3000 licenses.txt 1436766 113d1fda2e2e4b2a1d34283c19c078191ecd2f1a025167468464697fee51175e
 
-[Apple tools]
+[Initial tool availability before the separate Linux SwiftPM check]
 Linux x86_64
 xcodebuild unavailable
 xcrun unavailable
@@ -29,6 +29,105 @@ swiftc unavailable
 xcodebuild exit 127
 simctl exit 127
 swift test exit 127
+
+[Swift Package and compiler parser]
+Isolated SwiftPM core check. Linux x86_64. No Apple frameworks.
+Distribution swift-6.1.2-RELEASE-ubuntu24.04.tar.gz
+SHA-256 d749d5fe2d6709ee988e96b16f02bca7b53304d09925e31063fd5ec56019de9f
+Verified swift.org signature 52BB7E3DE28A71BE22EC05FFEF80A866B47A981F
+Swift version 6.1.2 (swift-6.1.2-RELEASE)
+Target: x86_64-unknown-linux-gnu
+Apple target parsing only, no SDK or type checking
+Parse passed for arm64-apple-ios17.0 (31 application sources and 1 UI test sources)
+Parse passed for arm64-apple-ios17.0-simulator (31 application sources and 1 UI test sources)
+Parse passed for x86_64-apple-ios17.0-simulator (31 application sources and 1 UI test sources)
+First SwiftPM build with --disable-index-store
+error: index store path does not exist (test discovery, no tests run)
+Rebuilt with default indexing. XCTest enabled. Used -Xswiftc -use-ld=lld. No source change.
+
+debug · TZ=Asia/Shanghai
+Build complete! (35.78s)
+Test Suite 'All tests' started at 2027-01-01 13:48:08.623
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.263 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.181 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.17 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.004 seconds)
+Test Suite 'All tests' passed at 2027-01-01 13:48:10.245
+Executed 4 tests, with 0 failures (0 unexpected) in 1.618 (1.618) seconds
+
+debug · TZ=UTC
+Test Suite 'All tests' started at 2027-01-01 05:48:14.059
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.73 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.339 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.104 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.003 seconds)
+Test Suite 'All tests' passed at 2027-01-01 05:48:16.237
+Executed 4 tests, with 0 failures (0 unexpected) in 2.176 (2.176) seconds
+
+debug · TZ=Pacific/Honolulu
+Test Suite 'All tests' started at 2026-12-31 19:48:18.330
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.588 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.213 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.068 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.003 seconds)
+Test Suite 'All tests' passed at 2026-12-31 19:48:20.206
+Executed 4 tests, with 0 failures (0 unexpected) in 1.874 (1.874) seconds
+
+debug · TZ=Pacific/Kiritimati
+Test Suite 'All tests' started at 2027-01-01 19:48:22.356
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.157 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.342 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.08 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.005 seconds)
+Test Suite 'All tests' passed at 2027-01-01 19:48:23.942
+Executed 4 tests, with 0 failures (0 unexpected) in 1.584 (1.584) seconds
+
+release · TZ=Asia/Shanghai
+Build complete! (96.36s)
+Test Suite 'All tests' started at 2027-01-01 13:50:02.145
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.315 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.155 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.017 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.001 seconds)
+Test Suite 'All tests' passed at 2027-01-01 13:50:03.638
+Executed 4 tests, with 0 failures (0 unexpected) in 1.489 (1.489) seconds
+
+release · TZ=UTC
+Test Suite 'All tests' started at 2027-01-01 05:50:06.936
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.459 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.168 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.029 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.001 seconds)
+Test Suite 'All tests' passed at 2027-01-01 05:50:08.596
+Executed 4 tests, with 0 failures (0 unexpected) in 1.657 (1.657) seconds
+
+release · TZ=Pacific/Honolulu
+Test Suite 'All tests' started at 2026-12-31 19:50:10.643
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.179 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.163 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.029 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.107 seconds)
+Test Suite 'All tests' passed at 2026-12-31 19:50:12.124
+Executed 4 tests, with 0 failures (0 unexpected) in 1.478 (1.478) seconds
+
+release · TZ=Pacific/Kiritimati
+Test Suite 'All tests' started at 2027-01-01 19:50:14.175
+Test Case 'VTuberKitTests.testHistoricalSnapshot' passed (1.09 seconds)
+Test Case 'VTuberKitTests.testSourcesAndCache' passed (0.141 seconds)
+Test Case 'VTuberKitTests.testTSBoards' passed (0.024 seconds)
+Test Case 'VTuberKitTests.testUTCPlaybackAndGaps' passed (0.001 seconds)
+Test Suite 'All tests' passed at 2027-01-01 19:50:15.435
+Executed 4 tests, with 0 failures (0 unexpected) in 1.255 (1.255) seconds
+
+Repeat using the command block in Verification.md from the repository root
+Test Suite 'All tests' passed at 2027-01-01 13:50:32.220 · Executed 4 tests, with 0 failures (0 unexpected) in 1.392 (1.392) seconds
+Test Suite 'All tests' passed at 2027-01-01 05:50:36.151 · Executed 4 tests, with 0 failures (0 unexpected) in 1.957 (1.957) seconds
+Test Suite 'All tests' passed at 2026-12-31 19:50:39.726 · Executed 4 tests, with 0 failures (0 unexpected) in 1.703 (1.703) seconds
+Test Suite 'All tests' passed at 2027-01-01 19:50:43.256 · Executed 4 tests, with 0 failures (0 unexpected) in 1.594 (1.594) seconds
+Test Suite 'All tests' passed at 2027-01-01 13:50:45.528 · Executed 4 tests, with 0 failures (0 unexpected) in 1.161 (1.161) seconds
+Test Suite 'All tests' passed at 2027-01-01 05:50:47.848 · Executed 4 tests, with 0 failures (0 unexpected) in 1.386 (1.386) seconds
+Test Suite 'All tests' passed at 2026-12-31 19:50:50.389 · Executed 4 tests, with 0 failures (0 unexpected) in 1.606 (1.606) seconds
+Test Suite 'All tests' passed at 2027-01-01 19:50:52.939 · Executed 4 tests, with 0 failures (0 unexpected) in 1.363 (1.363) seconds
 
 [Registry and source captures]
 Registry 92 2027-01-01T04:23:42Z 9e233dfc2c01c888e98c468bdc4d6882bccb84d9 189 entries

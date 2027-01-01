@@ -93,7 +93,7 @@ xcodebuild -project ios/VTuber.xcodeproj -scheme VTuber \
   -destination 'platform=iOS Simulator,id=<UDID>' test
 ```
 
-The Swift package tests the core. The Xcode project contains the UI test target. For Cloud preview choose `ios/VTuber` only. See [verification](Documentation/Verification.md) for what actually ran, including the independent Scripting adapters.
+The Swift package tests the core. Its [Linux XCTest runs](Documentation/Verification.md#linux-xctest) passed in Debug and Release in four time zones. The Xcode project contains the separate UI test target. For Cloud preview choose `ios/VTuber` only. See [verification](Documentation/Verification.md) for what actually ran, including the independent Scripting adapters.
 
 On an Apple simulator, run `testWatchLaterFromLiveToKaraoke` from Xcode’s Test navigator to check the Jan 1 schedule. It saves a stream, a translated clip and a singing session, removes the clip and clears the selected work in one session. The result keeps five app-window screenshots covering both home screens, the clip list after switching tabs, the saved items and the final state. This isolated test leaves personal follows and bookmarks untouched. It has yet to run on an Apple device or simulator.
 
